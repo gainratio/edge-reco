@@ -1,10 +1,8 @@
 # EdgeReco
 
-**Smart product search and "Recommended for you" rows for online stores — running inside each shopper's browser instead of a paid cloud server.**
+Smart store search and personalized recommendations in each shopper's browser — $0/query, scalable, offline.
 
-Cut cloud search bills to **$0 per query**, scale effortlessly on Black Friday, keep working offline, and personalize every visit virtually free.
-
-**[Try the 1,000,000-product live demo at edge-reco.com](https://edge-reco.com)** (nothing to install).
+**[Try the 1,000,000-product live demo at edge-reco.com](https://edge-reco.com)**. Nothing to install.
 
 [![CI](https://github.com/gainratio/edge-reco/actions/workflows/dagger.yml/badge.svg)](https://github.com/gainratio/edge-reco/actions/workflows/dagger.yml)
 [![License](https://img.shields.io/github/license/gainratio/edge-reco)](LICENSE)
@@ -170,7 +168,9 @@ and its runtime once and checks each against a pinned fingerprint.
 The optional Python library, command line tool and API server need Python 3.13 and
 [uv](https://docs.astral.sh/uv/). See [docs/USAGE.md](docs/USAGE.md).
 
-## Under the hood & measured benchmarks (for engineers)
+## Under the hood (for developers)
+
+### Measured scale & retrieval quality (live storefront, Assay `trec_eval`)
 
 | Metric | Measured value | Notes |
 |---|---|---|
