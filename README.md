@@ -1,41 +1,31 @@
 # EdgeReco
 
-Search and product recommendations that run in each shopper's browser, not a paid server.
+**Smart product search and "Recommended for you" rows for online stores — running inside each shopper's browser instead of a paid cloud server.**
 
-**[Try the demo store at edge-reco.com](https://edge-reco.com)**. Nothing to install.
+Cut cloud search bills to **$0 per query**, scale effortlessly on Black Friday, keep working offline, and personalize every visit virtually free.
+
+**[Try the 1,000,000-product live demo at edge-reco.com](https://edge-reco.com)** (nothing to install).
 
 [![CI](https://github.com/gainratio/edge-reco/actions/workflows/dagger.yml/badge.svg)](https://github.com/gainratio/edge-reco/actions/workflows/dagger.yml)
 [![License](https://img.shields.io/github/license/gainratio/edge-reco)](LICENSE)
 
-Most online stores rent their search box and their "you might also like" rows from a
-cloud service that charges per search. The bill grows with traffic, and you pay for
-enough capacity to survive your busiest day. Many small stores skip it and live with a
-plain keyword search, which misses what shoppers mean: type "something for my aching
-back" and it only finds products whose titles happen to contain the word "back".
+## The pain point it solves
 
-EdgeReco does the searching and ranking inside the shopper's browser tab. Your store
-publishes signed SQLite + 2-bit TurboQuant catalog bundles — 64 sharded IVF-TurboQuant
-bundles (~79.0 MB signed bundle across 3,331 chunks behind a 96 KiB centroid router) in
-the 1,000,000-product live storefront, or a single bundle for smaller catalogs. The browser
-verifies every chunk, streams SQLite into OPFS (Origin Private File System, the browser's
-private on-disk storage), searches by meaning as well as by words, and re-ranks
-recommendations as the shopper clicks. No server answers the searches, so the application
-and inference cost does not grow with traffic, and cached shards keep working offline.
+Online stores are stuck between two expensive or broken choices:
+
+1. **Pay per search and click.** Renting cloud search and recommendation engines (like Algolia or managed personalization APIs) means your bill grows with every shopper, and you pay year-round for enough servers to survive Black Friday and flash sales.
+2. **Settle for dumb keyword search.** Built-in store search only matches exact words — type *"something for my aching back"* and it misses a massager or seat cushion unless the title happens to contain the word *"back"*.
+
+## Why businesses use EdgeReco
+
+- **Slashes cloud bills ($0 per search & recommendation):** Your store publishes its catalog once as static files on any CDN. Shoppers download only the small parts they need (and tiny ~43 KB patches when prices change), so your bill stops growing with traffic.
+- **Scales automatically to peak traffic:** Every shopper brings their own CPU — phone, laptop, or in-store kiosk. More traffic adds more compute capacity automatically, with instant local results and no central recommendation server to slow down or crash — proven live on **1,000,000 products**.
+- **Understands what shoppers actually mean:** Searches by meaning as well as exact words right inside the browser tab, and re-ranks *"Recommended for you"* after every click.
+- **Works offline — and unlocks richer personalization virtually free:** Once loaded, browsing, searching, and clicking keep working even offline (flights, trains, weak mobile signal), with every view, click, favorite, and cart action recorded locally in the browser's database. In the live demo (and by default), that activity stays strictly on the shopper's device; businesses integrating EdgeReco into their own storefront can optionally batch-push those locally recorded interactions back to their origin server once the shopper is back online (with consent) — achieving richer cross-device personalization virtually free instead of paying a cloud recommendation API on every click.
 
 ![Live walkthrough of the EdgeReco demo store: searching by meaning, clicking three items to re-rank recommendations in the browser, and opening the why? score math](docs/assets/live-demo.gif)
 
 **[Watch the 1080p walkthrough](https://open-source.gainratio.com/edge-reco/)** · **[Launch the live store](https://edge-reco.com)**
-
-### Measured scale & retrieval quality (live storefront, Assay `trec_eval`)
-
-| Metric | Measured value | Notes |
-|---|---|---|
-| Live catalog scale | **1,000,000 products** | 64 SQLite shards routed by a 96 KiB centroid table (`adaptive nprobe = 1..3`, cosine margin `0.14`) |
-| Signed bundle / delta size | **~79.0 MB** full / **~42.9 KB** delta | 3,331 content-addressed chunks; price updates download only 2 changed chunks |
-| Backend search & reco calls | **0** | Hybrid FTS5 BM25 + 2-bit TurboQuant MiniLM-L6-v2 runs in a browser Web Worker + OPFS |
-| Precision@10 (`natural`, 31 queries) | **97.4%** | 2:1 semantic-over-lexical Reciprocal Rank Fusion (`RRF`) |
-| nDCG@10 / MRR | **0.974** / **0.984** | 95% bootstrap CI `[0.937, 1.000]` |
-| Recall@24 (ceiling-normalized) | **94.0%** (`50.8%` raw / `54.1%` k=24 oracle max) | `0.636` F1@24 (`93.6%` of `0.680` oracle ceiling) |
 
 **Technical docs:** [Architecture](docs/ARCHITECTURE.md) · [Getting started for developers](docs/GETTING_STARTED.md) · [Python library and CLI](docs/USAGE.md) · [Security and privacy](docs/SECURITY-PRIVACY.md) · [Deploy](docs/DEPLOY.md)
 
@@ -180,7 +170,16 @@ and its runtime once and checks each against a pinned fingerprint.
 The optional Python library, command line tool and API server need Python 3.13 and
 [uv](https://docs.astral.sh/uv/). See [docs/USAGE.md](docs/USAGE.md).
 
-## Under the hood (for developers)
+## Under the hood & measured benchmarks (for engineers)
+
+| Metric | Measured value | Notes |
+|---|---|---|
+| Live catalog scale | **1,000,000 products** | 64 SQLite shards routed by a 96 KiB centroid table (`adaptive nprobe = 1..3`, cosine margin `0.14`) |
+| Signed bundle / delta size | **~79.0 MB** full / **~42.9 KB** delta | 3,331 content-addressed chunks; price updates download only 2 changed chunks |
+| Backend search & reco calls | **0** | Hybrid FTS5 BM25 + 2-bit TurboQuant MiniLM-L6-v2 runs in a browser Web Worker + OPFS |
+| Precision@10 (`natural`, 31 queries) | **97.4%** | 2:1 semantic-over-lexical Reciprocal Rank Fusion (`RRF`) |
+| nDCG@10 / MRR | **0.974** / **0.984** | 95% bootstrap CI `[0.937, 1.000]` |
+| Recall@24 (ceiling-normalized) | **94.0%** (`50.8%` raw / `54.1%` k=24 oracle max) | `0.636` F1@24 (`93.6%` of `0.680` oracle ceiling) |
 
 - **Pre-quantized 2-bit TurboQuant & 1M IVF sharding (`backend/` + `edge-proc`).** The offline builder compiles products, an FTS5 BM25 keyword index, and pre-populated 2-bit TurboQuant 384-d shadow rows (`vector0_products_embedding` at 108 B/row, stripping raw float32 vectors via `zeroblob(0)`) into SQLite — either a single `catalogue.sqlite` up to 100,000 products or 64 spherical k-means IVF shards (~1.9 MB zstd per shard + 96 KiB `centroids.f32`) up to 1,000,000 products — and signs the manifest with Ed25519.
 - **OPFS streaming & binary delta updates (`@gainratio/browser` + `edge-proc`).** Inside a dedicated Web Worker, the browser checks the Ed25519 signature and every digest before writing SQLite pages into OPFS; when prices or products change, clients either fetch modified content-addressed chunks or apply prebuilt `zstd --patch-from` binary delta patches (~9.4 KB for a 1%-updated shard).

@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>On-Device Search & Recommendations — No Backend | EdgeReco</title>
-<meta name="description" content="Run product search and recommendations entirely in the shopper's browser. Signed catalog bundles, SQLite vector search, zero backend calls after sync." />
+<meta name="description" content="Cut cloud search bills to $0 per query: run smart product search and personalized recommendations inside each shopper's browser, scale effortlessly on Black Friday, and keep working offline." />
 <link rel="canonical" href="https://edge-reco.com/on-device-search" />
 <meta name="robots" content="index,follow" />
 <meta property="og:type" content="article" />
@@ -27,7 +27,7 @@
 <body>
 <p><a href="/">EdgeReco</a></p>
 <h1>On-device search and recommendations</h1>
-<p>EdgeReco moves product search, ranking, and recommendations out of a paid backend and into each shopper's browser. A store publishes a signed catalog bundle — 1,000,000 products across 64 sharded 2-bit IVF-TurboQuant SQLite bundles (79.0 MB signed bundle across 3,331 chunks behind a 96 KiB centroid router) in the live storefront; the browser verifies it, stores the home shard in OPFS, probes extra shards on demand, and answers queries locally with FTS5 and pre-quantized 2-bit TurboQuant vector search.</p>
+<p>EdgeReco helps online stores cut cloud search and recommendation costs to $0 per query while scaling automatically with traffic. Instead of paying a vendor for every search and recommendation click — and provisioning peak Black Friday servers all year — your store publishes its catalog once as static files (1,000,000 products in the live demo). Each shopper's browser downloads only what it needs, searches by meaning as well as keywords, personalizes recommendations on-device, and keeps working offline — recording every interaction locally so stores integrating EdgeReco can push them to their origin once online for deeper personalization virtually free.</p>
 <h2>What runs locally</h2>
 <ul>
 <li>Keyword search with SQLite FTS5</li>
