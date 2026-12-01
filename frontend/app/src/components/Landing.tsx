@@ -17,11 +17,11 @@ interface LandingProps {
 
 /** The five "why" value cards, in display order. Copy lives in the landing ns. */
 const WHY_KEYS = [
-	"private",
-	"offline",
-	"instant",
 	"cheap",
+	"instant",
+	"offline",
 	"learning",
+	"private",
 ] as const;
 
 /** The five boot pipeline steps shown under "How it works", in display order. */
@@ -76,7 +76,7 @@ export function Landing({ onLaunch }: LandingProps) {
 									EdgeReco<span className="wordmark__dot">.</span>
 								</span>
 								<span className="wordmark__tag">
-									On-Device SQLite + Hybrid Vector Engine
+									In-Browser Store Search &amp; Recommendations
 								</span>
 							</div>
 

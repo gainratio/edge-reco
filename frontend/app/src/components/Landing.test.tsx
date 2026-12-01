@@ -51,11 +51,11 @@ describe("Landing", () => {
 	it("renders the five why cards and the footnote", () => {
 		render(<Landing onLaunch={() => {}} />);
 		for (const k of [
-			"Private",
-			"Offline",
-			"Instant",
-			"Cheap to run",
-			"Learns on the device",
+			"Cuts cloud bills",
+			"Scales automatically",
+			"Works offline & syncs",
+			"Understands what shoppers mean",
+			"Private by default",
 		]) {
 			expect(screen.getByText(k)).toBeInTheDocument();
 		}

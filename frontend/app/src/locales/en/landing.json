@@ -1,40 +1,40 @@
 {
-	"eyebrow": "search & recommendations that run on the shopper's device",
+	"eyebrow": "smart store search & recommendations — $0 per search",
 	"hero": {
 		"titleLead": "Your store gets busier. Your recommendation bill",
 		"titleAccent": "shouldn't",
 		"titleTrail": ".",
-		"kicker": "More shoppers, more power — not more cost.",
-		"lede": "Today, every search and click runs through paid cloud services, and your company pays the bill for each one — for every shopper — then rents enough computing power to survive Black Friday all year. EdgeReco flips that: your store sends each shopper's browser one small file — your products plus the logic that ranks them — just once. After that, search, ranking, and \"you might also like\" run right on their device, with nothing sent back to a server. So every shopper brings their own device — a phone, a laptop, an in-store kiosk. The more popular you get, the more capacity you have, your cost stays flat, and there's no server in the middle to slow down or crash."
+		"kicker": "Save cloud costs, scale effortlessly, and personalize even offline.",
+		"lede": "Online stores normally pay cloud vendors for every search and \"you might also like\" click — and overpay all year for Black Friday servers — or settle for plain keyword search that misses what shoppers mean. EdgeReco fixes both: your store publishes one small catalog file once, and every shopper brings their own device (phone, laptop, or kiosk) to run instant smart search and live personalization locally. Costs stay flat as traffic spikes, browsing and clicks keep working offline, and stores integrating EdgeReco can record every interaction offline and push them to their origin once online for richer personalization virtually free."
 	},
 	"cta": {
 		"launch": "▶ Launch the live demo",
 		"source": "View source on GitHub"
 	},
-	"demoNote": "What you're about to open is the EdgeReco storefront — our example shop, stocked with {{products}} products to show the engine running in a real catalog.",
+	"demoNote": "Try it now: open our example store stocked with {{products}} products — search in plain English, click items to watch recommendations adapt live, and see 0 backend search calls.",
 	"band": {
 		"ariaLabel": "Performance",
-		"titleLead": "Why it's",
-		"titleAccent": "fast",
-		"titleTrail": "— and what it costs",
+		"titleLead": "Fast for shoppers,",
+		"titleAccent": "flat-cost",
+		"titleTrail": "for businesses",
 		"live": "measured on edge-reco.com, {{date}}"
 	},
 	"metrics": {
 		"latency": {
 			"label": "per search (median)",
-			"sub": "in-tab, no network hop"
+			"sub": "instant on the shopper's device, no server wait"
 		},
 		"backendCalls": {
 			"label": "backend calls after sync",
-			"sub": "search · recommend · rerank — all local"
+			"sub": "search · recommend · rerank — $0 per query"
 		},
 		"coldStart": {
 			"label": "first visit to first results",
-			"sub": "download + verify {{products}} products · {{warm}} on return"
+			"sub": "load + verify {{products}} products · {{warm}} on return"
 		},
 		"heap": {
 			"label": "JS heap (Chromium)",
-			"sub": "whole engine, in the tab"
+			"sub": "whole search engine inside the browser tab"
 		},
 		"cost": {
 			"label": "inference / 1k recs",
@@ -42,14 +42,14 @@
 		},
 		"catalog": {
 			"label": "demo products, in-tab",
-			"sub": "{{categories}} categories · {{bundle}} bundle"
+			"sub": "{{categories}} departments · {{bundle}} catalog bundle"
 		}
 	},
 	"qualityBand": {
 		"ariaLabel": "Search quality",
 		"titleLead": "Search",
-		"titleAccent": "quality",
-		"titleTrail": "— precision, recall & F1 via Assay",
+		"titleAccent": "accuracy",
+		"titleTrail": "— verified on everyday shopper questions",
 		"live": "{{queries}} held-out natural queries · {{scorer}}"
 	},
 	"qualityMetrics": {
@@ -78,39 +78,39 @@
 			"sub": "unanswerable queries · {{empty}} silenced real queries"
 		}
 	},
-	"footnote": "First load fetches a ~{{bundle}} signed bundle; the ~{{model}} search model downloads on the first semantic search, then both are cached and offline. Timings are medians of real Chromium runs on a fast connection; a slower network adds download time.",
+	"footnote": "First load fetches a ~{{bundle}} signed bundle; the ~{{model}} search model downloads on the first semantic search, then both stay cached offline. Timings are medians of real Chromium runs on a fast connection; a slower network adds download time.",
 	"whys": {
-		"ariaLabel": "Why",
-		"private": {
-			"title": "Private",
-			"body": "What your shoppers do stays on their own device: it is kept only in their browser’s own database and never sent to a server."
-		},
-		"offline": {
-			"title": "Offline",
-			"body": "Once the one-time download finishes, the store keeps working even if the network drops. When prices change, the browser patches only the changed SQLite pages and reuses every unchanged chunk."
+		"ariaLabel": "Why businesses use EdgeReco",
+		"cheap": {
+			"title": "Cuts cloud bills",
+			"body": "Stop paying per search and per recommendation click. Publish your catalog once as static files and keep your search cost flat — even on Black Friday."
 		},
 		"instant": {
-			"title": "Instant",
-			"body": "No trip to a server — answers come back on the shopper's own device in a blink."
+			"title": "Scales automatically",
+			"body": "Every shopper brings their own CPU — phone, laptop, or in-store kiosk. More traffic adds capacity instead of crashing or slowing down a central server."
 		},
-		"cheap": {
-			"title": "Cheap to run",
-			"body": "No per-search cloud bill. You hand out one small file, and each shopper's device does the work."
+		"offline": {
+			"title": "Works offline & syncs",
+			"body": "Once loaded, search and browsing keep working offline — recording every view, click, favorite, and cart action locally. Stores integrating EdgeReco can push those recorded interactions to their origin when online for deeper personalization virtually free."
 		},
 		"learning": {
-			"title": "Learns on the device",
-			"body": "Every click re-ranks the shopper’s picks right in their browser. Their taste is remembered across visits on that device, and a Reset button wipes it."
+			"title": "Understands what shoppers mean",
+			"body": "Plain keyword search misses \"something for my aching back.\" EdgeReco searches by meaning as well as words and re-ranks \"Recommended for you\" after every click."
+		},
+		"private": {
+			"title": "Private by default",
+			"body": "In this live demo (and out of the box), shopper activity stays only in the browser’s own database and is never sent to a server, with a one-click Reset button."
 		}
 	},
 	"how": {
 		"ariaLabel": "How it works",
 		"title": "How it works",
 		"steps": {
-			"sync": "sync or delta-patch signed bundle",
-			"verify": "verify (Ed25519 + SHA-256, fail-closed)",
-			"persist": "persist Gear-CDC chunks + SQLite to OPFS",
-			"load": "hot-swap prebuilt SQLite + embedder",
-			"search": "hybrid search + rerank, in-tab"
+			"sync": "Download catalog once (tiny updates when prices change)",
+			"verify": "Verify catalog signature automatically",
+			"persist": "Save locally in the browser for offline use",
+			"load": "Search by meaning & keywords on the device",
+			"search": "Record clicks offline & personalize instantly"
 		}
 	}
 }
