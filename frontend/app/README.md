@@ -6,7 +6,7 @@ content-addressed catalog bundle from a CDN edge, verifies it in the tab
 (ed25519 + sha256, against the key pinned in `public/public.key`), and then runs every
 search and recommendation locally via the workspace engine package
 ([`../packages/edgereco-browser`](../packages/edgereco-browser)). The Python tier only
-*publishes* the bundle; it is never in the request path.
+_publishes_ the bundle; it is never in the request path.
 
 ## Run it
 
