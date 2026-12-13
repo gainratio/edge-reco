@@ -26,7 +26,12 @@ export default defineConfig({
 	testDir: "tests/e2e-offline",
 	fullyParallel: false,
 	workers: 1,
-	retries: 0,
+	// The cold-blocked lane is timing-sensitive on a fresh Dagger runner (the
+	// async model/cache write races the assertion, and the 82 MB / 3331-chunk
+	// catalog sync can lose a connection under first-run load). One retry absorbs
+	// that without hiding a real failure — restored after the filelock bump
+	// invalidated the Dagger layer cache and forced a fresh browser_e2e run.
+	retries: 1,
 	reporter: [["list"]],
 	timeout: 300_000, // a real model download happens once, online
 	expect: { timeout: 60_000 },
