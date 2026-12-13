@@ -14,7 +14,11 @@ export default defineConfig({
 	testDir: "tests/e2e-c1",
 	fullyParallel: false,
 	forbidOnly: !!process.env.CI,
-	retries: 0,
+	// One retry absorbs the fresh-Dagger-runner cold-start race (the boot-budget
+	// assertion can overshoot ~6% on a cold model/catalog cache) without hiding
+	// a deterministic regression. Restored for the same reason as the offline
+	// lane after the filelock bump invalidated the Dagger layer cache.
+	retries: 1,
 	workers: 1,
 	reporter: [["list"]],
 	timeout: 120_000,
