@@ -153,6 +153,10 @@ overrides:
   # (GHSA-37g9-w4hg-h9qr, HIGH). Both transitive (vite/vitest/jsdom); floors only.
   terser: ">=5.51.3 <6"
   ws: ">=8.23.0 <9"
+  # 2026-12-16 pnpm audit: semver GHSA-rfgr-cjwv-66j6 (moderate ReDoS, vulnerable >=7.0.0 <7.8.6).
+  # Scoped to the 7.x line (global-agent / sharp / miniflare consumers); the 6.3.2
+  # copy that @babel needs is unaffected and stays put.
+  "semver@>=7 <8": ">=7.8.6 <8"
 
 # pnpm v11 does not run a dependency's build/postinstall scripts unless it is
 # explicitly allowlisted here (replaces v10's onlyBuiltDependencies). These are
