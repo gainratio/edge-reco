@@ -157,6 +157,10 @@ overrides:
   # Scoped to the 7.x line (global-agent / sharp / miniflare consumers); the 6.3.2
   # copy that @babel needs is unaffected and stays put.
   "semver@>=7 <8": ">=7.8.6 <8"
+  # 2026-12-22 pnpm audit: parse5 GHSA-wp8c-jm64-5g84 (high: DoS via incorrect
+  # low-surrogate pairing; vulnerable >=7.0.0 <8.1.1). Transitive via jsdom
+  # (vitest); jsdom declares parse5: ^8.0.1. Floor only, bounded <9.
+  parse5: ">=8.1.1 <9"
 
 # pnpm v11 does not run a dependency's build/postinstall scripts unless it is
 # explicitly allowlisted here (replaces v10's onlyBuiltDependencies). These are
