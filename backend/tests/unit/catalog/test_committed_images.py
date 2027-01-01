@@ -21,7 +21,9 @@ from functools import cache
 from pathlib import Path
 from typing import Final
 
-import zstandard as zstd
+from tests.committed_bundle import CATALOG as _CATALOG
+from tests.committed_bundle import manifest as _manifest
+from tests.committed_bundle import materialize as _materialize
 
 from edgereco.catalog.models import Product
 from edgereco.catalog.preprocessor import BREADCRUMB_SEP
@@ -32,7 +34,6 @@ from edgereco.catalog.product_image import (
 )
 
 _BACKEND: Final = Path(__file__).resolve().parents[3]
-_CATALOG: Final = _BACKEND / "examples" / "catalog"
 _PUBLIC_IMAGES: Final = _BACKEND.parent / "frontend" / "app" / "public" / "images"
 
 
@@ -42,23 +43,6 @@ class _CatalogSummary:
     exemplars: tuple[Product, ...]
     distinct_image_urls: frozenset[str]
     non_local_count: int
-
-
-@cache
-def _manifest() -> dict[str, dict[str, object]]:
-    latest = json.loads((_CATALOG / "latest").read_text(encoding="utf-8"))
-    raw = json.loads((_CATALOG / "manifest" / latest["manifest_hash"]).read_bytes())
-    return {entry["path"]: entry for entry in raw["files"]}
-
-
-def _materialize(path: str) -> bytes:
-    entry = _manifest()[path]
-    dctx = zstd.ZstdDecompressor()
-    chunks = entry["chunks"]
-    assert isinstance(chunks, list)
-    blob = b"".join(dctx.decompress((_CATALOG / "chunk" / c["hash"]).read_bytes()) for c in chunks)
-    assert hashlib.sha256(blob).hexdigest() == entry["file_sha256"]
-    return blob
 
 
 def _source_subcategories() -> dict[str, list[str]]:

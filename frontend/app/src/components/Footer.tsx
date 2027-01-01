@@ -6,7 +6,7 @@ import attribution from "../catalog-attribution.json";
  * plainly that EdgeReco is open source and runs on-device, points at the GitHub
  * repos and the entity pages (/edgeproc, /faq) so both shoppers and crawlers can
  * follow the link graph, and keeps the honest disclaimers (Nimbus is a fictional
- * demo store; the catalog is synthetic, and says so from catalog-attribution.json).
+ * demo store; catalog-attribution.json says where its products come from).
  *
  * It also carries the only outbound edges this site has: aml-filter.com and
  * almamesh.com are separate domains by the same maintainer, and until these links
