@@ -92,7 +92,7 @@ describe("openCatalogueSql", () => {
 			const [row] = await sql.query(
 				"SELECT sqlite_compileoption_used('ENABLE_FTS5') AS fts5, vector_version() AS vector",
 			);
-			expect(row).toEqual({ fts5: 1, vector: "1.1.2" });
+			expect(row).toEqual({ fts5: 1, vector: "1.2.0" });
 			expect(info).toHaveBeenCalledWith(
 				"[edge-reco] catalogue database storage",
 				sql.storage,
