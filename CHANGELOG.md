@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- **The site no longer says every demo product is invented.** The footer, README, NOTICE
+  and docs kept saying so after the catalog grew to 100,000 products with 99,280 items
+  from a public dataset of Amazon listings (#185). In today's 1,000,000-product demo, 720
+  products were written for this project and 999,280 are built from those listings. The
+  pages now say that, and NOTICE no longer claims the MIT license for the listings.
+  `backend/tests/unit/test_demo_data_wording.py` counts the products in the signed bundle
+  and fails if the words and the data disagree.
+
 ### Removed
 - **No user data leaves the device.** The browser telemetry uplink is gone: no
   `VITE_EVENTS_URL`, no batching or beacon, no "synced to cloud" badge. The backend
