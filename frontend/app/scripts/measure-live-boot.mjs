@@ -4,9 +4,12 @@
 //   MEASURE_RUNS=5 MEASURE_TARGET=https://… pnpm run measure:live
 //
 // Cold run: a brand-new browser profile (no HTTP cache, no OPFS, no service
-// worker), open the landing, click "Launch", wait for the first product cards.
-// Warm run: the same flow in one reused profile after a priming visit, with the
-// browser restarted between runs so nothing is held in memory.
+// worker), open the landing, click "Launch", wait for the first product cards,
+// then run every query for the first time. The first of those also downloads the
+// search model, so it is recorded on its own.
+// Warm run: the same flow in one reused profile after a priming visit that made
+// the same searches, with the browser restarted between runs so nothing is held
+// in memory.
 //
 // Every number is the app's own `window.__edgeprocMetrics` (the in-store strip
 // reads the same values), so the landing quotes exactly what a shopper's tab
@@ -21,6 +24,7 @@ import {
 } from "node:fs";
 import { arch, platform, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
@@ -31,6 +35,8 @@ const OUT = join(
 	"../src/metrics/live-measurement.json",
 );
 const CARD = "main article.card";
+/** How long the network must stay quiet before a download total is read. */
+const QUIET_MS = 1500;
 const QUERIES = [
 	"wireless bluetooth headphones",
 	"running shoes men",
@@ -75,6 +81,23 @@ function countBytes(context) {
 	return bytes;
 }
 
+const total = (bytes) => Object.values(bytes).reduce((a, b) => a + b, 0);
+
+/** The per-part byte counts once nothing new has finished downloading. */
+async function settled(bytes) {
+	let seen = -1;
+	while (seen !== total(bytes)) {
+		seen = total(bytes);
+		await delay(QUIET_MS);
+	}
+	return { ...bytes };
+}
+
+const since = (now, before) =>
+	Object.fromEntries(
+		Object.entries(now).map(([k, v]) => [k, v - (before[k] ?? 0)]),
+	);
+
 async function launchAndWait(context) {
 	const page = await context.newPage();
 	await page.goto(TARGET);
@@ -83,13 +106,15 @@ async function launchAndWait(context) {
 	return page;
 }
 
-async function searchP50(page) {
+async function searchMs(page, query) {
+	await page.getByRole("searchbox").fill(query);
+	await page.locator(".results-cue", { hasText: query }).waitFor();
+	return metric(page, "searchMs");
+}
+
+async function searchP50(page, queries) {
 	const samples = [];
-	for (const query of QUERIES) {
-		await page.getByRole("searchbox").fill(query);
-		await page.locator(".results-cue", { hasText: query }).waitFor();
-		samples.push(await metric(page, "searchMs"));
-	}
+	for (const query of queries) samples.push(await searchMs(page, query));
 	return median(samples);
 }
 
@@ -107,16 +132,21 @@ async function coldRun() {
 	const bytes = countBytes(context);
 	const page = await launchAndWait(context);
 	const ms = await metric(page, "coldStartMs");
+	const opening = await settled(bytes);
+	const [firstQuery, ...otherQueries] = QUERIES;
+	const firstSearchMs = await searchMs(page, firstQuery);
+	const firstSearch = since(await settled(bytes), opening);
+	const newSearchP50 = await searchP50(page, otherQueries);
 	await context.close();
 	rmSync(dir, { recursive: true, force: true });
-	return { ms, bytes };
+	return { ms, opening, firstSearchMs, firstSearch, newSearchP50 };
 }
 
 async function warmRun(dir) {
 	const context = await open(dir);
 	const page = await launchAndWait(context);
 	const ms = await metric(page, "coldStartMs");
-	const p50 = await searchP50(page);
+	const p50 = await searchP50(page, QUERIES);
 	const heap = await metric(page, "heapMb");
 	const version = context.browser()?.version() ?? chromium.name();
 	await context.close();
@@ -135,7 +165,8 @@ for (let i = 0; i < RUNS; i++) cold.push(await coldRun());
 const warmDir = mkdtempSync(join(tmpdir(), "edgereco-warm-"));
 {
 	const context = await open(warmDir);
-	await launchAndWait(context); // prime HTTP cache, OPFS, service worker
+	// Prime the HTTP cache, OPFS, the service worker and the searches themselves.
+	await searchP50(await launchAndWait(context), QUERIES);
 	await context.close();
 }
 const warm = [];
@@ -155,7 +186,7 @@ const modelBytes = readdirSync(modelDir, {
 }, 0);
 
 const record = {
-	schema: "edgereco.live-measurement/v1",
+	schema: "edgereco.live-measurement/v2",
 	measuredAt: new Date().toISOString(),
 	target: TARGET,
 	deployedCommit: build.commit,
@@ -164,9 +195,12 @@ const record = {
 	command: "cd frontend/app && pnpm run measure:live",
 	coldStartMs: cold.map((r) => round1(r.ms)),
 	warmStartMs: warm.map((r) => round1(r.ms)),
-	searchP50Ms: warm.map((r) => round1(r.p50)),
+	firstSearchMs: cold.map((r) => round1(r.firstSearchMs)),
+	newSearchP50Ms: cold.map((r) => round1(r.newSearchP50)),
+	repeatSearchP50Ms: warm.map((r) => round1(r.p50)),
 	heapMb: warm.map((r) => round1(r.heap)),
-	firstVisitDownloadMb: toMb(cold[0].bytes),
+	firstVisitDownloadMb: toMb(cold[0].opening),
+	firstSearchDownloadMb: toMb(cold[0].firstSearch),
 	embeddingModelMb: round1(modelBytes / 1_000_000),
 };
 writeFileSync(OUT, `${JSON.stringify(record, null, "\t")}\n`);

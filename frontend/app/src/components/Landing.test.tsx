@@ -1,102 +1,123 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-	BUNDLE_SIZE,
 	LANDING_MEASURED_ON,
 	LANDING_METRICS,
+	MEASURED_DETAILS,
+	QUALITY_FIGURES,
 } from "../metrics/landing-figures";
 import { Landing } from "./Landing";
+import { LANDING_EXAMPLE } from "./landingExample";
 
 afterEach(cleanup);
 
+/** Everything a visitor reads without opening "How we measured this". */
+function visibleText(): string {
+	const page = screen.getByRole("main").cloneNode(true) as HTMLElement;
+	for (const details of page.querySelectorAll("details")) {
+		for (const child of [...details.children]) {
+			if (child.tagName !== "SUMMARY") child.remove();
+		}
+	}
+	return page.textContent ?? "";
+}
+
 describe("Landing", () => {
-	it("renders the headline and its cost-story accent", () => {
+	it("says what it is, who it is for and why it costs less", () => {
 		render(<Landing onLaunch={() => {}} />);
 		const heading = screen.getByRole("heading", { level: 1 });
-		expect(heading).toHaveTextContent(
-			"Your store gets busier. Your recommendation bill shouldn't.",
+		expect(heading).toHaveTextContent(/store search.*shopper's browser/i);
+		expect(heading.querySelector("em")).toHaveTextContent("shopper's browser");
+		expect(visibleText()).toMatch(/online stores/i);
+		expect(visibleText()).toMatch(/no search server to pay for/i);
+		// The honest half of the claim: free searches are not free hosting.
+		expect(visibleText()).toMatch(/pay only to host the files/i);
+	});
+
+	// The page once led with shard counts, hash names and quantization bits. A
+	// store owner has to be able to read everything outside the details box.
+	it("explains itself without engine words", () => {
+		render(<Landing onLaunch={() => {}} />);
+		expect(visibleText()).not.toMatch(
+			/\b(shards?|ivf|opfs|ed25519|sha-?256|bm25|fts5|turboquant|wasm|rpcs?|rrf|mmr|λ|delta|cdc|chunks?|heap|backend|inference|rerank\w*|re-rank\w*|in-tab|cdn|embeddings?|quantiz\w*|ndcg|recall|precision|f1|held-out|scorer|oracle|ceiling|signed bundle|kiosk|bundle|nimbus)\b/i,
 		);
-		// the accent phrase is an <em> styled with --signal
-		expect(heading.querySelector("em")).toHaveTextContent("shouldn't");
 	});
 
-	it("renders all six representative metric tiles and all six Assay search-quality tiles", () => {
+	it("makes no promise the product does not keep", () => {
 		render(<Landing onLaunch={() => {}} />);
-		const labels = [
-			"per search (median)",
-			"backend calls after sync",
-			"first visit to first results",
-			"JS heap (Chromium)",
-			"inference / 1k recs",
-			"demo products, in-tab",
-			"Precision@10",
-			"Recall@24 (% of max)",
-			"F1@24 harmonic mean",
-			"nDCG@10",
-			"Mean Reciprocal Rank",
-			"full-page false positives",
-		];
-		for (const label of labels) {
-			expect(screen.getByText(label)).toBeInTheDocument();
-		}
-		expect(screen.getByText(/assay-engine.*trec_eval/)).toBeInTheDocument();
-		// honesty labels are present, not scrubbed
-		expect(screen.getByText("JS heap (Chromium)")).toBeInTheDocument();
-		expect(
-			screen.getByText("illustrative · only CDN bandwidth"),
-		).toBeInTheDocument();
+		const text = screen.getByRole("main").textContent ?? "";
+		// Nothing in EdgeReco sends recorded clicks back to a store's server.
+		expect(text).not.toMatch(/push|origin once online|virtually free|syncs/i);
+		// Hype the numbers do not carry.
+		expect(text).not.toMatch(/slash|unlock|effortless|supercharge|instant/i);
 	});
 
-	it("renders the five why cards and the footnote", () => {
+	it("shows four figures, each from the recorded measurement or the catalog", () => {
 		render(<Landing onLaunch={() => {}} />);
-		for (const k of [
-			"Cuts cloud bills",
-			"Scales automatically",
-			"Works offline & syncs",
-			"Understands what shoppers mean",
-			"Private by default",
-		]) {
-			expect(screen.getByText(k)).toBeInTheDocument();
+		const tiles = document.querySelectorAll(".metric-tile");
+		expect(tiles).toHaveLength(4);
+		LANDING_METRICS.forEach((metric, index) => {
+			expect(tiles[index]).toHaveTextContent(
+				`${metric.num}${metric.unit ?? ""}`,
+			);
+		});
+		// A time without a date and a machine is an advert, not a measurement.
+		expect(visibleText()).toContain(LANDING_MEASURED_ON);
+		expect(visibleText()).toMatch(/laptop/i);
+	});
+
+	it("shows a real example: the words typed and the three products found", () => {
+		render(<Landing onLaunch={() => {}} />);
+		const example = screen.getByRole("figure", { name: /example/i });
+		expect(example).toHaveTextContent(LANDING_EXAMPLE.query);
+		for (const product of LANDING_EXAMPLE.results) {
+			expect(example).toHaveTextContent(product.title);
+			expect(example).toHaveTextContent(product.price);
 		}
-		// No user data leaves the device: there is no learning loop to switch on.
+		// The point of the card: the shopper's words are not the product's words.
+		expect(LANDING_EXAMPLE.query).not.toMatch(/orthopedic/i);
+		expect(example).toHaveTextContent(/never typed “orthopedic”/);
+	});
+
+	it("says what to know before using it", () => {
+		render(<Landing onLaunch={() => {}} />);
+		const limits = screen.getByRole("region", { name: /before you use it/i });
+		expect(limits).toHaveTextContent(/developer/i);
+		expect(limits).toHaveTextContent(/first search.*more/i);
+		expect(limits).toHaveTextContent(/this browser/i);
+		expect(limits).toHaveTextContent(/private window/i);
+	});
+
+	it("says shoppers' activity is not sent to a server", () => {
+		render(<Landing onLaunch={() => {}} />);
 		expect(screen.getByText(/never sent to a server/)).toBeInTheDocument();
-		expect(document.body.textContent).not.toMatch(
-			/optional loop|switch it on/i,
-		);
-		// Derived from the constant, never hardcoded. This line used to pin "~2.2 MB"
-		// while the bundle on disk was 1.5 MB, so a green suite kept a wrong figure
-		// alive in front of users. Split of duties: landing-figures.test.ts asserts
-		// the constant is TRUE against the bundle's bytes; this asserts the footnote
-		// actually renders it.
-		const bundleSize = BUNDLE_SIZE.replaceAll(".", "\\.");
-		expect(
-			screen.getByText(new RegExp(`~${bundleSize} signed bundle`)),
-		).toBeInTheDocument();
 	});
 
-	it("renders the measured first-visit time and the date it was measured", () => {
+	it("keeps every measured figure, one click away", () => {
 		render(<Landing onLaunch={() => {}} />);
-		const cold = LANDING_METRICS.find((m) => m.id === "coldStart");
-		expect(screen.getByText(cold?.num ?? "missing")).toBeInTheDocument();
-		expect(
-			screen.getByText(`measured on edge-reco.com, ${LANDING_MEASURED_ON}`),
-		).toBeInTheDocument();
-		expect(
-			screen.getByText(new RegExp(`${cold?.vars?.warm} on return`)),
-		).toBeInTheDocument();
-	});
-
-	it("renders 2-bit TurboQuant specimen copy and comma-formatted catalog counts", () => {
-		render(<Landing onLaunch={() => {}} />);
-		expect(
-			screen.getByText("384-d 2-bit TurboQuant scan (WASM)"),
-		).toBeInTheDocument();
-		expect(document.body.textContent).not.toContain("INT8 cosine scan");
-		expect(
-			screen.getAllByText(/1,000,000 products/).length,
-		).toBeGreaterThanOrEqual(2);
-		expect(document.body.textContent).not.toContain("1000000 products");
+		const summary = screen.getByText("How we measured this");
+		const details = summary.closest("details");
+		if (details === null) throw new Error("the figures have no details box");
+		expect(details).not.toHaveAttribute("open");
+		for (const { value } of MEASURED_DETAILS) {
+			expect(details).toHaveTextContent(value);
+		}
+		for (const { value } of QUALITY_FIGURES) {
+			expect(details).toHaveTextContent(value);
+		}
+		// The names an engineer would look for stay next to the plain words.
+		for (const term of [
+			"Precision@10",
+			"Recall@24",
+			"F1@24",
+			"nDCG@10",
+			"MRR",
+			"MAP",
+		]) {
+			expect(details).toHaveTextContent(term);
+		}
+		expect(within(details).getByText(/trec_eval/)).toBeInTheDocument();
 	});
 
 	it("calls onLaunch when the Launch CTA is clicked", async () => {
