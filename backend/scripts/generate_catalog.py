@@ -1,9 +1,12 @@
-"""Write the synthetic Nimbus demo catalog to ``examples/source/catalog.csv``.
+"""Write the start of the synthetic Nimbus demo catalog to ``examples/source/catalog.csv``.
 
 The catalog is generated, not collected: invented brands and product text from the
 committed vocabulary (``src/edgereco/catalog/synthetic_vocab.json``), assembled by
 ``edgereco.catalog.synthetic``. It is part of this repo and MIT licensed like the
 rest of it. Same seed -> byte-identical file (``tests/unit/catalog/test_synthetic.py``).
+
+The csv holds the first 5,040 products, which the browser engine is tested on. The full
+store is never written to a csv: ``scripts/build_1m_catalog.py`` generates it as it builds.
 
 Run from backend/::
 
@@ -18,9 +21,10 @@ Then rebuild everything downstream (embeddings, signed bundle, fixtures)::
 from __future__ import annotations
 
 import argparse
+from itertools import islice
 from pathlib import Path
 
-from edgereco.catalog.synthetic import DEFAULT_SEED, generate_rows, render_csv
+from edgereco.catalog.synthetic import DEFAULT_SEED, SAMPLE_PRODUCTS, generate_rows, render_csv
 
 DEFAULT_OUTPUT = Path(__file__).resolve().parent.parent / "examples" / "source" / "catalog.csv"
 
@@ -30,9 +34,9 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
-    rows = generate_rows(args.seed)
+    rows = islice(generate_rows(args.seed), SAMPLE_PRODUCTS)
     args.output.write_text(render_csv(rows), encoding="utf-8")
-    print(f"wrote {len(rows)} synthetic products (seed {args.seed}) to {args.output}")
+    print(f"wrote {SAMPLE_PRODUCTS} synthetic products (seed {args.seed}) to {args.output}")
 
 
 if __name__ == "__main__":
