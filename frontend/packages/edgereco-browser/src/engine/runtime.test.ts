@@ -1,4 +1,5 @@
 import {
+	type FetchBytes,
 	type IndexManifest,
 	IntegrityError,
 	MAX_DECOMPRESSED_CHUNK_BYTES,
@@ -22,6 +23,7 @@ import {
 	type RuntimeConfig,
 	streamBundleSqliteChunks,
 } from "./runtime";
+import { assembleChunks } from "./shardedCatalogueDb";
 
 const config: RuntimeConfig = {
 	bundleBaseUrl: "https://edge.example/bundle",
@@ -558,4 +560,77 @@ describe("EngineRuntime.clearBundleCache — explicit user recovery only", () =>
 			}
 		}).rejects.toThrow();
 	});
+});
+
+describe("a file that reaches the browser damaged", () => {
+	const DAMAGE: ReadonlyArray<
+		readonly [string, (bytes: Uint8Array) => Uint8Array]
+	> = [
+		["one changed byte", (bytes) => bytes.with(-1, (bytes.at(-1) ?? 0) ^ 1)],
+		["cut short", (bytes) => bytes.subarray(0, bytes.length >> 1)],
+	];
+
+	/** Read `catalogue.sqlite` through a transport, and which cache each request allowed. */
+	async function read(transport: FetchBytes): Promise<{
+		readonly bytes: () => Promise<Uint8Array>;
+		readonly published: Uint8Array;
+		readonly asked: ReadonlyArray<string>;
+	}> {
+		const store = new MemoryCacheStore();
+		const { manifestHash } = await syncIndex({
+			baseUrl: "/cat",
+			store,
+			fetchBytes: catalogFetch().fetchBytes,
+			verify: () => Promise.resolve(),
+		});
+		const manifest = JSON.parse(
+			new TextDecoder().decode(await store.getManifest(manifestHash)),
+		) as IndexManifest;
+		const asked: string[] = [];
+		const pieces = streamBundleSqliteChunks({
+			baseUrl: "/cat",
+			manifestHash,
+			fetchBytes: (url, options) => {
+				asked.push(`${options?.cache ?? "default"} ${url}`);
+				return transport(url, options);
+			},
+		});
+		return {
+			bytes: () => assembleChunks(pieces),
+			published: await materializeFile(store, manifest, "catalogue.sqlite"),
+			asked,
+		};
+	}
+
+	it.each(DAMAGE)(
+		"is fetched again past the browser's cache, which keeps the bad copy for a year: %s",
+		async (_, damage) => {
+			const { fetchBytes } = catalogFetch();
+			const { bytes, published } = await read(async (url, options) =>
+				options?.cache === "reload"
+					? fetchBytes(url)
+					: damage(await fetchBytes(url)),
+			);
+			expect(Buffer.compare(await bytes(), published)).toBe(0);
+		},
+	);
+
+	it.each(DAMAGE)(
+		"is never used when it stays wrong: %s",
+		async (_, damage) => {
+			const { fetchBytes } = catalogFetch();
+			const { bytes, asked } = await read(async (url) =>
+				url.includes("/chunk/")
+					? damage(await fetchBytes(url))
+					: fetchBytes(url),
+			);
+			await expect(bytes()).rejects.toBeInstanceOf(IntegrityError);
+			const [first] = asked.filter((request) => request.includes("/chunk/"));
+			const url = first?.split(" ")[1] ?? "";
+			expect(asked.filter((request) => request.endsWith(url))).toEqual([
+				`default ${url}`,
+				`reload ${url}`,
+			]);
+		},
+	);
 });

@@ -22,6 +22,7 @@ import {
 	EngineClient,
 	EngineWorker,
 	type FetchBytes,
+	type FetchBytesOptions,
 	type FileEntry,
 	fetchBytes,
 	IntegrityError,
@@ -219,12 +220,12 @@ export interface StreamBundleSqliteChunksOptions {
 async function fetchWithRetry(
 	fetchFn: FetchBytes,
 	url: string,
-	maxBytes: number,
+	options: FetchBytesOptions,
 ): Promise<Uint8Array> {
 	let lastError: unknown;
 	for (let attempt = 1; attempt <= CHUNK_FETCH_ATTEMPTS; attempt += 1) {
 		try {
-			return await fetchFn(url, { maxBytes });
+			return await fetchFn(url, options);
 		} catch (error) {
 			lastError = error;
 			if (!(error instanceof NetworkError) || attempt >= CHUNK_FETCH_ATTEMPTS) {
@@ -233,6 +234,27 @@ async function fetchWithRetry(
 		}
 	}
 	throw lastError;
+}
+
+/**
+ * Fetch a file named by its hash and check it. A browser keeps such a file for a year, a copy
+ * damaged on its way included, so one that fails its check is fetched once more past the
+ * browser's cache, where the new copy takes its place.
+ */
+async function fetchVerified<T>(
+	fetchFn: FetchBytes,
+	url: string,
+	maxBytes: number,
+	verify: (bytes: Uint8Array) => Promise<T>,
+): Promise<T> {
+	try {
+		return await verify(await fetchWithRetry(fetchFn, url, { maxBytes }));
+	} catch (error) {
+		if (error instanceof NetworkError) throw error;
+		return verify(
+			await fetchWithRetry(fetchFn, url, { maxBytes, cache: "reload" }),
+		);
+	}
 }
 
 function parseManifestFiles(
@@ -274,20 +296,20 @@ function loadVerifiedManifestFiles(
 	const key = `${base}|${manifestHash}`;
 	const cached = byKey.get(key);
 	if (cached !== undefined) return cached;
-	const pending = (async () => {
-		const manifestBytes = await fetchWithRetry(
-			fetchFn,
-			`${base}/manifest/${manifestHash}`,
-			MAX_MANIFEST_BYTES,
-		);
-		const actualManifestHash = await sha256Hex(manifestBytes);
-		if (actualManifestHash !== manifestHash) {
-			throw new IntegrityError(
-				`manifest sha256 mismatch: expected ${manifestHash}, got ${actualManifestHash}`,
-			);
-		}
-		return parseManifestFiles(manifestBytes);
-	})();
+	const pending = fetchVerified(
+		fetchFn,
+		`${base}/manifest/${manifestHash}`,
+		MAX_MANIFEST_BYTES,
+		async (manifestBytes) => {
+			const actualManifestHash = await sha256Hex(manifestBytes);
+			if (actualManifestHash !== manifestHash) {
+				throw new IntegrityError(
+					`manifest sha256 mismatch: expected ${manifestHash}, got ${actualManifestHash}`,
+				);
+			}
+			return parseManifestFiles(manifestBytes);
+		},
+	);
 	byKey.set(key, pending);
 	pending.catch(() => {
 		byKey.delete(key);
@@ -370,7 +392,7 @@ async function applyManifestChunkAccounting(
 		const manifestBytes = await fetchWithRetry(
 			fetchFn,
 			`${base}/manifest/${rawResult.manifestHash}`,
-			MAX_MANIFEST_BYTES,
+			{ maxBytes: MAX_MANIFEST_BYTES },
 		);
 		if ((await sha256Hex(manifestBytes)) !== rawResult.manifestHash) {
 			return { result: rawResult, previousChunkBaseUrls };
@@ -436,32 +458,22 @@ async function fetchAndVerifyChunk(
 	fetchFn: FetchBytes,
 	cachedChunkBaseUrls?: ReadonlyMap<string, string>,
 ): Promise<Uint8Array> {
-	const cachedUrl = cachedChunkBaseUrls?.get(ref.hash);
-	const cachedBase =
-		cachedUrl === undefined ? undefined : trimTrailingSlashes(cachedUrl);
-	let compressed: Uint8Array;
-	if (cachedBase !== undefined && cachedBase !== base) {
-		try {
-			compressed = await fetchWithRetry(
-				fetchFn,
-				`${cachedBase}/chunk/${ref.hash}`,
-				MAX_COMPRESSED_CHUNK_BYTES,
-			);
-		} catch {
-			compressed = await fetchWithRetry(
-				fetchFn,
-				`${base}/chunk/${ref.hash}`,
-				MAX_COMPRESSED_CHUNK_BYTES,
-			);
-		}
-	} else {
-		compressed = await fetchWithRetry(
+	const fetchFrom = (from: string): Promise<Uint8Array> =>
+		fetchVerified(
 			fetchFn,
-			`${base}/chunk/${ref.hash}`,
+			`${from}/chunk/${ref.hash}`,
 			MAX_COMPRESSED_CHUNK_BYTES,
+			(compressed) => decompressAndVerify(ref.hash, compressed, ref.size),
 		);
+	const cachedBase = trimTrailingSlashes(
+		cachedChunkBaseUrls?.get(ref.hash) ?? base,
+	);
+	if (cachedBase === base) return fetchFrom(base);
+	try {
+		return await fetchFrom(cachedBase);
+	} catch {
+		return fetchFrom(base);
 	}
-	return decompressAndVerify(ref.hash, compressed, ref.size);
 }
 
 /**
