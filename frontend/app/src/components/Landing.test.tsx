@@ -2,6 +2,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+	CATALOG_PRODUCTS,
 	LANDING_MEASURED_ON,
 	LANDING_METRICS,
 	MEASURED_DETAILS,
@@ -24,11 +25,19 @@ function visibleText(): string {
 }
 
 describe("Landing", () => {
-	it("says what it is, who it is for and why it costs less", () => {
+	it("leads with the million products and where the search runs", () => {
 		render(<Landing onLaunch={() => {}} />);
 		const heading = screen.getByRole("heading", { level: 1 });
-		expect(heading).toHaveTextContent(/store search.*shopper's browser/i);
+		expect(heading).toHaveTextContent(
+			/search 1 million products.*shopper's browser/i,
+		);
 		expect(heading.querySelector("em")).toHaveTextContent("shopper's browser");
+		// The headline's million is the demo's real count, not a round guess.
+		expect(CATALOG_PRODUCTS).toBe(1_000_000);
+	});
+
+	it("says who it is for and why it costs less", () => {
+		render(<Landing onLaunch={() => {}} />);
 		expect(visibleText()).toMatch(/online stores/i);
 		expect(visibleText()).toMatch(/no search server to pay for/i);
 		// The honest half of the claim: free searches are not free hosting.
@@ -64,7 +73,7 @@ describe("Landing", () => {
 		});
 		// A time without a date and a machine is an advert, not a measurement.
 		expect(visibleText()).toContain(LANDING_MEASURED_ON);
-		expect(visibleText()).toMatch(/laptop/i);
+		expect(visibleText()).toMatch(/fast computer and connection/i);
 	});
 
 	it("shows a real example: the words typed and the three products found", () => {
@@ -86,7 +95,17 @@ describe("Landing", () => {
 		expect(limits).toHaveTextContent(/developer/i);
 		expect(limits).toHaveTextContent(/first search.*more/i);
 		expect(limits).toHaveTextContent(/this browser/i);
-		expect(limits).toHaveTextContent(/private window/i);
+		// Visitors to whom the page must not promise the whole million.
+		expect(limits).toHaveTextContent(/private window, Safari.*504 products/i);
+	});
+
+	it("says what a search can miss without a connection", () => {
+		render(<Landing onLaunch={() => {}} />);
+		const offline = screen
+			.getByRole("heading", { name: /without a connection/i })
+			.closest("article");
+		expect(offline).toHaveTextContent(/only.*already on the device/i);
+		expect(offline).toHaveTextContent(/can miss/i);
 	});
 
 	it("says shoppers' activity is not sent to a server", () => {
@@ -120,11 +139,11 @@ describe("Landing", () => {
 		expect(within(details).getByText(/trec_eval/)).toBeInTheDocument();
 	});
 
-	it("calls onLaunch when the Launch CTA is clicked", async () => {
+	it("opens the demo store from a button that names the million", async () => {
 		const onLaunch = vi.fn();
 		render(<Landing onLaunch={onLaunch} />);
 		await userEvent.click(
-			screen.getByRole("button", { name: /Launch the live demo/i }),
+			screen.getByRole("button", { name: "Try it: search 1,000,000 products" }),
 		);
 		expect(onLaunch).toHaveBeenCalledTimes(1);
 	});
