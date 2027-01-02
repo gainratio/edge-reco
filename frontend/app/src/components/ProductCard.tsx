@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import type { Product } from "../api/types";
-import { formatPrice } from "../format";
+import { formatPrice, formatTitle } from "../format";
 import { ProductImage } from "./ProductImage";
 
 interface ProductCardProps {
@@ -31,6 +31,7 @@ export function ProductCard({
 	dwellRef,
 }: ProductCardProps) {
 	const { t } = useTranslation("storefront");
+	const title = formatTitle(product.title);
 	return (
 		<motion.article
 			className="card"
@@ -47,7 +48,7 @@ export function ProductCard({
 			<button
 				type="button"
 				className="card__overlay"
-				aria-label={t("card.addToTasteAria", { title: product.title })}
+				aria-label={t("card.addToTasteAria", { title })}
 				onClick={() => onPick(product)}
 			/>
 			<div className="card__actions">
@@ -59,8 +60,8 @@ export function ProductCard({
 					aria-pressed={favorited}
 					aria-label={
 						favorited
-							? t("card.unfavoriteAria", { title: product.title })
-							: t("card.favoriteAria", { title: product.title })
+							? t("card.unfavoriteAria", { title })
+							: t("card.favoriteAria", { title })
 					}
 					onClick={() => onFavorite(product)}
 				>
@@ -82,7 +83,7 @@ export function ProductCard({
 				<button
 					type="button"
 					className="card__action"
-					aria-label={t("card.addToCartAria", { title: product.title })}
+					aria-label={t("card.addToCartAria", { title })}
 					onClick={() => onAddToCart(product)}
 				>
 					<svg
@@ -113,7 +114,7 @@ export function ProductCard({
 				{product.brand.trim() !== "" && (
 					<span className="card__brand">{product.brand}</span>
 				)}
-				<span className="card__title">{product.title}</span>
+				<span className="card__title">{title}</span>
 				<div className="card__foot">
 					<span className="card__price">
 						{formatPrice(product.price, product.currency)}

@@ -28,10 +28,10 @@ interface RailRowProps {
 }
 
 /**
- * Drop later results whose normalized title already appeared in this rail. The
- * catalog carries distinct-ASIN rows with identical titles (some even under
- * different brands), and the card shows only the title — so without this an
- * "also bought"/Trending rail could render two visually-identical cards. This is
+ * Drop later results whose normalized title already appeared in this rail. A
+ * catalog can list two products under one title (even from different brands),
+ * and the card shows only the title — so without this an "also bought"/Trending
+ * rail could render two visually-identical cards. This is
  * an APP-RENDER-LAYER concern only: the shared engine's ranking/selection output
  * is untouched (parity preserved), we just hide the visual duplicate at display.
  */

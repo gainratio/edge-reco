@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Product } from "../api/types";
+import { formatTitle } from "../format";
 import { styleForCategory, toneClassFor } from "./categoryStyle";
 
 const LOCAL_ASSET_ORIGIN = "https://edge-reco.invalid";
@@ -60,6 +61,7 @@ export function ProductImage({
 	allowedRemoteHosts = BUILD_REMOTE_HOSTS,
 }: ProductImageProps) {
 	const [broken, setBroken] = useState(false);
+	const title = formatTitle(product.title);
 	const imageUrl = product.image_url.trim();
 	const renderable =
 		isLocalImage(imageUrl) ||
@@ -71,7 +73,7 @@ export function ProductImage({
 			<img
 				className="pimg"
 				src={imageUrl}
-				alt={product.title}
+				alt={title}
 				loading="lazy"
 				onError={() => setBroken(true)}
 			/>
@@ -88,7 +90,7 @@ export function ProductImage({
 		>
 			<span className="pimg-tile__cat">{style.label}</span>
 			<span className="pimg-tile__glyph">{style.glyph}</span>
-			<span className="pimg-tile__title">{product.title}</span>
+			<span className="pimg-tile__title">{title}</span>
 		</div>
 	);
 }

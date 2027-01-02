@@ -75,7 +75,7 @@ BUNDLE_FILES: Final[tuple[str, ...]] = (
     "cooccurrence.json",
     "images",
 )
-#: Raster extensions a staged REAL photo may carry (mirrors ``image_download``).
+#: Raster extensions a staged REAL photo may carry.
 #: ``svg`` is deliberately absent — that is the generated placeholder, not a photo.
 _PHOTO_EXTENSIONS: Final[frozenset[str]] = frozenset({"jpg", "png", "webp"})
 _META_NAME: Final[str] = "catalog_meta.json"
@@ -449,7 +449,7 @@ def _localize_product_images(staging_dir: Path, image_mode: ImageMode) -> None:
 
     SCOPE: this guarantees the cards EXIST and are signed. Serving them is still the
     deployer's step — the SPA fetches ``/images/<card>.svg`` from the static origin, and
-    only ``scripts/rebuild_example_bundle.py`` currently mirrors them there (into
+    only ``scripts/build_1m_catalog.py`` puts them there (into
     ``frontend/app/public/images``). A third-party publisher must copy the bundle's
     ``images/`` to its own static root.
 
@@ -479,10 +479,10 @@ def _localize_product_images(staging_dir: Path, image_mode: ImageMode) -> None:
 
 
 def _staged_photos(images_dir: Path) -> dict[str, str]:
-    """Map product id -> extension for every REAL photo the build already localized.
+    """Map product id -> extension for every REAL photo in the staging folder.
 
-    A staged ``<id>.jpg`` means the download step succeeded for that product, so the
-    producer points its url there and leaves the bytes alone. ``.svg`` is skipped: it
+    A staged ``<id>.jpg`` is that product's own photo, so the producer points its url
+    there and leaves the bytes alone. ``.svg`` is skipped: it
     is the placeholder this function's caller regenerates, never a real photo.
     """
     if not images_dir.is_dir():
@@ -495,7 +495,7 @@ def _staged_photos(images_dir: Path) -> dict[str, str]:
 
 
 def _is_staged_photo(path: Path) -> bool:
-    """A real, non-symlinked photo file the download step left for the producer."""
+    """A real, non-symlinked photo file."""
     return (
         path.is_file()
         and not path.is_symlink()
@@ -606,7 +606,7 @@ def _read_tree(
 ) -> None:
     """Read every file under ``staging_dir/subdir`` into ``files`` (symlink-refused).
 
-    ``skip_extensions`` keeps DOWNLOADED PRODUCT PHOTOS out of the signed set. They are
+    ``skip_extensions`` keeps PRODUCT PHOTOS out of the signed set. They are
     an ORIGIN asset, not bundle payload: `syncIndex` reassembles and hash-verifies every
     file in the manifest on every sync, so signing ~16 MB of photos would make each
     visitor download and verify bytes no client ever reads back — the SPA loads

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { Product, RankingProofEvidence, SearchResult } from "../api/types";
-import { formatPrice } from "../format";
+import { formatPrice, formatTitle } from "../format";
 import { ProductImage } from "./ProductImage";
 import { RailRow } from "./RailRow";
 
@@ -34,6 +34,7 @@ export function ProductDetail({
 	proofEvidence,
 }: ProductDetailProps) {
 	const { t } = useTranslation("storefront");
+	const title = formatTitle(product.title);
 	const visibleRails = rails.filter((rail) => rail.results.length > 0);
 
 	return (
@@ -42,7 +43,7 @@ export function ProductDetail({
 				{t("pdp.back")}
 			</button>
 
-			<article className="pdp__hero" aria-label={product.title}>
+			<article className="pdp__hero" aria-label={title}>
 				<div className="pdp__media">
 					<ProductImage product={product} />
 				</div>
@@ -50,7 +51,7 @@ export function ProductDetail({
 					{product.brand.trim() !== "" && (
 						<span className="pdp__brand">{product.brand}</span>
 					)}
-					<h1 className="pdp__title">{product.title}</h1>
+					<h1 className="pdp__title">{title}</h1>
 					<div className="pdp__price">
 						{formatPrice(product.price, product.currency)}
 					</div>

@@ -3,9 +3,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { Product } from "../api/types";
 import { ProductImage } from "./ProductImage";
 
+/** How a shopper reads the title below. */
+const NAME = "Waterproof Hiking Boot, Wide";
+
 const product: Product = {
 	id: "P1",
-	title: "Waterproof Hiking Boot",
+	title: "Waterproof Hiking Boot | Wide",
 	description: "",
 	category: "Sports",
 	subcategories: [],
@@ -86,6 +89,7 @@ describe("ProductImage egress boundary", () => {
 
 		expect(screen.queryByRole("img")).not.toBeInTheDocument();
 		expect(screen.getByText("Sports")).toBeInTheDocument();
+		expect(screen.getByText(NAME)).toBeInTheDocument();
 	});
 
 	it("rejects a backslash authority form that URL parsing could make remote", () => {
@@ -103,25 +107,22 @@ describe("ProductImage egress boundary", () => {
 			<ProductImage product={{ ...product, image_url: "/products/P1.webp" }} />,
 		);
 
-		expect(screen.getByRole("img", { name: product.title })).toHaveAttribute(
+		expect(screen.getByRole("img", { name: NAME })).toHaveAttribute(
 			"src",
 			"/products/P1.webp",
 		);
 	});
 
-	it("renders the baked-in local /images/<id>.svg as a real image, not the tile", () => {
-		// The signed bundle rewrites each product's image_url to the root-relative
-		// local asset the app ships in public/images. This is the branch that would
-		// have caught the shipped-placeholders regression: a real <img>, not a tile.
-		render(
-			<ProductImage
-				product={{ ...product, image_url: `/images/${product.id}.svg` }}
-			/>,
-		);
+	it("renders the shelf picture the app ships as a real image, not the tile", () => {
+		// The signed bundle points each product's image_url at a root-relative asset
+		// the app ships in public/images. This is the branch that would have caught
+		// the shipped-placeholders regression: a real <img>, not a tile.
+		const image_url = "/images/footprints-1.svg";
+		render(<ProductImage product={{ ...product, image_url }} />);
 
-		expect(screen.getByRole("img", { name: product.title })).toHaveAttribute(
+		expect(screen.getByRole("img", { name: NAME })).toHaveAttribute(
 			"src",
-			`/images/${product.id}.svg`,
+			image_url,
 		);
 		expect(screen.queryByText("Sports")).not.toBeInTheDocument();
 	});

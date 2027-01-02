@@ -6,7 +6,7 @@ import { ProductCard } from "./ProductCard";
 
 const product: Product = {
 	id: "P1",
-	title: "Walnut Desk Organizer",
+	title: "Walnut Desk Organizer | 5 Drawers",
 	description: "",
 	category: "Office Products",
 	subcategories: [],
@@ -42,11 +42,20 @@ function renderCard(overrides: { favorited?: boolean } = {}) {
 afterEach(cleanup);
 
 describe("ProductCard affordances", () => {
+	it("shows the parts of a name with commas", () => {
+		renderCard();
+		expect(
+			screen.getByText("Walnut Desk Organizer, 5 Drawers", {
+				selector: ".card__title",
+			}),
+		).toBeInTheDocument();
+	});
+
 	it("full-card overlay picks the product", async () => {
 		const { onPick, onFavorite, onAddToCart } = renderCard();
 		await userEvent.click(
 			screen.getByRole("button", {
-				name: "Add “Walnut Desk Organizer” to your taste",
+				name: "Add “Walnut Desk Organizer, 5 Drawers” to your taste",
 			}),
 		);
 		expect(onPick).toHaveBeenCalledExactlyOnceWith(product);
@@ -57,7 +66,9 @@ describe("ProductCard affordances", () => {
 	it("the heart favorites WITHOUT also picking (no double signal)", async () => {
 		const { onPick, onFavorite } = renderCard();
 		await userEvent.click(
-			screen.getByRole("button", { name: "Favorite “Walnut Desk Organizer”" }),
+			screen.getByRole("button", {
+				name: "Favorite “Walnut Desk Organizer, 5 Drawers”",
+			}),
 		);
 		expect(onFavorite).toHaveBeenCalledExactlyOnceWith(product);
 		expect(onPick).not.toHaveBeenCalled();
@@ -67,7 +78,7 @@ describe("ProductCard affordances", () => {
 		const { onPick, onAddToCart } = renderCard();
 		await userEvent.click(
 			screen.getByRole("button", {
-				name: "Add “Walnut Desk Organizer” to cart",
+				name: "Add “Walnut Desk Organizer, 5 Drawers” to cart",
 			}),
 		);
 		expect(onAddToCart).toHaveBeenCalledExactlyOnceWith(product);
@@ -77,7 +88,7 @@ describe("ProductCard affordances", () => {
 	it("favorited state: aria-pressed + Unfavorite label", () => {
 		renderCard({ favorited: true });
 		const heart = screen.getByRole("button", {
-			name: "Unfavorite “Walnut Desk Organizer”",
+			name: "Unfavorite “Walnut Desk Organizer, 5 Drawers”",
 		});
 		expect(heart).toHaveAttribute("aria-pressed", "true");
 	});

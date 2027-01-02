@@ -16,7 +16,7 @@ import {
 function makeProduct(id: string, overrides: Partial<Product> = {}): Product {
 	return {
 		id,
-		title: `Product ${id}`,
+		title: `Product ${id} | Red`,
 		description: "",
 		category: "Electronics",
 		subcategories: [],
@@ -46,7 +46,7 @@ describe("emitInteraction rules", () => {
 		const second = await emitInteraction("click", p);
 		expect(first).toEqual({
 			emitted: true,
-			message: "Added “Product P1” to your taste",
+			message: "Added “Product P1, Red” to your taste",
 		});
 		expect(second.emitted).toBe(true);
 		expect(sendEvent).toHaveBeenCalledTimes(2);
@@ -61,7 +61,7 @@ describe("emitInteraction rules", () => {
 		const p = makeProduct("P1");
 		const first = await emitInteraction("favorite", p);
 		expect(first.emitted).toBe(true);
-		expect(first.message).toContain("strong signal");
+		expect(first.message).toContain("“Product P1, Red” — strong signal");
 		const repeat = await emitInteraction("favorite", p);
 		expect(repeat).toEqual({ emitted: false, message: null });
 		const other = await emitInteraction("favorite", makeProduct("P2"));
@@ -80,6 +80,7 @@ describe("emitInteraction rules", () => {
 	it("cart: emits every press; honesty note only on the session's first add", async () => {
 		const first = await emitInteraction("cart", makeProduct("P1"));
 		const second = await emitInteraction("cart", makeProduct("P1"));
+		expect(first.message).toContain("“Product P1, Red” in the cart");
 		expect(first.message).toContain("nothing is purchased");
 		expect(second.emitted).toBe(true);
 		expect(second.message).toContain("strong signal");

@@ -2,7 +2,7 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Product, RankingProofEvidence, SearchResult } from "../api/types";
-import { formatPrice } from "../format";
+import { formatPrice, formatTitle } from "../format";
 import { ProductImage } from "./ProductImage";
 import { WhyPopover } from "./WhyPopover";
 
@@ -42,7 +42,7 @@ export function RailCard({
 					<ProductImage product={product} />
 				</div>
 				<div className="rail-card__info">
-					<span className="rail-card__title">{product.title}</span>
+					<span className="rail-card__title">{formatTitle(product.title)}</span>
 					<div className="rail-card__meta">
 						<span className="rail-card__price">
 							{formatPrice(product.price, product.currency)}

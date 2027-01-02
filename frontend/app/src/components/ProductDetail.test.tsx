@@ -7,7 +7,7 @@ import { type PdpRail, ProductDetail } from "./ProductDetail";
 function makeProduct(overrides: Partial<Product> = {}): Product {
 	return {
 		id: "P1",
-		title: "Walnut Desk Organizer",
+		title: "Walnut Desk Organizer | 5 Drawers",
 		description: "Keeps the desk tidy.",
 		category: "Office Products",
 		subcategories: [],
@@ -44,9 +44,9 @@ describe("ProductDetail", () => {
 				onPick={vi.fn()}
 			/>,
 		);
-		expect(
-			screen.getByRole("heading", { level: 1, name: "Walnut Desk Organizer" }),
-		).toBeInTheDocument();
+		const name = "Walnut Desk Organizer, 5 Drawers";
+		expect(screen.getByRole("heading", { level: 1, name })).toBeInTheDocument();
+		expect(screen.getByRole("article", { name })).toBeInTheDocument();
 		expect(screen.getByText("Acme")).toBeInTheDocument();
 		expect(screen.getByText("$24.50")).toBeInTheDocument();
 		expect(screen.getByText("Keeps the desk tidy.")).toBeInTheDocument();

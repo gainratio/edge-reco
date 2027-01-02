@@ -20,6 +20,7 @@
 
 import { sendEvent } from "../api/client";
 import type { EventType, Product } from "../api/types";
+import { formatTitle } from "../format";
 
 export interface SignalOutcome {
 	/** Whether an event was actually sent (in-tab engine fold + on-device taste log). */
@@ -62,17 +63,18 @@ function commitCap(eventType: EventType, product: Product): void {
 }
 
 function toastFor(eventType: EventType, product: Product): string | null {
+	const title = formatTitle(product.title);
 	switch (eventType) {
 		case "click":
-			return `Added “${product.title}” to your taste`;
+			return `Added “${title}” to your taste`;
 		case "favorite":
-			return `Favorited “${product.title}” — strong signal, rail reweighted`;
+			return `Favorited “${title}” — strong signal, rail reweighted`;
 		case "cart": {
 			const honesty = cartHonestyShown
 				? ""
 				: " (demo: a ranking signal — nothing is purchased)";
 			cartHonestyShown = true;
-			return `“${product.title}” in the cart — strong signal, rail reweighted${honesty}`;
+			return `“${title}” in the cart — strong signal, rail reweighted${honesty}`;
 		}
 		case "view":
 			return null;

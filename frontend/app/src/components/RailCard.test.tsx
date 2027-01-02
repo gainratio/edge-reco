@@ -7,7 +7,7 @@ import { WhyPopover } from "./WhyPopover";
 
 const product: Product = {
 	id: "P1",
-	title: "Aero Mug",
+	title: "Aero Mug | 12 oz",
 	description: "",
 	category: "Home & Kitchen",
 	subcategories: [],
@@ -165,7 +165,7 @@ describe("RailCard", () => {
 			<RailCard product={product} rank={3} score={0.876} onPick={onPick} />,
 		);
 		expect(screen.getByText("3")).toBeInTheDocument();
-		expect(screen.getByText("Aero Mug")).toBeInTheDocument();
+		expect(screen.getByText("Aero Mug, 12 oz")).toBeInTheDocument();
 		expect(screen.getByText("0.88")).toBeInTheDocument();
 
 		await userEvent.click(screen.getByRole("button", { name: /Aero Mug/i }));

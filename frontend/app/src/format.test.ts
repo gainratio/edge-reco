@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPrice } from "./format";
+import { formatPrice, formatTitle } from "./format";
 
 describe("formatPrice", () => {
 	it("returns a graceful placeholder for a null price", () => {
@@ -18,5 +18,17 @@ describe("formatPrice", () => {
 		// A non-ISO code makes Intl.NumberFormat throw; the catch path keeps the
 		// price legible instead of crashing the card.
 		expect(formatPrice(12, "NOTACODE")).toBe("NOTACODE 12.00");
+	});
+});
+
+describe("formatTitle", () => {
+	it("puts commas where the catalog has bars", () => {
+		expect(formatTitle("Acme Dog Crate | 30 inch | With Divider")).toBe(
+			"Acme Dog Crate, 30 inch, with Divider",
+		);
+	});
+
+	it("leaves a name of one part alone", () => {
+		expect(formatTitle("Walnut Desk Organizer")).toBe("Walnut Desk Organizer");
 	});
 });

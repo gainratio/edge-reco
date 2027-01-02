@@ -16,3 +16,11 @@ export function formatPrice(price: number | null, currency: string): string {
 		return `${code} ${price.toFixed(2)}`;
 	}
 }
+
+/**
+ * A product name the way a shop prints it. The catalog keeps the parts of a name
+ * apart with bars, so that search indexes "Crate" and not "Crate,".
+ */
+export function formatTitle(title: string): string {
+	return title.replaceAll(" | With ", ", with ").replaceAll(" | ", ", ");
+}

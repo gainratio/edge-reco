@@ -112,8 +112,8 @@ def localize_catalog(
 ) -> tuple[str, dict[str, bytes]]:
     """Point every product's ``image_url`` at a local picture and draw the cards in use.
 
-    ``staged`` maps a product id to the extension of a REAL photo the build already
-    downloaded (``image_download``). Those keep their url and their bytes; every other
+    ``staged`` maps a product id to the extension of a REAL photo the publisher put in
+    the staging folder. Those keep their url and their bytes; every other
     product falls back to its shelf's card. So the real photo is the default and the
     card is the fallback, per product, with no build-wide failure mode.
 
