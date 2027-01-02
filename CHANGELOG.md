@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- **A product in a sharded catalog can be found by typing its name.** A search opens at
+  most four of the 64 shards, and it used to choose them by meaning alone, so the shard
+  holding the product often stayed closed. Now the words of the search choose two of them.
+  Publishing with `ivf_shards` adds a small signed table, `shard_words.bin`, that says
+  which shards hold which words. Bundles without it are searched as before.
+- **The exact name comes first.** A product that holds every word typed now ranks above
+  its look-alikes, and a product whose whole name was typed ranks above everything. This
+  applies to every catalog, sharded or not, in the browser and in Python.
 - **The site no longer says every demo product is invented.** The footer, README, NOTICE
   and docs kept saying so after the catalog grew to 100,000 products with 99,280 items
   from a public dataset of Amazon listings (#185). In today's 1,000,000-product demo, 720

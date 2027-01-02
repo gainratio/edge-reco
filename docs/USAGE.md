@@ -77,8 +77,9 @@ treatment. The Python runtime searches with **FAISS**. The browser queries **SQL
 sqlite-vector** running in a dedicated Worker with its database kept in OPFS (the
 browser's private per-site file storage): single-bundle mode scans up to ~100,000 products
 directly, while sharded 2-bit **IVF-TurboQuant** mode (`partition_ivf_shards` +
-`prequantize_turbo2=True` + `rankIvfCentroids`) routes across 64 ~1.9 MB SQLite shards to
-scale up to **1,000,000 products**.
+`prequantize_turbo2=True`) splits the catalog into 64 ~1.9 MB SQLite shards to scale up to
+**1,000,000 products**. Each search opens at most four, chosen by its words and its meaning
+(see [Which shards a search opens](ARCHITECTURE.md#which-shards-a-search-opens)).
 
 The two lists are merged with **Reciprocal Rank Fusion** (RRF), which combines lists by
 position rather than by score, so neither method's scale can drown out the other:
