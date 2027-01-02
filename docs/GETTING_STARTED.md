@@ -149,7 +149,8 @@ Finish with `make gate` before you push.
 - Put the test and the code in the same commit. New behaviour starts with a failing test.
 - Push and open a PR against `main`. CI runs the **Dagger** workflow (the same checks as
   `make gate`, plus parity, security scans and a production build) and **Dagger SARIF**
-  (code scanning). Both must be green.
+  (code scanning). Both must be green. The Dagger workflow also checks its own script in
+  `.dagger/`: lint, types, and its own tests.
 - Reviewers look for: a test that fails without your change, Python and browser ranking
   still agreeing, no new network calls from the storefront after the catalog loads, and
   no generated files (`dist/`, `public/models/`, `public/ort/`, coverage) in the diff.

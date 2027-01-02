@@ -38,7 +38,7 @@ CODEQL_CHECKSUM: Final = "sha256:0b152b004dec9fd57ccaf58d3fc410efa5be409e1b331cd
 UV_VERSION: Final = "0.11.32"
 PNPM_VERSION: Final = "11.5.0"
 CHECK_SHA: Final = "0000000000000000000000000000000000000000"
-CENTRAL_MODULE_SHA: Final = "8420264d5560b0817579d9c5323ae3a69ce4558d"
+CENTRAL_MODULE_SHA: Final = "03e7c5cb184e3b91fafa1ee65b87e4e0da3df185"
 DEPLOY_ROOT: Final = "dist"
 PAGES_DOMAINS: Final = ("www.edge-reco.com",)
 #: The Pages project's Git source owner. Pinned so a Git-linked project stays bound after the gainratio transfer.
@@ -466,6 +466,7 @@ class EdgeReco:
 
     def _product_checks(self, source: dagger.Directory) -> tuple[dagger.Container, ...]:
         return (
+            self._module_gate(source),
             self._backend_quality(source),
             self._backend_audit(source),
             self._parity(source),
@@ -474,6 +475,12 @@ class EdgeReco:
             self._frontend_audit(source),
             self._codeql_analysis(source),
         )
+
+    def _module_gate(self, source: dagger.Directory) -> dagger.Container:
+        """Run this module's own gate. Its tests need the bindings only the engine generates."""
+        sdk = dag.current_module().source().directory("sdk")
+        base = self._python_toolchain().with_directory("/src", source).with_directory("/src/.dagger/sdk", sdk)
+        return base.with_workdir("/src/.dagger").with_exec(["uv", "run", "--frozen", "poe", "gate"])
 
     def _backend_quality(self, source: dagger.Directory) -> dagger.Container:
         return self._python(source).with_exec(["uv", "run", "poe", "gate"])
