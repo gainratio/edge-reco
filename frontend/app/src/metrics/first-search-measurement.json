@@ -1,12 +1,13 @@
 {
 	"schema": "edgereco.first-search/v1",
-	"measuredAt": "2027-01-02T03:44:59.288Z",
+	"measuredAt": "2027-01-02T04:18:04.305Z",
 	"target": "https://edge-reco.com/",
 	"deployedCommit": "bc7e63a5ab578233697ae9fe876ba41decd5bbb4",
 	"browser": "Chromium 153.0.8010.12, headless, a new profile per run",
 	"machine": "darwin arm64, unthrottled network",
 	"command": "cd frontend/app && pnpm run measure:first-search",
 	"searched": "pests are ruining my yard",
-	"waitMs": [2702, 2998, 2631, 2647, 2569],
-	"downloadMb": [32, 32, 32, 32, 32]
+	"waitMs": [4508, 2904, 3257, 3680, 2679],
+	"downloadMb": [32, 32, 32, 32, 32],
+	"visitMb": [35.4, 35.3, 35.4, 35.4, 35.4]
 }

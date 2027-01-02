@@ -27,7 +27,8 @@ await page.setContent(`
 		}
 		body::before { display: none; }
 		.wordmark__name { font-size: 54px; }
-		h1.section-head__title { margin: 0; font-size: 100px; }
+		h1.section-head__title { margin: 0; font-size: 92px; }
+		h1 em { white-space: nowrap; }
 		p { margin: 0; font-size: 34px; }
 	</style>
 	<div class="wordmark__name">EdgeReco<span class="wordmark__dot">.</span></div>

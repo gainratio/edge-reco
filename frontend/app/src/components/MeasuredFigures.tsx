@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 import {
-	CATALOG_PRODUCTS,
 	LANDING_MEASURED_ON,
 	LANDING_METRICS,
 	LANDING_QUALITY_METRICS,
@@ -51,7 +50,6 @@ export function MeasuredFigures() {
 			<p>
 				{t("measured.qualityIntro", {
 					queries: QUALITY_NATURAL_QUERIES,
-					products: CATALOG_PRODUCTS.toLocaleString("en-US"),
 					scorer: QUALITY_SCORER,
 				})}
 			</p>

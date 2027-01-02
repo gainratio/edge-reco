@@ -7,11 +7,13 @@ import landingCopy from "../locales/en/landing.json";
 import firstSearch from "./first-search-measurement.json";
 import {
 	BUNDLE_SIZE,
+	CATALOG_LISTINGS,
 	CATALOG_PRODUCTS,
 	FIRST_SEARCH,
 	LANDING_MEASURED_ON,
 	LANDING_METRICS,
 	LANDING_QUALITY_METRICS,
+	LIST_LIMIT,
 	QUALITY_NATURAL_QUERIES,
 	QUALITY_SCORER,
 } from "./landing-figures";
@@ -20,7 +22,8 @@ import relevance from "./relevance-measurement.json";
 
 const here = dirname(fileURLToPath(import.meta.url)); // …/frontend/app/src/metrics
 const repoRoot = join(here, "../../../..");
-const readme = () => readFileSync(join(repoRoot, "README.md"), "utf8");
+const repoFile = (path: string) => readFileSync(join(repoRoot, path), "utf8");
+const readme = () => repoFile("README.md");
 
 /** Total bytes of every file under `dir`, recursively. */
 const dirBytes = (dir: string): number =>
@@ -29,16 +32,9 @@ const dirBytes = (dir: string): number =>
 		return sum + (entry.isDirectory() ? dirBytes(path) : statSync(path).size);
 	}, 0);
 
-/**
- * How far BUNDLE_SIZE may sit from the bundle's real byte count: ±10%.
- *
- * Rounding a real size to one decimal place ("1.5 MB") already costs up to
- * ±0.05 MB — about 3% here — so a tighter band would go red on a republish that
- * changed nothing meaningful. 10% still leaves headroom for ordinary chunk churn
- * while catching the failure that actually happened: the constant read "2.2 MB"
- * against a 1.5 MB bundle, ~45% high, and rendered that to users in two places.
- */
-const BUNDLE_SIZE_TOLERANCE = 0.1;
+/** The whole number that `pattern` catches in a text of ours: "99,280" or "25_000". */
+const numberIn = (text: string, pattern: RegExp): number =>
+	Number(text.match(pattern)?.[1]?.replace(/[,_]/g, ""));
 
 const tile = (id: string) => {
 	const found = LANDING_METRICS.find((m) => m.id === id);
@@ -65,7 +61,7 @@ const strings = (node: unknown): string[] =>
 // the landing's figure can't silently rot if the catalog ever changes. This is the
 // single place the number is asserted true — every landing reference derives from it.
 describe("landing-figures", () => {
-	it("CATALOG_PRODUCTS matches the committed signed bundle product_count", () => {
+	it("CATALOG_LISTINGS matches the committed signed bundle product_count", () => {
 		const catalogDir = join(repoRoot, "backend/examples/catalog");
 		const latest = JSON.parse(
 			readFileSync(join(catalogDir, "latest"), "utf8"),
@@ -90,19 +86,28 @@ describe("landing-figures", () => {
 		const meta = JSON.parse(metaBytes.toString("utf8")) as {
 			product_count: number;
 		};
-		expect(CATALOG_PRODUCTS).toBe(meta.product_count);
+		expect(CATALOG_LISTINGS).toBe(meta.product_count);
 	});
 
-	// Same idea as the count guard above, for the other figure tied to the committed
-	// bundle. The page tells a store owner BUNDLE_SIZE, under "Before you use it". It was
-	// unguarded once, and drifted ~45% high without anything failing. Measure the bundle
-	// instead of trusting the string.
-	it("BUNDLE_SIZE matches the committed bundle's size on disk", () => {
-		const measuredMb =
-			dirBytes(join(repoRoot, "backend/examples/catalog")) / 1e6;
-		const claimedMb = Number.parseFloat(BUNDLE_SIZE); // "1.5 MB" -> 1.5
-		const drift = Math.abs(claimedMb - measuredMb) / measuredMb;
-		expect(drift).toBeLessThanOrEqual(BUNDLE_SIZE_TOLERANCE);
+	// The page said "1 million products" while the list held 99,280 products in ten or
+	// eleven versions each. NOTICE counts them, and a Python test counts NOTICE.
+	it("CATALOG_PRODUCTS counts what those listings were made from", () => {
+		const notice = repoFile("NOTICE");
+		const ours = numberIn(notice, /([\d,]+) products were written/);
+		const amazons = numberIn(notice, /built from ([\d,]+) listings/);
+		expect(CATALOG_PRODUCTS).toBe(ours + amazons);
+	});
+
+	it("LIST_LIMIT is the number the publisher gives when a list is too big", () => {
+		const limit = repoFile("backend/src/edgereco/catalog/piece_limit.py");
+		expect(LIST_LIMIT).toBe(numberIn(limit, /USUAL_PRODUCTS.*= ([\d_]+)/));
+	});
+
+	// It once read "2.2 MB" for a list of 1.5 MB, and later this test let 86 MB pass for
+	// 79, because it allowed 10% either way.
+	it("BUNDLE_SIZE is the committed bundle's size on disk", () => {
+		const bytes = dirBytes(join(repoRoot, "backend/examples/catalog"));
+		expect(BUNDLE_SIZE).toBe(`${Math.round(bytes / 1e6)} MB`);
 	});
 
 	it("lists the four recorded speeds", () => {
@@ -167,14 +172,18 @@ describe("landing performance tiles quote the recorded live measurement", () => 
 
 	// Recorded on its own, later than the rest: a new visitor, the store open, and the
 	// search the front page shows.
-	it("a first search's wait and download are medians of its own recording", () => {
+	it("a first search's wait and downloads are medians of its own recording", () => {
 		expect(firstSearch.target).toBe("https://edge-reco.com/");
 		expect(firstSearch.waitMs.length).toBeGreaterThanOrEqual(5);
 		expect(firstSearch.downloadMb).toHaveLength(firstSearch.waitMs.length);
+		expect(firstSearch.visitMb).toHaveLength(firstSearch.waitMs.length);
 		const seconds = median(firstSearch.waitMs) / 1000;
-		const megabytes = Math.round(median(firstSearch.downloadMb));
+		const tens = Math.round(median(firstSearch.downloadMb) / 10);
 		expect(FIRST_SEARCH.wait).toBe(Math.round(seconds));
-		expect(FIRST_SEARCH.download).toBe(`${megabytes} MB`);
+		expect(FIRST_SEARCH.download).toBe(`${tens * 10} MB`);
+		expect(FIRST_SEARCH.visit).toBe(
+			`${Math.round(median(firstSearch.visitMb))} MB`,
+		);
 		expect(tile("firstSearch").num).toBe(`~${seconds.toFixed(1)}`);
 		expect(tile("firstSearch").vars?.download).toBe(FIRST_SEARCH.download);
 	});
@@ -193,11 +202,12 @@ describe("landing performance tiles quote the recorded live measurement", () => 
 		expect(LANDING_MEASURED_ON).toBe(measurement.measuredAt.slice(0, 10));
 	});
 
-	it("the landing copy hardcodes no timing or size of its own", () => {
-		// Numbers reach the page only through interpolation from this module.
-		const unitClaim = /\d+(\.\d+)?\s?(ms|s|MB|MiB)\b/;
+	// Numbers reach the page only from this module, where a test ties each one to what it
+	// counts. "under 200 milliseconds" was once typed into the words, and nothing failed.
+	it("no number is typed into the landing copy", () => {
+		const notFigures = /\{\{\w+\}\}|\$0|\bF1@|out of 1 \(/g;
 		for (const text of strings(landingCopy)) {
-			expect(text).not.toMatch(unitClaim);
+			expect(text.replace(notFigures, "")).not.toMatch(/\d/);
 		}
 	});
 });

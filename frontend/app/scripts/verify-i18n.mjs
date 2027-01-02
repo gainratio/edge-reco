@@ -24,7 +24,7 @@ const CASES = [
 	{
 		lang: "en",
 		strings: [
-			"Try it: search 1,000,000 products",
+			"Try it in the demo store",
 			"Many search services charge for every search",
 			"Before you use it",
 			"How it works",
@@ -55,7 +55,7 @@ try {
 
 		await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
 		await page
-			.waitForSelector("text=Try it: search", { timeout: 15000 })
+			.waitForSelector("text=Try it in the demo store", { timeout: 15000 })
 			.catch(() => {});
 
 		const bodyText = await page.evaluate(() => document.body.innerText);

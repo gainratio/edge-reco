@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { CATALOG_PRODUCTS } from "../metrics/landing-figures";
+import { CATALOG_LISTINGS } from "../metrics/landing-figures";
 import { LANDING_EXAMPLE } from "./landingExample";
 
 /** The store puts a product's options after its name, divided like this. */
@@ -45,7 +45,7 @@ export function ExampleSearch() {
 				<div className="landing__example-foot">
 					<span>
 						{t("example.where", {
-							products: CATALOG_PRODUCTS.toLocaleString("en-US"),
+							listings: CATALOG_LISTINGS.toLocaleString("en-US"),
 						})}
 					</span>
 					<span>{t("example.cost")}</span>

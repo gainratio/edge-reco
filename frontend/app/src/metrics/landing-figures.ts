@@ -11,10 +11,9 @@
 // first search has a recording of its own, first-search-measurement.json, written by
 // `pnpm run measure:first-search`.
 //
-// The CATALOG_* facts are tied to the committed signed bundle (built from
-// backend/examples/source/catalog.csv) and guarded the same way. The COPY —
-// labels, subs, footnote — lives in the `landing` i18n namespace, which may carry
-// no number with a unit of its own; values arrive only by interpolation.
+// The CATALOG_* facts are tied to the committed signed bundle and to NOTICE, and
+// guarded the same way. The words live in the `landing` i18n namespace, which may hold
+// no number of its own: values arrive only by interpolation.
 //
 // README.md deliberately carries no performance figures — landing-figures.test.ts
 // fails if a hardcoded timing or heap claim reappears there.
@@ -49,19 +48,24 @@ export const LANDING_MEASURED_ON = measurement.measuredAt.slice(0, 10);
 export const QUALITY_SCORER = relevance.scorer;
 export const QUALITY_NATURAL_QUERIES = relevance.natural.k10.queryCount;
 
-/** What a new shopper's first search takes, in whole seconds and megabytes. */
+/**
+ * What a new shopper's first search takes. Its download differs by a few MB from search to
+ * search, so it is rounded to tens. `visit` is everything from opening the store on.
+ */
 export const FIRST_SEARCH = {
 	wait: Math.round(median(firstSearch.waitMs) / 1000),
-	download: `${Math.round(median(firstSearch.downloadMb))} MB`,
+	download: `${Math.round(median(firstSearch.downloadMb) / 10) * 10} MB`,
+	visit: `${Math.round(median(firstSearch.visitMb))} MB`,
 } as const;
 
-/** Products in the committed demo catalog. Guarded against the signed bundle in tests. */
-export const CATALOG_PRODUCTS = 1000000;
-/**
- * On-disk size of the committed signed bundle (backend/examples/catalog).
- * Guarded against the bundle's real byte count in landing-figures.test.ts.
- */
+/** What the demo store can show: many of them are versions of one product. */
+export const CATALOG_LISTINGS = 1_000_000;
+/** The products those listings were made from, as NOTICE counts them. */
+export const CATALOG_PRODUCTS = 100_000;
+/** The size of the demo store's list (backend/examples/catalog) on a web host. */
 export const BUNDLE_SIZE = "79 MB";
+/** About how many products fit in one list: USUAL_PRODUCTS of the publisher. */
+export const LIST_LIMIT = 25_000;
 
 export interface RepresentativeMetric {
 	/** Stable key into the `landing` namespace: `measured.<list>.<id>`. */

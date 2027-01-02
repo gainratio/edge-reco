@@ -1,22 +1,22 @@
 {
 	"tag": "Product search for online stores",
 	"hero": {
-		"titleLead": "Search 1 million products, with",
-		"titleAccent": "no fee per search",
+		"titleLead": "Search that runs in the shopper’s own browser.",
+		"titleAccent": "No fee per search",
 		"titleTrail": ".",
 		"lede": "Many search services charge for every search, so a busy day means a bigger bill. With EdgeReco, the shopper’s own phone or computer does the searching and picks the “you might also like” products. It’s free. A developer builds it into your store, and after that you pay only for ordinary web hosting, even on Black Friday."
 	},
 	"cta": {
-		"launch": "Try it: search {{products}} products",
+		"launch": "Try it in the demo store",
 		"source": "See the code on GitHub"
 	},
-	"demoNote": "It’s a demo store: nothing is for sale, and you don’t need an account. Your first search downloads about {{download}} and takes about {{wait}} seconds on a fast connection.",
+	"demoNote": "The demo store has {{listings}} listings made from {{products}} products. Nothing is for sale, and you don’t need an account. Your first search downloads about {{download}} and takes about {{wait}} seconds on a fast connection.",
 	"example": {
 		"label": "Example from the demo store",
 		"typed": "A shopper types",
 		"found": "EdgeReco shows",
 		"point": "None of the shopper’s words are in these product names. EdgeReco goes by what the words mean.",
-		"where": "{{products}} products, searched in the browser",
+		"where": "Searches the closest groups of {{listings}} listings",
 		"cost": "Charge for this search: $0"
 	},
 	"gains": {
@@ -27,38 +27,38 @@
 		},
 		"meaning": {
 			"title": "Shoppers can use their own words",
-			"body": "They can type what they need, like “something for my aching back”. They don’t have to know what the product is called."
+			"body": "They type what they need, as in the example above. They don’t have to know what the product is called."
 		},
 		"suggestions": {
-			"title": "Suggestions that fit the shopper",
-			"body": "Open a few products, and the “Recommended for you” row changes to match. One button clears it."
+			"title": "Suggestions based on what a shopper opens",
+			"body": "Open a few products, and the “Recommended for you” row leans toward the same departments. One button clears it."
 		},
 		"offline": {
-			"title": "It keeps working offline",
-			"body": "After a shopper’s first search, they can keep searching and looking around without a connection. A search then covers only the products already on the device, so it can miss some."
+			"title": "A lost connection doesn’t stop it",
+			"body": "After a shopper’s first search, and while the page stays open, search keeps working without internet. It then covers only the products already on the device, so it misses most of the store."
 		},
 		"private": {
-			"title": "What shoppers do stays with them",
-			"body": "Clicks and favorites are saved in the shopper’s own browser. What they type and click is never sent to a server."
+			"title": "You don’t have to collect shopper data",
+			"body": "Clicks and favorites are remembered for suggestions, in the shopper’s own browser. This demo sends nothing. A store that uses EdgeReco can choose to send clicks to its own server."
 		}
 	},
 	"limits": {
 		"title": "Before you use it",
 		"developer": "You need a developer. EdgeReco is free software that you build into your own store. There is nothing to sign up for, and no ready-made add-on for Shopify or WooCommerce.",
-		"firstSearch": "A shopper’s first search is the slowest. In the demo store, the first search downloads about {{download}} and took about {{wait}} seconds on a fast connection. On a slow one it takes longer.",
-		"downloads": "Shoppers download from your web host, so check what it charges for downloads. The demo store’s list takes up {{list}} there, for {{products}} products.",
+		"firstSearch": "A shopper’s first search is the slowest. In the demo store, the first search downloads about {{download}} and took about {{wait}} seconds on a fast connection. On a slow one it can take a few minutes.",
+		"downloads": "Shoppers download from your web host, so check what it charges for downloads. In the demo store, each new shopper downloads about {{visit}}. Its list takes up {{list}} on the web host, for {{listings}} listings.",
 		"english": "It understands English. The part that works out what shoppers mean was made for English text.",
 		"publicList": "Anyone can download your product list, so leave out anything you want to keep private.",
 		"noDashboard": "There is no screen for moving products up by hand. A developer can change how results are ordered, in a settings file.",
 		"thisBrowser": "Suggestions only know what a shopper did in this browser. They don’t follow the shopper to another phone or computer.",
-		"privateWindow": "In a private window, Safari doesn’t let the store save its files. Shoppers there search a short starter list instead of all your products."
+		"privateWindow": "In a private window, Safari doesn’t let the store save its files. Search works there, but nothing is kept."
 	},
 	"how": {
 		"title": "How it works",
-		"publish": "A free tool turns your product list into files. You put them on your web host.",
-		"download": "The shopper’s browser downloads the parts it needs, and checks that nobody has changed them.",
+		"publish": "A free tool turns your product list into files, for up to about {{limit}} products. You put them on your web host.",
+		"download": "The shopper’s browser downloads the groups of products closest to the search, and checks that nobody has changed a name or a price.",
 		"search": "The browser does the searching and picks the suggestions.",
-		"update": "When a price changes or something sells out, you run the tool again and upload the changed files. The next time a shopper opens your store, the browser downloads only those."
+		"update": "When a price changes or something sells out, you run the tool again and upload the changed files. The next time a shopper opens your store, most browsers download only those."
 	},
 	"measured": {
 		"title": "What we measured",
@@ -66,15 +66,15 @@
 		"speedIntro": "We timed edge-reco.com on {{date}} with a fast computer and connection: at least five first visits and five return visits. Each number is the middle one. A phone or a slow connection takes longer.",
 		"speed": {
 			"coldStart": "Opening the store for the first time. Coming back takes about {{warm}}.",
-			"firstSearch": "A new shopper’s first search, until the results are on the screen. It downloads {{download}}. Timed on {{date}}, with {{visitors}} new visitors.",
+			"firstSearch": "A new shopper’s first search, until the results are on the screen. It downloads about {{download}}. Timed on {{date}}, with {{visitors}} new visitors.",
 			"latency": "The search itself, in a browser that has made the same search before. New words take longer, because the browser first downloads the products for them.",
 			"heap": "Memory of the page itself (JS heap in Chromium). The search engine’s own memory comes on top and isn’t counted here."
 		},
 		"qualityTitle": "How good the results are",
-		"qualityIntro": "We asked {{queries}} everyday questions of a separate, much smaller list of made-up products, where the right answers are known. They were not asked of the {{products}}-product store. Scored with {{scorer}}.",
+		"qualityIntro": "We asked {{queries}} everyday questions of a separate, much smaller list of made-up products, where the right answers are known. They were not asked of the demo store. Scored with {{scorer}}.",
 		"quality": {
 			"precision": "Of the first {{k}} results, how many fit the question (Precision@{{k}}). For the first {{k24}} it is {{p24}}.",
-			"recall": "Of all products that fit, the first {{k24}} results can hold at most {{ceiling}}. They hold {{r24}}, which is this share of it (Recall@{{k24}}).",
+			"recall": "How many of the fitting products are among the first {{k24}} results, compared with the most that could be there (Recall@{{k24}}). Counted against all fitting products it is {{r24}}, and {{ceiling}} is the most possible, because most questions have more than {{k24}}.",
 			"f1": "Both of the above in one number (F1@{{k24}}). The most possible is {{ceiling}}, so this is {{shareOfCeiling}} of it.",
 			"ndcg": "How well the best ones come first, out of 1 (nDCG@{{k}}). Likely between {{ciLow}} and {{ciHigh}}.",
 			"mrr": "How high up the first right result is, out of 1 (MRR). Counting every right result, it is {{map}} (MAP).",

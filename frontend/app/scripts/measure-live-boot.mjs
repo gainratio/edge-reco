@@ -32,7 +32,7 @@ const OUT = join(
 );
 const CARD = "main article.card";
 /** The button that opens the store: its name today, and the one before that. */
-const LAUNCH = /^(Try it: search|▶ Launch the live demo)/;
+const LAUNCH = /^(Try it in the demo store|▶ Launch the live demo)$/;
 const QUERIES = [
 	"wireless bluetooth headphones",
 	"running shoes men",

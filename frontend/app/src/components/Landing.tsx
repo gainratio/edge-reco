@@ -2,8 +2,10 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
 	BUNDLE_SIZE,
+	CATALOG_LISTINGS,
 	CATALOG_PRODUCTS,
 	FIRST_SEARCH,
+	LIST_LIMIT,
 } from "../metrics/landing-figures";
 import { ExampleSearch } from "./ExampleSearch";
 import { MeasuredFigures } from "./MeasuredFigures";
@@ -38,7 +40,9 @@ const STEPS = ["publish", "download", "search", "update"] as const;
 
 /** The numbers that the page's sentences fill in. */
 const AMOUNTS = {
+	listings: CATALOG_LISTINGS.toLocaleString("en-US"),
 	products: CATALOG_PRODUCTS.toLocaleString("en-US"),
+	limit: LIST_LIMIT.toLocaleString("en-US"),
 	list: BUNDLE_SIZE,
 	...FIRST_SEARCH,
 } as const;
@@ -85,7 +89,7 @@ function Hero({ onLaunch }: LandingProps) {
 						className="landing__btn landing__btn--primary"
 						onClick={onLaunch}
 					>
-						{t("cta.launch", AMOUNTS)}
+						{t("cta.launch")}
 					</button>
 					<a
 						className="landing__btn landing__btn--ghost"
@@ -137,7 +141,7 @@ export function Landing({ onLaunch }: LandingProps) {
 				<Section id="how">
 					<ol className="landing__steps">
 						{STEPS.map((key) => (
-							<li key={key}>{t(`how.${key}`)}</li>
+							<li key={key}>{t(`how.${key}`, AMOUNTS)}</li>
 						))}
 					</ol>
 				</Section>

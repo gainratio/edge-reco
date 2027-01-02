@@ -7,26 +7,37 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - **A front page anybody can read.** People told us the first screen was confusing. It now
-  says what EdgeReco does in plain words: search 1 million products, with no fee per search.
-  Its card shows one real search from the demo store: the words typed and the first three
-  products found. A browser test makes the same search and fails when the store shows
-  something else. What a store owner should know before using it comes right after what they
-  get: it takes a developer, there is no add-on for Shopify or WooCommerce, and it
-  understands English. The page title, description, share picture, llms.txt, the text
-  without JavaScript and the footer follow, and tests check that they use the same words.
+  says what EdgeReco does in plain words: a search that runs in the shopper's own browser,
+  with no fee per search. Its card shows one real search from the demo store: the words
+  typed and the first three products found. A browser test makes the same search and fails
+  when the store shows something else. What a store owner should know before using it comes
+  right after what they get: it takes a developer, there is no add-on for Shopify or
+  WooCommerce, and it understands English. The page title, description, share picture,
+  llms.txt, the text without JavaScript and the footer follow, and tests check that they use
+  the same words.
 - **The page says how long a new shopper waits.** `pnpm run measure:first-search` times the
   first search of five new visitors on edge-reco.com and writes down every run. The page
   shows the middle one. The other recorded speeds and the quality scores are one click away
   under "What we measured", with the date of each recording.
+- **A slow first search says what it is waiting for.** On a slow connection a new visitor
+  looked at grey boxes for almost three minutes. After a second the store now says that the
+  first search downloads about 30 MB and that the next ones are much quicker.
 
 ### Fixed
-- **Three things on the front page were not true.** It said that stores can send recorded
-  clicks to their own server later; nothing in EdgeReco does that. It said that searching
-  works offline once the store has opened; it takes one search first, because that is when
-  the search model is downloaded. And the card on the right showed made-up products with a
-  made-up speed of 15 ms.
-- `llms.txt` gave search quality scores as if they were for the 1,000,000 products. They come
-  from a separate list of 5,040 made-up products, and it now says so.
+- **Our texts said things that are not true, or contradicted each other.** Every statement
+  was checked on the live store. Corrected on the front page, in the text without JavaScript,
+  llms.txt, the three public pages and the README:
+  - The demo store has 1,000,000 listings made from 100,000 products. We called them
+    products.
+  - Two pages said that clicks are never sent, and three that stores can push them to their
+    server. All of them now say that the demo sends nothing and a store can choose to.
+  - In a private window, Safari opens the whole store and keeps nothing. We said it searches
+    a short starter list, and the store told visitors to come back in a normal tab.
+  - Search works without internet after a first search and while the page stays open. We
+    promised more.
+  - The quality scores come from a separate list of 5,040 made-up products. Three pages gave
+    them as if they were the demo store's.
+  - The card on the first screen showed made-up products with a made-up speed of 15 ms.
 - **The site no longer says every demo product is invented.** The footer, README, NOTICE
   and docs kept saying so after the catalog grew to 100,000 products with 99,280 items
   from a public dataset of Amazon listings (#185). In today's 1,000,000-product demo, 720

@@ -1,11 +1,12 @@
-// How long a new shopper waits for the first search, and how much it downloads.
+// How long a new shopper waits for the first search, and how much a new shopper downloads.
 //
 //   cd frontend/app && pnpm run measure:first-search
 //
 // Each run is a new visitor: an empty browser profile, the demo store opened, and the
 // search the front page shows. The wait runs from the last key to the products on the
-// screen. The download is everything fetched from then until the network is quiet. The
-// front page takes both numbers from the file this writes.
+// screen. The search's download is everything fetched from then until the network is
+// quiet, and the visit's is everything since the page opened. The front page takes its
+// numbers from the file this writes.
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { arch, platform, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -21,7 +22,7 @@ const OUT = join(
 	"../src/metrics/first-search-measurement.json",
 );
 /** The button that opens the store. The second name is the one before 2027. */
-const LAUNCH = /^(Try it: search|▶ Launch the live demo)/;
+const LAUNCH = /^(Try it in the demo store|▶ Launch the live demo)$/;
 /** How long nothing may arrive before a download counts as finished. */
 const QUIET_MS = 1500;
 
@@ -83,8 +84,10 @@ async function newVisitor() {
 		await page.locator("main article.card").first().waitFor();
 		const opened = await settled(downloads);
 		const waitMs = await timeSearch(page, LANDING_EXAMPLE.query);
-		const downloadMb = ((await settled(downloads)) - opened) / 1e6;
-		return { waitMs, downloadMb, version: context.browser().version() };
+		const visitMb = (await settled(downloads)) / 1e6;
+		const downloadMb = visitMb - opened / 1e6;
+		const version = context.browser().version();
+		return { waitMs, downloadMb, visitMb, version };
 	} finally {
 		await context.close();
 		rmSync(profile, { recursive: true, force: true });
@@ -106,6 +109,9 @@ const record = {
 	searched: LANDING_EXAMPLE.query,
 	waitMs: visitors.map(({ waitMs }) => Math.round(waitMs)),
 	downloadMb: visitors.map(({ downloadMb }) => round1(downloadMb)),
+	visitMb: visitors.map(({ visitMb }) => round1(visitMb)),
 };
 writeFileSync(OUT, `${JSON.stringify(record, null, "\t")}\n`);
-console.log(`waits ${record.waitMs} ms, ${record.downloadMb} MB -> ${OUT}`);
+console.log(
+	`waits ${record.waitMs} ms, search ${record.downloadMb} MB, visit ${record.visitMb} MB -> ${OUT}`,
+);

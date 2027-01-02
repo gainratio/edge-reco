@@ -36,7 +36,7 @@ afterEach(() => {
 });
 
 /** The button on the front page that opens the store. */
-const LAUNCH = { name: /^Try it: search/ };
+const LAUNCH = { name: "Try it in the demo store" };
 
 const CLEAR = "Clear cached catalog and retry";
 

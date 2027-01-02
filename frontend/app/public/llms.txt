@@ -1,37 +1,37 @@
 # EdgeReco
 
-> A product search for online stores that runs in the shopper's own browser, so there is no charge per search. Free, MIT license. Try it on 1 million products at https://edge-reco.com/: a demo store where nothing is for sale and you don't need an account.
+> A product search for online stores that runs in the shopper's own browser, so there is no charge per search. Free, MIT license. Try it at https://edge-reco.com/: a demo store where nothing is for sale and you don't need an account.
 
 Many search services charge for every search, so a busy day means a bigger bill. With EdgeReco, the shopper's own phone or computer does the searching and picks the "you might also like" products. It's free. A developer builds it into your store, and after that you pay only for ordinary web hosting, even on Black Friday.
 
 ## What it does
 
 - Shoppers can type what they need in their own words. It looks for what the words mean as well as for the words themselves.
-- It suggests products that fit what this shopper has opened, liked or put in the cart.
-- After a shopper's first search it keeps working offline, for the products already on the device.
-- What shoppers type and click is never sent to a server. Clicks and favorites are saved in their own browser.
+- It suggests products from the departments of what this shopper has opened, liked or put in the cart.
+- After a shopper's first search, and while the page stays open, search keeps working without internet. It then covers only the products already on the device, so it misses most of a big store.
+- Clicks and favorites are remembered for suggestions, in the shopper's own browser. This demo sends nothing. A store that uses EdgeReco can choose to send clicks to its own server.
 
 ## What to know before using it
 
 - You need a developer. EdgeReco is free software that you build into your own store. There is nothing to sign up for, and no ready-made add-on for Shopify or WooCommerce.
-- A shopper's first search is the slowest, because the browser downloads files for it. The front page says how much, and how long it took when we measured it.
+- A shopper's first search is the slowest, because the browser downloads files for it. The front page says how much.
 - Shoppers download from your web host, so check what it charges for downloads.
-- When a price changes or something sells out, you run the tool again and upload the changed files. The next time a shopper opens your store, the browser downloads only those.
+- When a price changes or something sells out, you run the tool again and upload the changed files. The next time a shopper opens your store, most browsers download only those.
 - It understands English. The part that works out what shoppers mean was made for English text.
 - Anyone can download the product list, so it can't hold anything private.
 - There is no dashboard for moving products up by hand, and no A/B testing. A developer changes how results are ranked in a settings file.
 - Suggestions only know what a shopper did in this browser. They don't follow the shopper to another phone or computer.
-- In a private window, Safari doesn't let the store save its files. Shoppers there search a starter list of 504 products instead of all of them.
-- The demo has 1,000,000 products in 12 departments. EdgeReco is not made for tens of millions.
+- In a private window, Safari doesn't let the store save its files. Search works there, but nothing is kept.
+- The demo has 1,000,000 listings made from 100,000 products, in 12 departments. The free tool makes one list of up to about 25,000 products. EdgeReco is not made for tens of millions.
 
 ## How it works, for engineers
 
-1. **Signed files.** A Python tool turns the product list into a bundle of static files for any web host. Each piece is named by its SHA-256 hash, and the list of pieces is signed with Ed25519. The browser checks both before it uses anything. It also refuses a list that is older than the one it already has.
+1. **Signed files.** A Python tool turns the product list into a bundle of static files for any web host. Each piece is named by its SHA-256 hash, and the list of pieces is signed with Ed25519. The browser checks both before it uses a name or a price. It also refuses a list that is older than the one it already has.
 2. **SQLite in the browser.** A Web Worker runs SQLite compiled to WebAssembly and keeps its files in the browser's private storage (OPFS). If the browser refuses to store them, SQLite runs in memory and nothing is kept.
-3. **One million products in 64 groups.** Each group is its own SQLite file. A small table says which groups are closest in meaning to a search, and the browser downloads only the ones it needs.
+3. **64 groups in the demo store.** Each group is its own SQLite file. A small table says which groups are closest in meaning to a search, and a search opens up to 4 of them.
 4. **Two searches, one list.** SQLite FTS5 `bm25()` finds matching words. `sqlite-vector` finds matching meaning, with `all-MiniLM-L6-v2` running on the device through ONNX Runtime Web and product vectors stored at 2 bits per dimension (TurboQuant). Reciprocal Rank Fusion (`k=60`) merges the two.
 5. **Suggestions from this browser only.** Opened products, favorites and cart items are kept in the shopper's own SQLite database and change the order of the suggestions. The page may contact only its own web host (`Content-Security-Policy: connect-src 'self'`).
-6. **How good the results are.** Everyday questions are scored with Assay (`trec_eval`) against a separate list of 5,040 made-up products where the right answers are known, not against the million. Current scores: https://github.com/gainratio/edge-reco/blob/main/frontend/app/src/metrics/relevance-measurement.json
+6. **How good the results are.** Everyday questions are scored with Assay (`trec_eval`) against a separate list of 5,040 made-up products where the right answers are known, not against the demo store. Current scores: https://github.com/gainratio/edge-reco/blob/main/frontend/app/src/metrics/relevance-measurement.json
 
 ## Pages
 

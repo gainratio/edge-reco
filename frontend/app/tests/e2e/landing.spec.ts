@@ -87,7 +87,7 @@ test("launch gate: Landing first, engine cold until Launch is clicked", async ({
 
 	// --- The Landing intro is visible and the engine has NOT booted ---
 	await expect(
-		page.getByRole("heading", { level: 1, name: /search 1 million products/i }),
+		page.getByRole("heading", { level: 1, name: /no fee per search/i }),
 	).toBeVisible();
 	const launchBtn = page.getByRole("button", { name: LAUNCH });
 	await expect(launchBtn).toBeVisible();

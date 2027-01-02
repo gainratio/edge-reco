@@ -6,15 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="A product search for online stores that runs in the shopper's own browser, so there is no charge per search. Try it on 1 million products."
+      content="A product search for online stores that runs in the shopper's own browser, so there is no charge per search. Try it in the demo store."
     />
     <link rel="canonical" href="https://edge-reco.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="EdgeReco" />
-    <meta property="og:title" content="EdgeReco: search 1 million products, with no fee per search" />
+    <meta property="og:title" content="EdgeReco: search for online stores, with no fee per search" />
     <meta
       property="og:description"
-      content="A product search for online stores that runs in the shopper's own browser, so there is no charge per search. Try it on 1 million products."
+      content="A product search for online stores that runs in the shopper's own browser, so there is no charge per search. Try it in the demo store."
     />
     <meta property="og:url" content="https://edge-reco.com/" />
     <meta property="og:image" content="https://edge-reco.com/og-card.png" />
@@ -22,18 +22,18 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="EdgeReco: search 1 million products, with no fee per search."
+      content="EdgeReco: Search that runs in the shopper's own browser. No fee per search."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="EdgeReco: search 1 million products, with no fee per search" />
+    <meta name="twitter:title" content="EdgeReco: search for online stores, with no fee per search" />
     <meta
       name="twitter:description"
-      content="A product search for online stores that runs in the shopper's own browser, so there is no charge per search. Try it on 1 million products."
+      content="A product search for online stores that runs in the shopper's own browser, so there is no charge per search. Try it in the demo store."
     />
     <meta name="twitter:image" content="https://edge-reco.com/og-card.png" />
     <meta
       name="twitter:image:alt"
-      content="EdgeReco: search 1 million products, with no fee per search."
+      content="EdgeReco: Search that runs in the shopper's own browser. No fee per search."
     />
     <script type="application/ld+json">
       {
@@ -48,7 +48,7 @@
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "Web",
             "isAccessibleForFree": true,
-            "description": "A product search for online stores that runs in the shopper's own browser, so there is no charge per search. It also suggests products that fit what the shopper has looked at, and after the first search it keeps working offline, for the products already on the device. The demo store has 1 million products.",
+            "description": "A product search for online stores that runs in the shopper's own browser, so there is no charge per search. It also suggests products from the departments the shopper has looked at. After the first search, and while the page stays open, search keeps working without internet, for the products already on the device. The demo store has 1,000,000 listings made from 100,000 products.",
             "offers": {
               "@type": "Offer",
               "price": "0",
@@ -104,11 +104,11 @@
         ]
       }
     </script>
-    <title>EdgeReco: search 1 million products, with no fee per search</title>
+    <title>EdgeReco: search for online stores, with no fee per search</title>
   </head>
   <body>
     <noscript>
-      <h1>EdgeReco: search 1 million products, with no fee per search</h1>
+      <h1>EdgeReco: Search that runs in the shopper's own browser. No fee per search.</h1>
       <p>
         A product search for online stores that runs in the shopper's own browser,
         so there is no charge per search.
@@ -116,7 +116,7 @@
       <p>
         <strong>This page needs JavaScript, which is switched off in this browser.</strong>
         Switch it on to try the search yourself, in a demo store with 1,000,000
-        products.
+        listings made from 100,000 products.
       </p>
       <h2>Why use it</h2>
       <p>
@@ -127,8 +127,9 @@
         even on Black Friday.
       </p>
       <p>
-        Shoppers can type what they need in their own words. What they type and
-        click is never sent to a server.
+        Shoppers can type what they need in their own words. Clicks and favorites are
+        remembered for suggestions, in the shopper's own browser. This demo sends
+        nothing. A store that uses EdgeReco can choose to send clicks to its own server.
       </p>
       <h2>Before you use it</h2>
       <p>
@@ -138,18 +139,19 @@
       </p>
       <h2>How it works</h2>
       <p>
-        A free tool turns your product list into files. You put them on your web
-        host. The shopper's browser downloads the parts it needs, checks that nobody
-        has changed them, and does the searching. When a price changes or something
-        sells out, you run the tool again and upload the changed files. After a
-        shopper's first search it keeps working offline, for the products already on
-        the device.
+        A free tool turns your product list into files, for up to about 25,000
+        products. You put them on your web host. The shopper's browser downloads the
+        groups of products closest to the search, checks that nobody has changed a name
+        or a price, and does the searching. When a price changes or something sells out,
+        you run the tool again and upload the changed files. After a shopper's first
+        search, and while the page stays open, search keeps working without internet,
+        for the products already on the device.
       </p>
       <h2>For engineers</h2>
       <p>
         The product list is a signed catalog bundle: each piece is named by its
-        SHA-256 hash, and the list of pieces is signed with Ed25519. Nothing is used
-        before both are checked. A search combines BM25 keyword search and vector
+        SHA-256 hash, and the list of pieces is signed with Ed25519. No name or price is
+        used before both are checked. A search combines BM25 keyword search and vector
         search with Reciprocal Rank Fusion, in SQLite inside the browser.
       </p>
       <p>

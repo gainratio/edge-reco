@@ -11,7 +11,7 @@ const CARD = "main article.card button.card__overlay";
  * The button that opens the store. A rollback puts the release before this one back
  * online and runs this check on it, so for one release the old name counts too.
  */
-const LAUNCH = /^(Try it: search 1,000,000 products|▶ Launch the live demo)$/;
+const LAUNCH = /^(Try it in the demo store|▶ Launch the live demo)$/;
 const BASE_URL = process.env.LIVE_BASE_URL ?? "https://edge-reco.com";
 const ORIGIN = new URL(BASE_URL).origin;
 const EXPECTED_SHA = process.env.EXPECTED_SHA ?? "";

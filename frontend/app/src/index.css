@@ -1452,6 +1452,18 @@ input {
 	overflow-wrap: anywhere;
 }
 
+/* Says why a first search takes long. It takes no space while it is empty. */
+.first-search-note {
+	margin: 0;
+	max-width: 62ch;
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+.first-search-note:not(:empty) {
+	margin-bottom: 16px;
+}
+
 .empty {
 	padding: 48px 24px;
 	text-align: center;

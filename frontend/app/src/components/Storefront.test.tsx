@@ -35,8 +35,12 @@ const mocks = vi.hoisted(() => ({
 	replayedSignalCount: vi.fn(),
 	emitInteraction: vi.fn(),
 	resetSignalCaps: vi.fn(),
+	firstSearchDownloads: vi.fn(),
 }));
 
+vi.mock("../api/firstSearch", () => ({
+	firstSearchDownloads: mocks.firstSearchDownloads,
+}));
 vi.mock("../api/client", () => ({
 	applyDeltaPatch: mocks.applyDeltaPatch,
 	canUseOpfs: mocks.canUseOpfs,
@@ -61,6 +65,7 @@ vi.mock("../metrics/observe", () => ({
 	startMetricsObservers: () => () => {},
 }));
 
+import { FIRST_SEARCH } from "../metrics/landing-figures";
 import { Storefront } from "./Storefront";
 
 function makeProduct(id: string, title: string): Product {
@@ -357,6 +362,60 @@ describe("Storefront category + search", () => {
 	});
 });
 
+// On a slow line a new visitor looked at grey boxes for 166 seconds, without a word.
+describe("Storefront first search", () => {
+	const note = () => screen.queryByText(/first search downloads/i);
+
+	/** Type a search whose answer arrives when the returned function is called. */
+	async function startSearch(): Promise<() => Promise<void>> {
+		let answer = () => {};
+		mocks.search.mockReturnValue(
+			new Promise((resolve) => {
+				answer = () =>
+					resolve({ results: [SEARCH_HIT], query: "lamp", total: 1 });
+			}),
+		);
+		render(<Storefront />);
+		await screen.findByText("Grid Gadget");
+		vi.useFakeTimers();
+		fireEvent.change(screen.getByLabelText("Search products"), {
+			target: { value: "lamp" },
+		});
+		await act(() => vi.advanceTimersByTimeAsync(300));
+		return () =>
+			act(async () => {
+				answer();
+				await vi.advanceTimersByTimeAsync(0);
+			});
+	}
+
+	it("says after a second what a new visitor is waiting for", async () => {
+		mocks.firstSearchDownloads.mockResolvedValue(true);
+		const answer = await startSearch();
+		await act(() => vi.advanceTimersByTimeAsync(900));
+		expect(note()).toBeNull();
+
+		await act(() => vi.advanceTimersByTimeAsync(200));
+		expect(note()).toHaveTextContent(
+			`downloads about ${FIRST_SEARCH.download}`,
+		);
+		expect(note()).toHaveTextContent(/next searches are much quicker/);
+		expect(note()).toHaveAttribute("role", "status");
+
+		await answer();
+		expect(screen.getByText("Lamp Deluxe")).toBeInTheDocument();
+		expect(note()).toBeNull();
+	});
+
+	it("says nothing to somebody who has the files already", async () => {
+		mocks.firstSearchDownloads.mockResolvedValue(false);
+		await startSearch();
+		await act(() => vi.advanceTimersByTimeAsync(5_000));
+		expect(mocks.firstSearchDownloads).toHaveBeenCalled();
+		expect(note()).toBeNull();
+	});
+});
+
 describe("Storefront stale-search race (latest-wins)", () => {
 	type SearchPayload = {
 		results: SearchResult[];
@@ -575,13 +634,14 @@ describe("Storefront durable taste (badge restore + reset affordance)", () => {
 		).toBeInTheDocument();
 	});
 
-	it("hides the delta action when OPFS is unavailable (Private Browsing)", async () => {
+	// The note once said that private browsing "blocks" the store. It opens there, searches
+	// every product, and forgets everything when the window closes.
+	it("in a private window, says that search works and nothing is kept", async () => {
 		mocks.canUseOpfs.mockResolvedValueOnce(false);
 		render(<Storefront />);
 		await screen.findByText("Grid Gadget");
-		expect(
-			await screen.findByText(/Local catalogue storage is unavailable/i),
-		).toBeInTheDocument();
+		const note = await screen.findByText(/Search works, but nothing is kept/);
+		expect(note).not.toHaveTextContent(/block|unavailable|normal/i);
 		expect(
 			screen.queryByRole("button", { name: /Apply delta/i }),
 		).not.toBeInTheDocument();

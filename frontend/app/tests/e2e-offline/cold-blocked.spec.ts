@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { MODEL_FILE } from "../../src/api/firstSearch";
 import { LAUNCH } from "../launch";
 
 /**
@@ -66,6 +67,13 @@ test("cold boot with HF + jsDelivr blocked: model loads from /models/, search wo
 		});
 	}
 
+	// The model arrives once the page has said what this first search is waiting for.
+	const note = page.getByText(/first search downloads about/);
+	await context.route(`**${MODEL_FILE}`, async (route) => {
+		await expect(note).toBeVisible();
+		await route.continue();
+	});
+
 	await page.goto("/");
 
 	// Launch the live demo: real sync + REAL model load (no embedder stub here).
@@ -78,7 +86,9 @@ test("cold boot with HF + jsDelivr blocked: model loads from /models/, search wo
 	// query vector): results render, so the q8 model is genuinely live.
 	const search = page.getByRole("searchbox", { name: "Search products" });
 	await search.fill("moisture wicking golf polo");
+	await expect(note).toBeVisible();
 	await expect(cards.first()).toBeVisible({ timeout: 30_000 });
+	await expect(note).toBeHidden();
 
 	// The runtime never depended on a CDN: nothing reached the blocked hosts.
 	expect(hitCdn, "the runtime hit a blocked CDN host").toBe(0);
@@ -121,4 +131,10 @@ test("cold boot with HF + jsDelivr blocked: model loads from /models/, search wo
 			`off-origin weights: ${url}`,
 		).toBe(true);
 	}
+
+	// The note about the first search looks for the model under this address. With a wrong
+	// one it would tell everybody, on every slow search, to wait for it again.
+	const modelIsSaved = (file: string) =>
+		caches.match(file).then((saved) => saved !== undefined);
+	await expect.poll(() => page.evaluate(modelIsSaved, MODEL_FILE)).toBe(true);
 });
