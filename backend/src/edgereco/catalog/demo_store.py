@@ -50,10 +50,14 @@ from edgereco.catalog.synthetic import (
     shelf_rows,
 )
 from edgereco.catalog.turboquant import build_rotation_matrix
+from edgereco.reco.cooccurrence import cooccurrence_from_log
 
 type Vectors = NDArray[np.float32]
 
-#: Neighboring shelves that ship in one file. Six make a file of about 1.2 MB to download.
+#: The store's name in every signed bundle. It outlives the products it was named after: the
+#: browser of a returning visitor refuses a release that goes by another name.
+CATALOG_ID: Final = "amazon-demo"
+#: Neighboring shelves that ship in one file. Six make a file of about 1.3 MB to download.
 SHELVES_PER_SHARD: Final = 6
 #: How much of a stored vector comes from the product's own full name: a third.
 #:
@@ -117,6 +121,12 @@ def stage_store(
     _stage_shard(staging, 0, first, {**departments, "": departments.total()})
     _stage_router(staging, [summary.center for summary in summaries])
     _stage_pictures(staging, set().union(*(summary.cards for summary in summaries)))
+
+
+def stage_bought_together(staging: Path, sessions: Path) -> None:
+    """Write what "Customers also bought" shows, counted from a log of made-up sessions."""
+    counted = cooccurrence_from_log(sessions.read_text(encoding="utf-8"))
+    (staging / "cooccurrence.json").write_text(counted.model_dump_json(), encoding="utf-8")
 
 
 def stage_sale(staging: Path) -> None:

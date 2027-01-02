@@ -13,7 +13,7 @@ from tests.fake_encoder import FakeEncoder
 from tests.signing import save_seed
 
 from edgereco.catalog.publish import SequenceNotIncreasingError
-from scripts.build_1m_catalog import Targets, build
+from scripts.build_1m_catalog import Targets, build, main
 
 #: The 720 a visitor can browse, and one on each of the 360 shelves.
 _PRODUCTS = 720 + 360
@@ -88,3 +88,13 @@ def test_another_key_cannot_replace_the_store(built: _Built, tmp_path: Path) -> 
     with pytest.raises(SequenceNotIncreasingError):
         build(built.targets, tmp_path / "other.key", FakeEncoder(), products=_PRODUCTS)
     assert _files(built.targets.catalog) == before
+
+
+def test_a_store_too_small_to_fill_every_shelf_is_refused(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    asked = ["--products", "1079", "--output", str(tmp_path), "--key", str(tmp_path / "no.key")]
+    monkeypatch.setattr("sys.argv", ["build_1m_catalog.py", *asked])
+    with pytest.raises(SystemExit):
+        main()
+    assert "--products must be 1,080 or more" in capsys.readouterr().err

@@ -7,7 +7,7 @@ and delegates encoding to EdgeProc's domain-agnostic ``TextEncoder``.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 from edgeproc.localvec.encoder import TextEncoder
 
@@ -21,6 +21,8 @@ if TYPE_CHECKING:
 #: Public so consumers can bind (and log) it as an EXPLICIT decision rather than a
 #: silent hardcoded fallback (see ``edgereco.api.deps._bind_encoder``).
 DEFAULT_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+#: How many numbers that model puts in a vector.
+EMBEDDING_DIM: Final = 384
 
 
 def _product_text(product: Product) -> str:
