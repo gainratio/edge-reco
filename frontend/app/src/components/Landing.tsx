@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
+	BUNDLE_SIZE,
 	CATALOG_PRODUCTS,
-	FRONT_TILES,
-	MODEL_DOWNLOAD,
-	type RepresentativeMetric,
+	FIRST_SEARCH,
 } from "../metrics/landing-figures";
 import { ExampleSearch } from "./ExampleSearch";
 import { MeasuredFigures } from "./MeasuredFigures";
@@ -22,28 +21,31 @@ const GAINS = [
 	"private",
 ] as const;
 
-/** The steps under "How it works", in order. Words: `how.<key>`. */
-const STEPS = ["publish", "download", "search", "update"] as const;
-
 /** What to know under "Before you use it". Words: `limits.<key>`. */
 const LIMITS = [
 	"developer",
+	"firstSearch",
 	"downloads",
+	"english",
 	"publicList",
 	"noDashboard",
 	"thisBrowser",
 	"privateWindow",
 ] as const;
 
-/** The count and the size that the page's sentences fill in. */
+/** The steps under "How it works", in order. Words: `how.<key>`. */
+const STEPS = ["publish", "download", "search", "update"] as const;
+
+/** The numbers that the page's sentences fill in. */
 const AMOUNTS = {
 	products: CATALOG_PRODUCTS.toLocaleString("en-US"),
-	model: MODEL_DOWNLOAD,
+	list: BUNDLE_SIZE,
+	...FIRST_SEARCH,
 } as const;
 
 interface SectionProps {
 	/** Where the section's words live in the `landing` namespace. */
-	readonly id: "metrics" | "gains" | "how" | "limits";
+	readonly id: "gains" | "limits" | "how";
 	readonly children: ReactNode;
 }
 
@@ -58,20 +60,6 @@ function Section({ id, children }: SectionProps) {
 			</h2>
 			{children}
 		</section>
-	);
-}
-
-function MetricTile({ id, num, tone, vars }: RepresentativeMetric) {
-	const { t } = useTranslation("landing");
-	const toneClass = tone ? ` metric-tile__num--${tone}` : "";
-	return (
-		<div className="metric-tile">
-			<div className={`metric-tile__num${toneClass}`}>{num}</div>
-			<div className="metric-tile__label">{t(`metrics.${id}.label`)}</div>
-			<div className="metric-tile__sub">
-				{t(`metrics.${id}.sub`, { ...vars })}
-			</div>
-		</div>
 	);
 }
 
@@ -127,14 +115,6 @@ export function Landing({ onLaunch }: LandingProps) {
 			<div className="landing__wrap">
 				<Hero onLaunch={onLaunch} />
 
-				<Section id="metrics">
-					<div className="landing__tiles">
-						{FRONT_TILES.map((metric) => (
-							<MetricTile key={metric.id} {...metric} />
-						))}
-					</div>
-				</Section>
-
 				<Section id="gains">
 					<div className="landing__cards">
 						{GAINS.map((key) => (
@@ -146,20 +126,20 @@ export function Landing({ onLaunch }: LandingProps) {
 					</div>
 				</Section>
 
-				<Section id="how">
-					<ol className="landing__steps">
-						{STEPS.map((key) => (
-							<li key={key}>{t(`how.${key}`)}</li>
-						))}
-					</ol>
-				</Section>
-
 				<Section id="limits">
 					<ul className="landing__limits-list">
 						{LIMITS.map((key) => (
 							<li key={key}>{t(`limits.${key}`, AMOUNTS)}</li>
 						))}
 					</ul>
+				</Section>
+
+				<Section id="how">
+					<ol className="landing__steps">
+						{STEPS.map((key) => (
+							<li key={key}>{t(`how.${key}`)}</li>
+						))}
+					</ol>
 				</Section>
 
 				<MeasuredFigures />

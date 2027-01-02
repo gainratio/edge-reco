@@ -15,7 +15,7 @@
 			"allRepos": "All our code on GitHub"
 		},
 		"moreLabel": "More from GainRatio",
-		"demo": "This is a demo store, and nothing in it is for sale.",
+		"demo": "Nothing in the demo store is for sale.",
 		"attribution": "Product data: {{statement}}"
 	}
 }

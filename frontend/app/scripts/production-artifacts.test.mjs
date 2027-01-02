@@ -118,9 +118,26 @@ function crawlText(document) {
 	return document.body.textContent.replace(/\s+/gu, " ").trim();
 }
 
-/** A curly apostrophe or a line break does not make it another sentence. */
+/** Curly quotes or a line break do not make it another sentence. */
 function plain(text) {
-	return text.replaceAll("’", "'").replace(/\s+/gu, " ").trim();
+	return text
+		.replaceAll("’", "'")
+		.replace(/[“”]/gu, '"')
+		.replace(/\s+/gu, " ")
+		.trim();
+}
+
+/** The first screen of the front page, in the words a visitor reads there. */
+async function firstScreen() {
+	const words = await readFile(
+		join(APP_DIR, "src/locales/en/landing.json"),
+		"utf8",
+	);
+	const { hero } = JSON.parse(words);
+	return {
+		headline: `${hero.titleLead} ${hero.titleAccent}`,
+		paragraph: plain(hero.lede),
+	};
 }
 
 function softwareApplication(document) {
@@ -176,21 +193,36 @@ test("every first meeting with EdgeReco starts with the same sentence", async ()
 	}
 });
 
-test("a search result and a shared link lead with the million products", async () => {
+test("a search result and a shared link repeat the headline on the page", async () => {
+	const { headline } = await firstScreen();
 	const document = await htmlDocument("index.html");
-	const title = document.querySelector("title")?.textContent ?? "";
-	assert.match(title, /^EdgeReco: search 1 million products/u);
-	for (const selector of [
-		'meta[property="og:title"]',
-		'meta[name="twitter:title"]',
-	]) {
-		assert.equal(content(document, selector), title);
+	const places = {
+		title: document.querySelector("title")?.textContent ?? "",
+		"og:title": content(document, 'meta[property="og:title"]'),
+		"twitter:title": content(document, 'meta[name="twitter:title"]'),
+		"og:image:alt": content(document, 'meta[property="og:image:alt"]'),
+		"twitter:image:alt": content(document, 'meta[name="twitter:image:alt"]'),
+		"text without JavaScript":
+			document.querySelector("noscript h1")?.textContent ?? "",
+	};
+	const named = `edgereco: ${headline.toLowerCase()}`;
+	for (const [place, text] of Object.entries(places)) {
+		assert.equal(plain(text).toLowerCase().replace(/\.$/u, ""), named, place);
 	}
-	for (const selector of [
-		'meta[property="og:image:alt"]',
-		'meta[name="twitter:image:alt"]',
-	]) {
-		assert.match(content(document, selector), /1 million products/u);
+});
+
+test("whoever doesn't see the page reads the same first paragraph", async () => {
+	const { paragraph } = await firstScreen();
+	const document = await htmlDocument("index.html");
+	const places = {
+		"text without JavaScript":
+			document.querySelector("noscript")?.textContent ?? "",
+		"llms.txt": await artifact("llms.txt"),
+	};
+	for (const [place, text] of Object.entries(places)) {
+		assert.ok(plain(text).includes(paragraph), place);
+		assert.match(text, /demo store/u, place);
+		assert.doesNotMatch(text, /pretend/iu, place);
 	}
 });
 

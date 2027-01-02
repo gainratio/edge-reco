@@ -1897,66 +1897,10 @@ input {
 }
 
 .landing__gains,
-.landing__how,
 .landing__limits,
+.landing__how,
 .landing__measured {
 	margin-top: 44px;
-}
-
-.landing__metrics {
-	margin-top: 36px;
-	overflow: hidden;
-	background: var(--paper-raise);
-	border: 1px solid var(--line);
-	border-top: 3px solid var(--ink);
-	border-radius: var(--radius);
-	box-shadow: var(--shadow-card);
-}
-
-.landing__metrics .landing__section-title {
-	padding: 18px 24px 14px;
-}
-
-/* The lines between the tiles are the grid's own background showing through. */
-.landing__tiles {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 1px;
-	border-top: 1px solid var(--line);
-	background: var(--line);
-}
-
-.metric-tile {
-	padding: 22px 24px;
-	background: var(--paper-raise);
-}
-
-.metric-tile__num {
-	font-family: var(--font-display);
-	font-weight: 600;
-	/* Small enough for "1,000,000" to fit a third of a tablet's width. */
-	font-size: clamp(30px, 4vw, 38px);
-	line-height: 1;
-	letter-spacing: -0.02em;
-	font-variant-numeric: tabular-nums;
-}
-
-.metric-tile__num--pos {
-	color: var(--abyss);
-}
-
-.metric-tile__label {
-	margin-top: 9px;
-	font-size: 15px;
-	font-weight: 600;
-	line-height: 1.35;
-}
-
-.metric-tile__sub {
-	margin-top: 4px;
-	font-size: 13.5px;
-	color: var(--muted);
-	line-height: 1.45;
 }
 
 /* Two cards in the first row, three in the second. */
@@ -2095,15 +2039,6 @@ input {
 }
 
 @media (max-width: 720px) {
-	.metric-tile {
-		padding: 16px 14px;
-	}
-
-	.landing__metrics .landing__section-title {
-		padding-inline: 14px;
-	}
-
-	.landing__tiles,
 	.landing__cards,
 	.landing__steps,
 	.landing__limits-list {

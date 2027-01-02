@@ -1,20 +1,23 @@
 # EdgeReco
 
-> A product search for online stores that runs in the shopper's own browser, so there is no charge per search. Free, MIT license. Try it on 1 million products at https://edge-reco.com/: a pretend store where nothing is for sale and you don't need an account.
+> A product search for online stores that runs in the shopper's own browser, so there is no charge per search. Free, MIT license. Try it on 1 million products at https://edge-reco.com/: a demo store where nothing is for sale and you don't need an account.
 
-Many search services charge for every search, so a busy day means a bigger bill. With EdgeReco, the shopper's own phone or computer does the searching and picks the "you might also like" products. The store pays only for ordinary web hosting.
+Many search services charge for every search, so a busy day means a bigger bill. With EdgeReco, the shopper's own phone or computer does the searching and picks the "you might also like" products. It's free. A developer builds it into your store, and after that you pay only for ordinary web hosting, even on Black Friday.
 
 ## What it does
 
-- Shoppers can type what they need in their own words, like "something for my aching back". It looks for what the words mean as well as for the words themselves.
+- Shoppers can type what they need in their own words. It looks for what the words mean as well as for the words themselves.
 - It suggests products that fit what this shopper has opened, liked or put in the cart.
 - After a shopper's first search it keeps working offline, for the products already on the device.
 - What shoppers type and click is never sent to a server. Clicks and favorites are saved in their own browser.
 
 ## What to know before using it
 
-- You need a developer. EdgeReco is free software that you build into your own store. There is nothing to sign up for.
-- Shoppers download files before they can search. The front page says how much, and how long it took when we measured it.
+- You need a developer. EdgeReco is free software that you build into your own store. There is nothing to sign up for, and no ready-made add-on for Shopify or WooCommerce.
+- A shopper's first search is the slowest, because the browser downloads files for it. The front page says how much, and how long it took when we measured it.
+- Shoppers download from your web host, so check what it charges for downloads.
+- When a price changes or something sells out, you run the tool again and upload the changed files. The next time a shopper opens your store, the browser downloads only those.
+- It understands English. The part that works out what shoppers mean was made for English text.
 - Anyone can download the product list, so it can't hold anything private.
 - There is no dashboard for moving products up by hand, and no A/B testing. A developer changes how results are ranked in a settings file.
 - Suggestions only know what a shopper did in this browser. They don't follow the shopper to another phone or computer.

@@ -7,7 +7,9 @@
 // https://edge-reco.com/ — cold runs in a brand-new profile, warm runs in a
 // reused one — and stores every raw run. Each of them is the median of those
 // runs, computed here, so no timing or heap figure can be typed in by hand.
-// landing-figures.test.ts recomputes every one from the raw runs.
+// landing-figures.test.ts recomputes every one from the raw runs. A new shopper's
+// first search has a recording of its own, first-search-measurement.json, written by
+// `pnpm run measure:first-search`.
 //
 // The CATALOG_* facts are tied to the committed signed bundle (built from
 // backend/examples/source/catalog.csv) and guarded the same way. The COPY —
@@ -17,6 +19,7 @@
 // README.md deliberately carries no performance figures — landing-figures.test.ts
 // fails if a hardcoded timing or heap claim reappears there.
 
+import firstSearch from "./first-search-measurement.json";
 import measurement from "./live-measurement.json";
 import relevance from "./relevance-measurement.json";
 
@@ -32,6 +35,13 @@ const seconds = (ms: number): string => (ms / 1000).toFixed(1);
 const pct = (ratio: number): string => `${(ratio * 100).toFixed(1)}`;
 const dec2 = (value: number): string => value.toFixed(2);
 
+/** A day the way people write it: "November 15, 2026". */
+export const longDate = (iso: string): string =>
+	new Date(iso).toLocaleDateString("en-US", {
+		dateStyle: "long",
+		timeZone: "UTC",
+	});
+
 /** The day the quoted measurement was taken (YYYY-MM-DD), shown on the band. */
 export const LANDING_MEASURED_ON = measurement.measuredAt.slice(0, 10);
 
@@ -39,47 +49,46 @@ export const LANDING_MEASURED_ON = measurement.measuredAt.slice(0, 10);
 export const QUALITY_SCORER = relevance.scorer;
 export const QUALITY_NATURAL_QUERIES = relevance.natural.k10.queryCount;
 
-/** One-time embedding model download on a first visit, as measured. */
-export const MODEL_DOWNLOAD = `${Math.round(measurement.embeddingModelMb)} MB`;
+/** What a new shopper's first search takes, in whole seconds and megabytes. */
+export const FIRST_SEARCH = {
+	wait: Math.round(median(firstSearch.waitMs) / 1000),
+	download: `${Math.round(median(firstSearch.downloadMb))} MB`,
+} as const;
 
 /** Products in the committed demo catalog. Guarded against the signed bundle in tests. */
 export const CATALOG_PRODUCTS = 1000000;
-/** Categories the committed catalog is balanced across (see CLAUDE.md invariant). */
-export const CATALOG_CATEGORIES = 12;
 /**
  * On-disk size of the committed signed bundle (backend/examples/catalog).
  * Guarded against the bundle's real byte count in landing-figures.test.ts.
  */
-export const BUNDLE_SIZE = "79.0 MB";
+export const BUNDLE_SIZE = "79 MB";
 
 export interface RepresentativeMetric {
-	/** Stable key into the `landing` namespace: `metrics.<id>` or `measured.<list>.<id>`. */
+	/** Stable key into the `landing` namespace: `measured.<list>.<id>`. */
 	id: string;
 	num: string;
 	unit?: string;
-	tone?: "pos";
 	/** Interpolation values for the figure's words (never reserved `count`). */
 	vars?: Record<string, string | number>;
 }
 
-/** The tiles on the page. None of them is a timing. */
-export const FRONT_TILES: readonly RepresentativeMetric[] = [
-	{ id: "cost", num: "$0", tone: "pos" },
-	{
-		id: "catalog",
-		num: CATALOG_PRODUCTS.toLocaleString("en-US"),
-		vars: { categories: CATALOG_CATEGORIES, bundle: BUNDLE_SIZE },
-	},
-	{ id: "backendCalls", num: "0", tone: "pos" },
-];
-
-/** Medians of the recording, listed with its date under "What we measured". */
-export const RECORDED_METRICS: readonly RepresentativeMetric[] = [
+/** Medians of the two recordings, listed with their dates under "What we measured". */
+export const LANDING_METRICS: readonly RepresentativeMetric[] = [
 	{
 		id: "coldStart",
 		num: `~${seconds(median(measurement.coldStartMs))}`,
 		unit: "s",
 		vars: { warm: `${seconds(median(measurement.warmStartMs))} s` },
+	},
+	{
+		id: "firstSearch",
+		num: `~${seconds(median(firstSearch.waitMs))}`,
+		unit: "s",
+		vars: {
+			visitors: firstSearch.waitMs.length,
+			download: FIRST_SEARCH.download,
+			date: longDate(firstSearch.measuredAt),
+		},
 	},
 	{
 		id: "latency",
@@ -91,12 +100,6 @@ export const RECORDED_METRICS: readonly RepresentativeMetric[] = [
 		num: `~${Math.round(median(measurement.heapMb))}`,
 		unit: "MB",
 	},
-];
-
-/** Both lists in one, for the tests that work every figure out again. */
-export const LANDING_METRICS: readonly RepresentativeMetric[] = [
-	...FRONT_TILES,
-	...RECORDED_METRICS,
 ];
 
 /** Six IR quality figures scored by `assay.ranking` (`trec_eval`) over the held-out golden set. */

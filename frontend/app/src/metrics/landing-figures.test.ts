@@ -4,9 +4,11 @@ import { fileURLToPath } from "node:url";
 import { zstdDecompressSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import landingCopy from "../locales/en/landing.json";
+import firstSearch from "./first-search-measurement.json";
 import {
 	BUNDLE_SIZE,
 	CATALOG_PRODUCTS,
+	FIRST_SEARCH,
 	LANDING_MEASURED_ON,
 	LANDING_METRICS,
 	LANDING_QUALITY_METRICS,
@@ -92,9 +94,9 @@ describe("landing-figures", () => {
 	});
 
 	// Same idea as the count guard above, for the other figure tied to the committed
-	// bundle. BUNDLE_SIZE renders to users twice (the catalog tile's sub-label and the
-	// landing footnote) and was unguarded, so it drifted ~45% high without anything
-	// failing. Measure the bundle instead of trusting the string.
+	// bundle. The page tells a store owner BUNDLE_SIZE, under "Before you use it". It was
+	// unguarded once, and drifted ~45% high without anything failing. Measure the bundle
+	// instead of trusting the string.
 	it("BUNDLE_SIZE matches the committed bundle's size on disk", () => {
 		const measuredMb =
 			dirBytes(join(repoRoot, "backend/examples/catalog")) / 1e6;
@@ -103,8 +105,8 @@ describe("landing-figures", () => {
 		expect(drift).toBeLessThanOrEqual(BUNDLE_SIZE_TOLERANCE);
 	});
 
-	it("exposes exactly six representative tiles", () => {
-		expect(LANDING_METRICS).toHaveLength(6);
+	it("lists the four recorded speeds", () => {
+		expect(LANDING_METRICS).toHaveLength(4);
 	});
 });
 
@@ -161,6 +163,20 @@ describe("landing performance tiles quote the recorded live measurement", () => 
 	it("the first-visit tile's sub-line is the median warm run", () => {
 		const warmS = median(measurement.warmStartMs) / 1000;
 		expect(tile("coldStart").vars?.warm).toBe(`${warmS.toFixed(1)} s`);
+	});
+
+	// Recorded on its own, later than the rest: a new visitor, the store open, and the
+	// search the front page shows.
+	it("a first search's wait and download are medians of its own recording", () => {
+		expect(firstSearch.target).toBe("https://edge-reco.com/");
+		expect(firstSearch.waitMs.length).toBeGreaterThanOrEqual(5);
+		expect(firstSearch.downloadMb).toHaveLength(firstSearch.waitMs.length);
+		const seconds = median(firstSearch.waitMs) / 1000;
+		const megabytes = Math.round(median(firstSearch.downloadMb));
+		expect(FIRST_SEARCH.wait).toBe(Math.round(seconds));
+		expect(FIRST_SEARCH.download).toBe(`${megabytes} MB`);
+		expect(tile("firstSearch").num).toBe(`~${seconds.toFixed(1)}`);
+		expect(tile("firstSearch").vars?.download).toBe(FIRST_SEARCH.download);
 	});
 
 	it("the latency tile is the median per-session search p50", () => {

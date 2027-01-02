@@ -26,7 +26,7 @@ const CASES = [
 		strings: [
 			"Try it: search 1,000,000 products",
 			"Many search services charge for every search",
-			"searches sent to a server",
+			"Before you use it",
 			"How it works",
 			"What we measured",
 		],
@@ -35,12 +35,7 @@ const CASES = [
 
 // If any of these dotted key fragments reach the screen, i18n silently failed and
 // leaked raw keys instead of copy.
-const RAW_KEY_FRAGMENTS = [
-	"hero.titleLead",
-	"cta.launch",
-	"gains.",
-	"metrics.",
-];
+const RAW_KEY_FRAGMENTS = ["hero.titleLead", "cta.launch", "gains.", "limits."];
 
 let failed = false;
 function fail(message) {

@@ -2,18 +2,13 @@ import { useTranslation } from "react-i18next";
 import {
 	CATALOG_PRODUCTS,
 	LANDING_MEASURED_ON,
+	LANDING_METRICS,
 	LANDING_QUALITY_METRICS,
+	longDate,
 	QUALITY_NATURAL_QUERIES,
 	QUALITY_SCORER,
-	RECORDED_METRICS,
 	type RepresentativeMetric,
 } from "../metrics/landing-figures";
-
-/** The day of the recording, written the way people write a date. */
-const MEASURED_DAY = new Date(LANDING_MEASURED_ON).toLocaleDateString("en-US", {
-	dateStyle: "long",
-	timeZone: "UTC",
-});
 
 /** "97.4%", but "1.5 s". */
 function withUnit({ num, unit }: RepresentativeMetric): string {
@@ -50,8 +45,8 @@ export function MeasuredFigures() {
 				<h2 className="landing__section-title">{t("measured.title")}</h2>
 			</summary>
 			<h3>{t("measured.speedTitle")}</h3>
-			<p>{t("measured.speedIntro", { date: MEASURED_DAY })}</p>
-			<FigureList list="speed" figures={RECORDED_METRICS} />
+			<p>{t("measured.speedIntro", { date: longDate(LANDING_MEASURED_ON) })}</p>
+			<FigureList list="speed" figures={LANDING_METRICS} />
 			<h3>{t("measured.qualityTitle")}</h3>
 			<p>
 				{t("measured.qualityIntro", {

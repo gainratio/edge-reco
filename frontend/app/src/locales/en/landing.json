@@ -1,38 +1,23 @@
 {
 	"tag": "Product search for online stores",
 	"hero": {
-		"titleLead": "Search 1 million products, right in the",
-		"titleAccent": "shopper’s browser",
+		"titleLead": "Search 1 million products, with",
+		"titleAccent": "no fee per search",
 		"titleTrail": ".",
-		"lede": "Many search services charge for every search, so a busy day means a bigger bill. With EdgeReco, the shopper’s own phone or computer does the searching and picks the “you might also like” products. You pay only for ordinary web hosting, even on Black Friday."
+		"lede": "Many search services charge for every search, so a busy day means a bigger bill. With EdgeReco, the shopper’s own phone or computer does the searching and picks the “you might also like” products. It’s free. A developer builds it into your store, and after that you pay only for ordinary web hosting, even on Black Friday."
 	},
 	"cta": {
 		"launch": "Try it: search {{products}} products",
 		"source": "See the code on GitHub"
 	},
-	"demoNote": "It’s a pretend store: nothing is for sale, and you don’t need an account. Your first search downloads more than {{model}}, so it takes longer than the ones after it.",
+	"demoNote": "It’s a demo store: nothing is for sale, and you don’t need an account. Your first search downloads about {{download}} and takes about {{wait}} seconds on a fast connection.",
 	"example": {
 		"label": "Example from the demo store",
 		"typed": "A shopper types",
 		"found": "EdgeReco shows",
-		"point": "The shopper didn’t name a product. EdgeReco goes by what the words mean.",
+		"point": "None of the shopper’s words are in these product names. EdgeReco goes by what the words mean.",
 		"where": "{{products}} products, searched in the browser",
 		"cost": "Charge for this search: $0"
-	},
-	"metrics": {
-		"title": "In numbers",
-		"cost": {
-			"label": "for each search",
-			"sub": "There is no search server, so there is no fee. You still pay for web hosting."
-		},
-		"catalog": {
-			"label": "products to search",
-			"sub": "In {{categories}} departments of the pretend store. The whole product list takes up {{bundle}} on a web host."
-		},
-		"backendCalls": {
-			"label": "searches sent to a server",
-			"sub": "What shoppers type stays in their own browser."
-		}
 	},
 	"gains": {
 		"title": "What you get",
@@ -57,21 +42,23 @@
 			"body": "Clicks and favorites are saved in the shopper’s own browser. What they type and click is never sent to a server."
 		}
 	},
+	"limits": {
+		"title": "Before you use it",
+		"developer": "You need a developer. EdgeReco is free software that you build into your own store. There is nothing to sign up for, and no ready-made add-on for Shopify or WooCommerce.",
+		"firstSearch": "A shopper’s first search is the slowest. In the demo store, the first search downloads about {{download}} and took about {{wait}} seconds on a fast connection. On a slow one it takes longer.",
+		"downloads": "Shoppers download from your web host, so check what it charges for downloads. The demo store’s list takes up {{list}} there, for {{products}} products.",
+		"english": "It understands English. The part that works out what shoppers mean was made for English text.",
+		"publicList": "Anyone can download your product list, so leave out anything you want to keep private.",
+		"noDashboard": "There is no screen for moving products up by hand. A developer can change how results are ordered, in a settings file.",
+		"thisBrowser": "Suggestions only know what a shopper did in this browser. They don’t follow the shopper to another phone or computer.",
+		"privateWindow": "In a private window, Safari doesn’t let the store save its files. Shoppers there search a short starter list instead of all your products."
+	},
 	"how": {
 		"title": "How it works",
 		"publish": "A free tool turns your product list into files. You put them on your web host.",
 		"download": "The shopper’s browser downloads the parts it needs, and checks that nobody has changed them.",
 		"search": "The browser does the searching and picks the suggestions.",
-		"update": "When you change a price, browsers download the changed part. They don’t download the whole list again."
-	},
-	"limits": {
-		"title": "Before you use it",
-		"developer": "You need a developer. EdgeReco is free software that you build into your own store. There is nothing to sign up for.",
-		"downloads": "Shoppers download files, so that their own device can do the searching. In the demo store, the first search alone downloads more than {{model}}. Check what your web host charges for downloads.",
-		"publicList": "Anyone can download your product list, so leave out anything you want to keep private.",
-		"noDashboard": "There is no screen for moving products up by hand. A developer can change how results are ordered, in a settings file.",
-		"thisBrowser": "Suggestions only know what a shopper did in this browser. They don’t follow the shopper to another phone or computer.",
-		"privateWindow": "In a private window, Safari doesn’t let the store save its files. Shoppers there search a short starter list instead of all your products."
+		"update": "When a price changes or something sells out, you run the tool again and upload the changed files. The next time a shopper opens your store, the browser downloads only those."
 	},
 	"measured": {
 		"title": "What we measured",
@@ -79,6 +66,7 @@
 		"speedIntro": "We timed edge-reco.com on {{date}} with a fast computer and connection: at least five first visits and five return visits. Each number is the middle one. A phone or a slow connection takes longer.",
 		"speed": {
 			"coldStart": "Opening the store for the first time. Coming back takes about {{warm}}.",
+			"firstSearch": "A new shopper’s first search, until the results are on the screen. It downloads {{download}}. Timed on {{date}}, with {{visitors}} new visitors.",
 			"latency": "The search itself, in a browser that has made the same search before. New words take longer, because the browser first downloads the products for them.",
 			"heap": "Memory of the page itself (JS heap in Chromium). The search engine’s own memory comes on top and isn’t counted here."
 		},

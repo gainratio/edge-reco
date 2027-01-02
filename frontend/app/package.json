@@ -25,7 +25,8 @@
 		"gen-og-card": "node scripts/gen-og-card.mjs",
 		"preview": "vite preview",
 		"verify:i18n": "node scripts/verify-i18n.mjs",
-		"measure:live": "node scripts/measure-live-boot.mjs"
+		"measure:live": "node scripts/measure-live-boot.mjs",
+		"measure:first-search": "node scripts/measure-first-search.mjs"
 	},
 	"dependencies": {
 		"@gainratio/browser": "^0.4.7",

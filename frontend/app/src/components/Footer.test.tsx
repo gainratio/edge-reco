@@ -18,7 +18,7 @@ describe("Footer", () => {
 
 	it("says that nothing in the demo store is for sale", () => {
 		render(<Footer />);
-		expect(footerText()).toMatch(/demo store.*nothing.*for sale/i);
+		expect(footerText()).toContain("Nothing in the demo store is for sale.");
 	});
 
 	it("credits the catalog data source for attribution", () => {

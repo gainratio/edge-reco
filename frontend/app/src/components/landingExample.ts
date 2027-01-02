@@ -5,28 +5,29 @@
  *
  * tests/e2e-c1/search-quality.spec.ts makes the same search in the real store and
  * fails when the first three products are no longer these. Then pick a search again:
- * its words must not be in the product names (Landing.test.tsx checks that), because
- * the card says that EdgeReco went by what the words mean.
+ * no word of it may be in the product names (Landing.test.tsx checks that), because
+ * the card says so.
  */
 export const LANDING_EXAMPLE = {
-	query: "my husband snores",
+	query: "pests are ruining my yard",
 	results: [
 		{
 			title:
-				"Wellspire Anti Snoring Nasal Dilators | Adjustable | Reusable | 8-Pack",
-			price: "$26.99",
-			image: "/images/NB-00183.svg",
+				"Greenhollow Outdoor Critter Repeller | 2-Pack | Motion Activated | Solar Powered",
+			price: "$39.99",
+			image: "/images/NB-00382.svg",
 		},
 		{
 			title:
-				"Calmora Snore Stopper Chin Strap | Adjustable | Reusable | 8-Pack",
-			price: "$25.99",
-			image: "/images/NB-00181.svg",
+				"Loamsley Ultrasonic Deer Repeller | 4-Pack | Flashing Light | Solar Powered",
+			price: "$35.99",
+			image: "/images/NB-00384.svg",
 		},
 		{
-			title: "Purevane Snore Stopper Chin Strap | 4 Sizes | Reusable | Single",
-			price: "$26.99",
-			image: "/images/NB-00184.svg",
+			title:
+				"Greenhollow Solar Animal Repeller | 2-Pack | Flashing Light | Solar Powered",
+			price: "$32.99",
+			image: "/images/NB-00380.svg",
 		},
 	],
 } as const;

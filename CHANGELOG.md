@@ -7,13 +7,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - **A front page anybody can read.** People told us the first screen was confusing. It now
-  says what EdgeReco does in plain words, and its card shows one real search from the demo
-  store: the words typed and the first three products found. A browser test makes the same
-  search and fails when the store shows something else. Three numbers stay in view, and no
-  speed among them; the recorded speeds and the quality scores are one click away under
-  "What we measured", with the date of the recording. The page title, description, share
-  picture, llms.txt, the text without JavaScript and the footer follow, and a test checks
-  that they all start with the same sentence.
+  says what EdgeReco does in plain words: search 1 million products, with no fee per search.
+  Its card shows one real search from the demo store: the words typed and the first three
+  products found. A browser test makes the same search and fails when the store shows
+  something else. What a store owner should know before using it comes right after what they
+  get: it takes a developer, there is no add-on for Shopify or WooCommerce, and it
+  understands English. The page title, description, share picture, llms.txt, the text
+  without JavaScript and the footer follow, and tests check that they use the same words.
+- **The page says how long a new shopper waits.** `pnpm run measure:first-search` times the
+  first search of five new visitors on edge-reco.com and writes down every run. The page
+  shows the middle one. The other recorded speeds and the quality scores are one click away
+  under "What we measured", with the date of each recording.
 
 ### Fixed
 - **Three things on the front page were not true.** It said that stores can send recorded
