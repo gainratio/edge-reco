@@ -1,10 +1,11 @@
 // Multi-shard IVF-TurboQuant CatalogueStore over K self-contained SQLite shards.
 // Cold boot imports only anchor `shard_00` (`edgereco-catalogue`) into OPFS and
-// pre-warms `PREWARM_SHARD_SLOTS` reusable in-memory SQLite Workers; a query opens shard
-// `0` and up to `DEFAULT_NPROBE = 3` more, first the `WORD_NPROBE = 2` that hold its words
-// best (`rankShardsByWords`), then the nearest in meaning (`rankIvfCentroids` within
-// `DEFAULT_NPROBE_MARGIN = 0.14`), and swaps extra shard images in-place via
-// `sqlite3_deserialize` with zero Worker respawn or OPFS churn.
+// pre-warms `PREWARM_SHARD_SLOTS` reusable in-memory SQLite Workers; queries route
+// via adaptive Voronoi boundary probing (`rankIvfCentroids` up to `DEFAULT_NPROBE = 3`
+// within `DEFAULT_NPROBE_MARGIN = 0.14` + shard `0`) and swap extra shard images
+// in-place via `sqlite3_deserialize` with zero Worker respawn or OPFS churn.
+// The words step in only when nothing the meaning found holds every word typed: then up to
+// `WORD_NPROBE = 2` more shards open, one at a time, where the words point (`rankShardsByWords`).
 
 import { NetworkError } from "../gainratio";
 import {
@@ -32,7 +33,8 @@ import type { BrowseResponse, Product, SearchResult } from "./domain";
 import { rankIvfCentroids, shardForProductId } from "./ivfRouter";
 import type { ScoringWeights } from "./rankingConfig";
 import type { SessionProfile } from "./session";
-import { rankShardsByWords } from "./shardWords";
+import { knownWords, rankShardsByWords, type ShardWords } from "./shardWords";
+import { holdsEveryWord } from "./wordMatch";
 
 /**
  * Adaptive Voronoi boundary probing cap and cosine margin (in addition to
@@ -44,11 +46,9 @@ import { rankShardsByWords } from "./shardWords";
 export const DEFAULT_NPROBE = 3;
 export const DEFAULT_NPROBE_MARGIN = 0.14;
 /**
- * How many of the `DEFAULT_NPROBE` places go first to the shards that hold the words of
- * the search best. Over 24,000 names typed whole, in part or with a mistake, on two
- * million-product catalogues, the product's own shard was opened for 73% with 0 places,
- * 93% with 1 and 96% with 2. All 3 would leave none for meaning: where products have full
- * names, ordinary searches then lose 4 of every 100 of their ten best products.
+ * How many shards the words of a search may add. Of 300 products among a million, each
+ * searched by its whole name, the product's own shard was open for 75% by meaning alone,
+ * 97% with one shard more, 99% with two and 99.7% with three, each of them a download.
  */
 export const WORD_NPROBE = 2;
 const PREWARM_SHARD_SLOTS = 3;
@@ -268,13 +268,41 @@ export class ShardedCatalogueDb implements CatalogueStore {
 		vector: Float32Array,
 		k: number,
 	): Promise<ReadonlyArray<HybridRow>> {
-		const byWords = await this.#shardsWithWords(query, vector);
+		const shards = this.#probeShards(vector);
 		const lists = await Promise.all(
-			this.#probeShards(vector, byWords).map((s) =>
+			shards.map((s) =>
 				this.#withShardOrOfflineEmpty(s, (db) => db.hybrid(query, vector, k)),
 			),
 		);
 		return fuseShardResults(lists);
+	}
+
+	public async findByWords(
+		query: string,
+		vector: Float32Array,
+		k: number,
+		found: ReadonlyArray<Product>,
+	): Promise<ReadonlyArray<HybridRow>> {
+		const sharded = this.#sharded;
+		// An ordinary search ends here, without ever asking for the word table.
+		if (sharded === null || found.some(holdsEveryWord(query))) return [];
+		const table = await sharded.shardWords();
+		const words = knownWords(query, table);
+		const holdsThem = holdsEveryWord(words.join(" "));
+		if (found.some(holdsThem)) return [];
+		// One at a time: each is a download, and the first mostly has what was typed.
+		for (const shard of this.#shardsByWords(words, table, vector, sharded)) {
+			const rows = await this.#withShardOrOfflineEmpty(shard, (db) =>
+				db.hybrid(query, vector, k),
+			);
+			const products = await this.productsByIds(rows.map(({ id }) => id));
+			const named = rows.filter(({ id }) => {
+				const product = products.get(id);
+				return product !== undefined && holdsThem(product);
+			});
+			if (named.length > 0) return named;
+		}
+		return [];
 	}
 
 	public async vectorSearch(
@@ -328,41 +356,43 @@ export class ShardedCatalogueDb implements CatalogueStore {
 		await this.#shard0.dispose();
 	}
 
-	/** The shards to open: home, then the best by words, then the nearest in meaning. */
-	#probeShards(
+	/** The best shards for `words` but those the meaning opens. Home, open anyway, takes no place. */
+	#shardsByWords(
+		words: ReadonlyArray<string>,
+		table: ShardWords,
 		vector: Float32Array,
-		byWords: ReadonlyArray<number> = [],
-	): number[] {
-		const best = [...new Set([...byWords, ...this.#nearestShards(vector)])];
-		return [...new Set([0, ...best.slice(0, DEFAULT_NPROBE)])];
-	}
-
-	/** The shards whose words fit best, home left out: it is open anyway. */
-	async #shardsWithWords(
-		query: string,
-		vector: Float32Array,
-	): Promise<ReadonlyArray<number>> {
-		if (this.#sharded === null) return [];
-		const { centroids, shardCount, shardWords } = this.#sharded;
+		{ centroids, shardCount }: ShardedSqliteInput,
+	): ReadonlyArray<number> {
 		const nearestFirst = rankIvfCentroids(
 			vector,
 			centroids,
 			this.#dimension,
 			shardCount,
 		);
-		const ranked = rankShardsByWords(query, await shardWords(), nearestFirst);
-		return ranked.filter((shard) => shard !== 0).slice(0, WORD_NPROBE);
+		const opened = this.#probeShards(vector);
+		const others = nearestFirst.filter((shard) => shard !== 0);
+		return rankShardsByWords(words, table, others)
+			.slice(0, WORD_NPROBE)
+			.filter((shard) => !opened.includes(shard));
 	}
 
-	#nearestShards(vector: Float32Array): ReadonlyArray<number> {
-		if (this.#sharded === null || vector.every((v) => v === 0)) return [];
-		return rankIvfCentroids(
+	#probeShards(vector: Float32Array): number[] {
+		const sharded = this.#sharded;
+		if (
+			sharded === null ||
+			sharded.shardCount <= 1 ||
+			vector.every((v) => v === 0)
+		) {
+			return [0];
+		}
+		const top = rankIvfCentroids(
 			vector,
-			this.#sharded.centroids,
+			sharded.centroids,
 			this.#dimension,
 			DEFAULT_NPROBE,
 			DEFAULT_NPROBE_MARGIN,
 		);
+		return [...new Set([0, ...top])];
 	}
 
 	async #withShardOrOfflineEmpty<T>(

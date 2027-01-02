@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { IntegrityError, NetworkError } from "../gainratio";
 import { shardWordsTable } from "./__fixtures__/shardWordsTable";
 import {
+	knownWords,
 	lazyShardWords,
 	parseShardWords,
 	rankShardsByWords,
@@ -18,9 +19,9 @@ const PUBLISHED = Uint8Array.from([
 
 describe("shard_words.bin", () => {
 	it("reads the bytes the publisher writes", () => {
-		const words = parseShardWords(PUBLISHED, 2);
-		expect(rankShardsByWords("Brass Kettle", words, [1, 0])).toEqual([0, 1]);
-		expect(rankShardsByWords("brass lamp", words, [0, 1])).toEqual([1, 0]);
+		const table = parseShardWords(PUBLISHED, 2);
+		expect(rankShardsByWords(["brass", "kettle"], table, [1, 0])).toEqual([0]);
+		expect(rankShardsByWords(["lamp"], table, [0, 1])).toEqual([1]);
 	});
 
 	it("is what the other tests write by hand", () => {
@@ -39,62 +40,46 @@ describe("shard_words.bin", () => {
 	});
 });
 
+describe("knownWords", () => {
+	const table = parseShardWords(PUBLISHED, 2);
+
+	it("are the words typed, each once, split as the keyword index splits them", () => {
+		expect(knownWords("Brass LAMP, brass", table)).toEqual(["brass", "lamp"]);
+	});
+
+	it("leave out a word no product holds, such as a typing mistake", () => {
+		expect(knownWords("brass ketle", table)).toEqual(["brass"]);
+	});
+});
+
 describe("rankShardsByWords", () => {
 	it("puts first the shard expected to hold most products with every word", () => {
 		// Of 1,000 products each: shard 0 expects 100 x 10 / 1,000 = 1 brass kettle,
 		// shard 1 expects 40 x 40 / 1,000 = 1.6, shard 2 expects 500 x 1 / 1,000 = 0.5.
-		const words = parseShardWords(
+		const table = parseShardWords(
 			shardWordsTable([1000, 1000, 1000], {
 				brass: [100, 40, 500],
 				kettle: [10, 40, 1],
 			}),
 			3,
 		);
-		expect(rankShardsByWords("brass kettle", words, [0, 1, 2])).toEqual([
+		expect(rankShardsByWords(["brass", "kettle"], table, [0, 1, 2])).toEqual([
 			1, 0, 2,
 		]);
 	});
 
 	it("lets a rare word decide over one that is everywhere", () => {
-		const words = parseShardWords(
-			shardWordsTable([1000, 1000], { inch: [900, 400], talvimond: [0, 12] }),
+		const table = parseShardWords(
+			shardWordsTable([1000, 1000], { inch: [900, 400], talvimond: [1, 12] }),
 			2,
 		);
-		expect(rankShardsByWords("Talvimond 30 inch", words, [0, 1])).toEqual([
+		expect(rankShardsByWords(["talvimond", "inch"], table, [0, 1])).toEqual([
 			1, 0,
 		]);
 	});
 
-	it("pays no attention to little words", () => {
-		const words = parseShardWords(
-			shardWordsTable([1000, 1000], {
-				hose: [90, 40],
-				for: [1, 900],
-				garden: [90, 90],
-			}),
-			2,
-		);
-		expect(rankShardsByWords("hose for garden", words, [1, 0])).toEqual([0, 1]);
-	});
-
-	it("looks for the thing asked for, not for the words that ask", () => {
-		const words = parseShardWords(
-			shardWordsTable([1000, 1000], {
-				please: [60, 0],
-				show: [300, 0],
-				me: [300, 0],
-				zager: [0, 20],
-				guitar: [5, 100],
-			}),
-			2,
-		);
-		expect(
-			rankShardsByWords("please show me the zager guitar", words, [0, 1]),
-		).toEqual([1, 0]);
-	});
-
-	it("puts a shard with every word typed before one that lacks a word but is full of the rest", () => {
-		const words = parseShardWords(
+	it("passes over a shard without one of the words, full of the others as it may be", () => {
+		const table = parseShardWords(
 			shardWordsTable([1000, 1000], {
 				talvimond: [0, 1],
 				dog: [900, 1],
@@ -102,58 +87,51 @@ describe("rankShardsByWords", () => {
 			}),
 			2,
 		);
-		expect(rankShardsByWords("talvimond dog crate", words, [0, 1])).toEqual([
-			1, 0,
-		]);
+		const words = ["talvimond", "dog", "crate"];
+		expect(rankShardsByWords(words, table, [0, 1])).toEqual([1]);
 	});
 
 	it("does not reward a shard for being large", () => {
-		const words = parseShardWords(
+		const table = parseShardWords(
 			shardWordsTable([40000, 1000], { dog: [400, 100], crate: [400, 100] }),
 			2,
 		);
-		expect(rankShardsByWords("dog crate", words, [0, 1])).toEqual([1, 0]);
+		expect(rankShardsByWords(["dog", "crate"], table, [0, 1])).toEqual([1, 0]);
 	});
 
 	it("keeps the order it was given between shards the words cannot tell apart", () => {
-		const words = parseShardWords(
+		const table = parseShardWords(
 			shardWordsTable([8, 8, 8], { mug: [2, 2, 2] }),
 			3,
 		);
-		expect(rankShardsByWords("mug", words, [2, 0, 1])).toEqual([2, 0, 1]);
+		expect(rankShardsByWords(["mug"], table, [2, 0, 1])).toEqual([2, 0, 1]);
 	});
 
-	it("ignores a word no product holds, such as a typing mistake", () => {
-		const words = parseShardWords(shardWordsTable([8, 8], { dog: [1, 4] }), 2);
-		expect(rankShardsByWords("dog crete", words, [0, 1])).toEqual([1, 0]);
-	});
-
-	it("names no shard when it knows none of the words", () => {
-		const words = parseShardWords(shardWordsTable([8, 8], { dog: [1, 4] }), 2);
-		expect(rankShardsByWords("crete & co", words, [0, 1])).toEqual([]);
-		expect(rankShardsByWords(" ", words, [0, 1])).toEqual([]);
+	it("names no shard when there is no word to go by", () => {
+		const table = parseShardWords(PUBLISHED, 2);
+		expect(rankShardsByWords([], table, [0, 1])).toEqual([]);
 	});
 });
 
 describe("lazyShardWords", () => {
-	const shardsWithALamp = (words: ShardWords) =>
-		rankShardsByWords("brass lamp", words, [0, 1]);
+	const shardsWithALamp = (table: ShardWords) =>
+		rankShardsByWords(knownWords("lamp", table), table, [0, 1]);
 
-	it("reads the table at the first search, not before, and keeps it", async () => {
+	it("reads the table when first asked, not before, and keeps it", async () => {
 		let reads = 0;
-		const words = lazyShardWords(async () => {
+		const table = lazyShardWords(async () => {
 			reads += 1;
 			return PUBLISHED;
 		}, 2);
 		expect(reads).toBe(0);
-		expect(shardsWithALamp(await words())).toEqual([1, 0]);
-		await words();
+		expect(shardsWithALamp(await table())).toEqual([1]);
+		await table();
 		expect(reads).toBe(1);
 	});
 
 	it("knows no word when the bundle was published without a table", async () => {
-		const words = lazyShardWords(async () => undefined, 2);
-		expect(shardsWithALamp(await words())).toEqual([]);
+		const table = lazyShardWords(async () => undefined, 2);
+		expect(shardsWithALamp(await table())).toEqual([]);
 	});
 
 	it.each([
@@ -161,15 +139,15 @@ describe("lazyShardWords", () => {
 		["arrives damaged", () => Promise.reject(new IntegrityError("damaged"))],
 		["has other shards", async () => shardWordsTable([5, 5, 5], {})],
 	])(
-		"knows no word while the table %s, says so, and asks again at the next search",
+		"knows no word while the table %s, says so, and asks again next time",
 		async (_, failing) => {
 			const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 			let read: () => Promise<Uint8Array> = failing;
-			const words = lazyShardWords(() => read(), 2);
-			expect(shardsWithALamp(await words())).toEqual([]);
+			const table = lazyShardWords(() => read(), 2);
+			expect(shardsWithALamp(await table())).toEqual([]);
 			expect(warn).toHaveBeenCalledOnce();
 			read = async () => PUBLISHED;
-			expect(shardsWithALamp(await words())).toEqual([1, 0]);
+			expect(shardsWithALamp(await table())).toEqual([1]);
 			warn.mockRestore();
 		},
 	);

@@ -4,7 +4,6 @@ from pathlib import Path
 import pytest
 
 from edgereco.catalog.models import Product, SearchResult, SessionProfile
-from edgereco.reco import reranker
 from edgereco.reco.reranker import (
     MIN_LEXICAL_RELEVANCE,
     MIN_SEMANTIC_RELEVANCE,
@@ -113,106 +112,54 @@ def test_should_give_full_weight_when_fused_scores_tie() -> None:
     assert [r.score_components["retrieval"] for r in reranked] == [1.0, 1.0]
 
 
-@pytest.mark.parametrize("name", ["SEARCH_RELEVANCE_WEIGHT", "EVERY_WORD_WEIGHT"])
-def test_should_match_browser_weight_when_reading_reranker_ts(name: str) -> None:
+def test_should_match_browser_relevance_weight_when_reading_reranker_ts() -> None:
     """Pin the literal on both sides, so the two tiers cannot rank differently."""
     source = (
         Path(__file__).resolve().parents[3].parent
         / "frontend/packages/edgereco-browser/src/engine/reranker.ts"
     ).read_text(encoding="utf-8")
-    weight = re.search(rf"{name} = ([\d.]+);", source)
-    assert weight is not None, f"reranker.ts no longer declares {name}"
-    assert float(weight.group(1)) == getattr(reranker, name) == 1.0
+    weight = re.search(r"SEARCH_RELEVANCE_WEIGHT = ([\d.]+);", source)
+    assert weight is not None, "reranker.ts no longer declares SEARCH_RELEVANCE_WEIGHT"
+    assert float(weight.group(1)) == 1.0
 
 
-def _look_alikes() -> list[SearchResult]:
-    """Fusion puts the right crate last: to an embedding they all look alike."""
-    crate = "Barnaby Wags Metal Dog Crate"
-    black = Product(
-        id="crate-30-black",
-        title=f"{crate} | 30 inch | With Divider | Black",
-        category="Pet Supplies",
-        popularity_score=0.9,
-    )
-    crate36 = Product(
-        id="crate-36",
-        title=f"{crate} | 36 inch | With Divider",
-        category="",
-        popularity_score=0.9,
-    )
-    crate30 = Product(id="crate-30", title=f"{crate} | 30 inch | With Divider", category="")
-    return [
-        SearchResult(product=product, score=score)
-        for product, score in ((black, 3.0), (crate36, 2.0), (crate30, 1.0))
-    ]
-
-
-def _ranked(query: str, profile: SessionProfile | None = None) -> list[tuple[str, float]]:
-    """Each crate's id and retrieval signal, in page order, for one search."""
-    evidence = _admit("crate-30", "crate-36", "crate-30-black")
-    page = rerank_search(query, _look_alikes(), profile or SessionProfile(), evidence)
-    return [(r.product.id, r.score_components["retrieval"]) for r in page]
-
-
-def test_should_rank_every_word_above_look_alikes_when_one_lacks_a_word() -> None:
-    """Pinned: every word is worth 1, the whole range fusion itself can give."""
-    assert _ranked("barnaby crate 30") == [
-        ("crate-30-black", 2.0),
-        ("crate-30", 1.0),
-        ("crate-36", 0.5),
-    ]
-
-
-def test_should_put_the_named_product_first_when_the_shopper_likes_another() -> None:
-    fan = SessionProfile(category_affinity={"Pet Supplies": 1.0})
-    page = _ranked("barnaby wags metal dog crate | 30 inch | with divider", fan)
-    assert [pid for pid, _ in page] == ["crate-30", "crate-30-black", "crate-36"]
-
-
-def _search_two(query: str, better: Product, worse: Product) -> list[tuple[str, float]]:
-    """Id and retrieval signal in page order, when fusion puts ``better`` before ``worse``."""
-    fused = [SearchResult(product=better, score=2.0), SearchResult(product=worse, score=1.0)]
-    page = rerank_search(query, fused, SessionProfile(), _admit(better.id, worse.id))
-    return [(r.product.id, r.score_components["retrieval"]) for r in page]
-
-
-def test_should_count_a_lone_word_too() -> None:
-    laptop = Product(id="laptop", title="Korvane Laptop 15 inch", category="")
-    notebook = Product(
-        id="notebook", title="Linden Spiral Notebook", category="", popularity_score=0.5
-    )
-    assert _search_two("notebook", laptop, notebook) == [("notebook", 1.0), ("laptop", 1.0)]
-
-
-def test_should_lift_no_product_for_a_little_word_or_its_category() -> None:
-    garden = Product(id="garden", title="Sunbarrow Kink Free Garden Hose", category="")
-    pool = Product(
-        id="pool",
-        title="Bump Hose for Above Ground Pools",
-        category="Patio, Lawn & Garden",
-        popularity_score=0.9,
-    )
-    assert _search_two("hose for garden", garden, pool) == [("garden", 2.0), ("pool", 0.0)]
+_CRATE = "Barnaby Wags Metal Dog Crate | 30 inch | With Divider"
 
 
 @pytest.mark.parametrize(
     ("title", "look_alike"),
-    [("Hose for Garden Use 50 ft", "Garden Hose 50 ft Use"), ("The Car Tool Kit", "Car Tool Kit")],
+    [
+        (_CRATE, f"{_CRATE} | Black"),
+        ("Hose for Garden Use 50 ft", "Garden Hose 50 ft Use"),
+        ("The Car Tool Kit", "Car Tool Kit"),
+    ],
 )
-def test_should_put_the_exact_name_first_when_it_holds_little_words(
+def test_should_put_a_wholly_typed_name_first_when_all_else_speaks_for_its_look_alike(
     title: str, look_alike: str
 ) -> None:
-    popular = Product(id="look-alike", title=look_alike, category="", popularity_score=0.9)
-    page = _search_two(title, popular, Product(id="named", title=title, category=""))
-    assert [pid for pid, _ in page] == ["named", "look-alike"]
-
-
-def test_should_rank_as_fusion_did_when_a_word_is_mistyped() -> None:
-    assert _ranked("barnaby crete 30") == [
-        ("crate-30-black", 1.0),
-        ("crate-36", 0.5),
-        ("crate-30", 0.0),
+    # Given: fusion, popularity and the shopper's taste prefer the look-alike
+    liked = Product(id="liked", title=look_alike, category="Pet Supplies", popularity_score=0.9)
+    fused = [
+        SearchResult(product=liked, score=2.0),
+        SearchResult(product=Product(id="named", title=title, category=""), score=1.0),
     ]
+    taste = SessionProfile(category_affinity={"Pet Supplies": 1.0})
+
+    # When
+    page = rerank_search(title.lower(), fused, taste, _admit("liked", "named"))
+
+    # Then
+    assert [r.product.id for r in page] == ["named", "liked"]
+
+
+def test_should_rank_as_fusion_did_when_only_part_of_a_name_is_typed() -> None:
+    sizes = ["36 inch", "30 inch", "24 inch"]
+    crates = [
+        Product(id=size, title=f"Barnaby Wags Dog Crate | {size}", category="") for size in sizes
+    ]
+    fused = [SearchResult(product=crate, score=3.0 - n) for n, crate in enumerate(crates)]
+    page = rerank_search("barnaby crate 30", fused, SessionProfile(), _admit(*sizes))
+    assert [r.product.id for r in page] == sizes
 
 
 def test_the_floor_is_the_measured_noise_ceiling() -> None:

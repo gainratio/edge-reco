@@ -134,17 +134,13 @@ class Floor(NamedTuple):
 #:     taxonomy-word nDCG@10 1.0000 -> 1.0000  R@10 0.0238 -> 0.0238  P@10 1.0000 -> 1.0000
 #:                   nDCG@24 1.0000 -> 0.9951  R@24 0.0571 -> 0.0567  F1@24 0.1081 -> 0.1073
 #:     negative results 6 -> 6
-#: RAISED 2027-01-01 by lifting a product whose name holds every word typed
-#: (EVERY_WORD_WEIGHT in reco/reranker.py + reranker.ts). Same catalog, same golden
-#: set, and every other number is what it was. Prior value, for the record:
-#:     natural       nDCG@24 0.9439 -> 0.9440
 BASELINE: Final[tuple[Floor, ...]] = (
     # natural (n=31): wording held out of both retrieval representations.
     Floor("natural", "mean_ndcg_at_k", 10, 0.9736),
     Floor("natural", "mean_recall_at_k", 10, 0.2236),
     Floor("natural", "mean_precision_at_k", 10, 0.9741),
     Floor("natural", "mean_f1_at_k", 10, 0.3561),
-    Floor("natural", "mean_ndcg_at_k", 24, 0.9440),
+    Floor("natural", "mean_ndcg_at_k", 24, 0.9439),
     Floor("natural", "mean_recall_at_k", 24, 0.5082),
     Floor("natural", "mean_f1_at_k", 24, 0.6362),
     # taxonomy-word (n=12): the leaky control group, gated so the leak cannot widen.

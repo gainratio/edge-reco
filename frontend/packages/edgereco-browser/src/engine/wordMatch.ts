@@ -1,5 +1,5 @@
-// Does a product hold the words a shopper typed? The ranking signal that neither
-// fused list carries. Mirrored in backend reco/word_match.py.
+// Does a product hold the words a shopper typed? Names are compared as people write them
+// from memory. Mirrored in backend reco/word_match.py.
 
 import type { Product } from "./domain";
 
@@ -23,51 +23,27 @@ export function straightApostrophes(text: string): string {
 	return text.replace(/[\u2018\u2019\u02bc\u00b4`]/gu, "'");
 }
 
-/**
- * Words that do not tell products apart. First Lucene's default English stop words: "table
- * for outside" must not prefer a table fan to a patio table because its name says "for".
- * Then the words people ask with: "please show me the zager guitar" is about a guitar.
- * "Can" is not among them, because it is also a thing to buy ("trash can").
- * Mirrored in backend reco/word_match.py, where a test compares the two.
- */
-const STOP_WORDS: ReadonlySet<string> = new Set(
-	ftsTokens(
-		"a an and are as at be but by for if in into is it no not of on or such " +
-			"that the their then there these they this to was will with " +
-			"please show find get give buy want need looking like help recommend " +
-			"could would do does have what which where who how " +
-			"i i'm i'd me my we our you your some any",
-	),
-);
-
-/** The words of `query` that can tell one product from another, each once. */
-export function contentWords(query: string): ReadonlyArray<string> {
-	return [...new Set(ftsTokens(query))].filter((word) => !STOP_WORDS.has(word));
+/** The words of a name written from memory: "Women's Kink-Free" and "womens kink free" agree. */
+function remembered(text: string): ReadonlyArray<string> {
+	return ftsTokens(
+		straightApostrophes(text)
+			.replaceAll("'", "")
+			.replaceAll("-", " ")
+			.replaceAll("&", " and "),
+	);
 }
 
-/** What the words typed say about one product. */
-export interface WordMatch {
-	/** Its name or brand holds each content word, and there is at least one. */
-	readonly everyWord: boolean;
-	/** They are the product's whole name, in order. */
-	readonly wholeName: boolean;
+/** Read `query` once, then ask of each product whether that is its whole name, in order. */
+export function isWholeName(query: string): (product: Product) => boolean {
+	const typed = remembered(query).join(" ");
+	return ({ title }) => remembered(title).join(" ") === typed;
 }
 
-/** `text` as one writes a name from memory: "Kink-Free" and "kink free" are the same. */
-function remembered(text: string): string {
-	return straightApostrophes(text).replaceAll("-", " ");
-}
-
-/** Read `query` once, then ask of each product which of its words were typed. */
-export function matchWords(query: string): (product: Product) => WordMatch {
-	const typed = ftsTokens(remembered(query)).join(" ");
-	const words = contentWords(remembered(query));
+/** Read `words` once, then ask of each product whether its name and brand hold them all. */
+export function holdsEveryWord(words: string): (product: Product) => boolean {
+	const wanted = remembered(words);
 	return ({ title, brand }) => {
-		const name = ftsTokens(remembered(title));
-		const held = new Set([...name, ...ftsTokens(remembered(brand))]);
-		return {
-			everyWord: words.length > 0 && words.every((word) => held.has(word)),
-			wholeName: name.join(" ") === typed,
-		};
+		const held = new Set(remembered(`${title} ${brand}`));
+		return wanted.every((word) => held.has(word));
 	};
 }

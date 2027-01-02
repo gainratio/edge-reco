@@ -271,122 +271,50 @@ describe("rerank", () => {
 	});
 });
 
-describe("rerank: the words typed", () => {
-	const crate30 = product({
-		id: "crate-30",
-		title: "Barnaby Wags Metal Dog Crate | 30 inch | With Divider",
-	});
-	const crate36 = product({
-		id: "crate-36",
-		title: "Barnaby Wags Metal Dog Crate | 36 inch | With Divider",
-		popularity_score: 0.9,
-	});
-	const crateBlack = product({
-		id: "crate-30-black",
-		title: "Barnaby Wags Metal Dog Crate | 30 inch | With Divider | Black",
-		category: "Pet Supplies",
-		popularity_score: 0.9,
-	});
-	/** Fusion puts the right crate last: to an embedding they all look alike. */
-	const lookAlikes: ReadonlyArray<SearchResult> = [
-		{ product: crateBlack, score: 3, score_components: null },
-		{ product: crate36, score: 2, score_components: null },
-		{ product: crate30, score: 1, score_components: null },
-	];
-	const ranked = (query: string, profile = emptyProfile()) =>
-		rerank(
-			query,
-			lookAlikes,
-			allAdmitted("crate-30", "crate-36", "crate-30-black"),
-			profile,
-		);
-	const ids = (results: ReadonlyArray<SearchResult>) =>
-		results.map((r) => r.product.id);
-	const retrieval = (results: ReadonlyArray<SearchResult>) =>
-		results.map((r) => r.score_components?.retrieval);
-
-	it("puts the products holding every word above a look-alike that lacks one", () => {
-		const out = ranked("barnaby crate 30");
-		expect(ids(out)).toEqual(["crate-30-black", "crate-30", "crate-36"]);
-		// Pinned: every word is worth 1, the whole range fusion itself can give.
-		expect(retrieval(out)).toEqual([2, 1, 0.5]);
-	});
-
-	it("puts the product whose whole name was typed first, whatever else the shopper likes", () => {
-		const fan = applyInteraction(emptyProfile(), crateBlack, "cart");
-		expect(ids(ranked(crate30.title.toLowerCase(), fan))).toEqual([
-			"crate-30",
-			"crate-30-black",
-			"crate-36",
-		]);
-	});
-
-	/** Search for `query` among two products, the better fused one first. */
-	const searchTwo = (
-		query: string,
-		better: Partial<Product>,
-		worse: Partial<Product>,
-	) =>
-		rerank(
+describe("rerank: a product whose whole name was typed", () => {
+	/** Search for `query` when fusion, popularity and the shopper's taste all prefer another. */
+	const first = (query: string, title: string, lookAlike: string) => {
+		const named = product({ id: "named", title });
+		const liked = product({
+			id: "liked",
+			title: lookAlike,
+			category: "Pet Supplies",
+			popularity_score: 0.9,
+		});
+		const [top] = rerank(
 			query,
 			[
-				{
-					product: product({ id: "better", ...better }),
-					score: 2,
-					score_components: null,
-				},
-				{
-					product: product({ id: "worse", ...worse }),
-					score: 1,
-					score_components: null,
-				},
+				{ product: liked, score: 2, score_components: null },
+				{ product: named, score: 1, score_components: null },
 			],
-			allAdmitted("better", "worse"),
-			emptyProfile(),
+			allAdmitted("liked", "named"),
+			applyInteraction(emptyProfile(), liked, "cart"),
 		);
-
-	it("counts a lone word too: a notebook before a laptop", () => {
-		const out = searchTwo(
-			"notebook",
-			{ title: "Korvane Laptop 15 inch" },
-			{ title: "Linden Spiral Notebook", popularity_score: 0.5 },
-		);
-		expect(ids(out)).toEqual(["worse", "better"]);
-		expect(retrieval(out)).toEqual([1, 1]);
-	});
-
-	it("lifts no product for a little word in its name, or for its category", () => {
-		const out = searchTwo(
-			"hose for garden",
-			{ title: "Sunbarrow Kink Free Garden Hose" },
-			{
-				title: "Bump Hose for Above Ground Pools",
-				category: "Patio, Lawn & Garden",
-				popularity_score: 0.9,
-			},
-		);
-		expect(ids(out)).toEqual(["better", "worse"]);
-		expect(retrieval(out)).toEqual([2, 0]);
-	});
+		return top?.product.title;
+	};
+	const crate = "Barnaby Wags Metal Dog Crate | 30 inch | With Divider";
 
 	it.each([
+		[crate, `${crate} | Black`],
 		["Hose for Garden Use 50 ft", "Garden Hose 50 ft Use"],
 		["The Car Tool Kit", "Car Tool Kit"],
 	])(
-		"puts %j first when it is typed, little words and all",
+		"puts %j first, whatever else speaks for its look-alike",
 		(title, lookAlike) => {
-			const popular = { title: lookAlike, popularity_score: 0.9 };
-			expect(ids(searchTwo(title, popular, { title }))).toEqual([
-				"worse",
-				"better",
-			]);
+			expect(first(title.toLowerCase(), title, lookAlike)).toBe(title);
 		},
 	);
 
-	it("leaves a search with a mistyped word exactly as fusion ranked it", () => {
-		const out = ranked("barnaby crete 30");
-		expect(ids(out)).toEqual(["crate-30-black", "crate-36", "crate-30"]);
-		expect(retrieval(out)).toEqual([1, 0.5, 0]);
+	it("leaves a search for part of a name as fusion ranked it", () => {
+		const sizes = ["36 inch", "30 inch", "24 inch"];
+		const fused = sizes.map((size, rank) => ({
+			product: product({ id: size, title: `Barnaby Wags Dog Crate | ${size}` }),
+			score: sizes.length - rank,
+			score_components: null,
+		}));
+		const evidence = allAdmitted(...sizes);
+		const out = rerank("barnaby crate 30", fused, evidence, emptyProfile());
+		expect(out.map((r) => r.product.id)).toEqual(sizes);
 	});
 });
 

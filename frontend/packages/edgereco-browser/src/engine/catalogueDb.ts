@@ -480,7 +480,7 @@ function affinityScore(
 export interface ShardedSqliteInput {
 	readonly shardCount: number;
 	readonly centroids: Float32Array;
-	/** Which shards hold which words, read at the first search that asks. */
+	/** Which shards hold which words, read when a search first asks. */
 	readonly shardWords: () => Promise<ShardWords>;
 	readonly shardChunks: (shardIndex: number) => AsyncIterable<Uint8Array>;
 }
@@ -536,6 +536,16 @@ export interface CatalogueStore {
 		query: string,
 		vector: Float32Array,
 		k: number,
+	): Promise<ReadonlyArray<HybridRow>>;
+	/**
+	 * When none of the products `hybrid` `found` holds every word of `query`: those that do,
+	 * from the shards its words point to. Only a sharded store has more to look through.
+	 */
+	findByWords?(
+		query: string,
+		vector: Float32Array,
+		k: number,
+		found: ReadonlyArray<Product>,
 	): Promise<ReadonlyArray<HybridRow>>;
 	vectorSearch(
 		vector: Float32Array,

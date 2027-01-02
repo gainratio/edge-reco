@@ -82,7 +82,7 @@ sequenceDiagram
 
 A query goes through three stages, on whichever tier is running it:
 
-1. **Retrieve** — BM25 (keyword) plus the tier's vector adapter — FAISS in Python, SQLite + `sqlite-vector` in the browser — return top-k candidates over the same id space. Single-bundle mode scans up to 100,000 products directly (`INT8`, `FLOAT32`, or pre-quantized 2-bit `TurboQuant` in `vector0_products_embedding` with `zeroblob(0)` raw-vector stripping); for catalogs up to **1,000,000 products**, spherical k-means `IVF-TurboQuant` (`catalog/turboquant.py` + `ivfRouter.ts`) partitions the catalog into 64 ~1.9 MB zstd SQLite shards behind a 96 KiB `ivf_centroids.f32` router, and each query opens at most four of them on demand (see [Which shards a search opens](#which-shards-a-search-opens)).
+1. **Retrieve** — BM25 (keyword) plus the tier's vector adapter — FAISS in Python, SQLite + `sqlite-vector` in the browser — return top-k candidates over the same id space. Single-bundle mode scans up to 100,000 products directly (`INT8`, `FLOAT32`, or pre-quantized 2-bit `TurboQuant` in `vector0_products_embedding` with `zeroblob(0)` raw-vector stripping); for catalogs up to **1,000,000 products**, spherical k-means `IVF-TurboQuant` (`catalog/turboquant.py` + `ivfRouter.ts`) partitions the catalog into 64 compressed SQLite shards behind a 96 KiB `ivf_centroids.f32` router, and each query opens only a few of them, on demand (see [Which shards a search opens](#which-shards-a-search-opens)).
 2. **Fuse** — Reciprocal Rank Fusion (`rrf_score(d) = Σ 1/(k + rank_i)`) merges the two lists without depending on raw scores.
 3. **Rerank** — the session-aware scorer applies the published formula.
 
@@ -90,33 +90,38 @@ Same pipeline in `backend/src/edgereco/search/` and `frontend/packages/edgereco-
 
 ### Which shards a search opens
 
-A sharded catalog is searched a few shards at a time. A search opens the home shard and
-at most three more, chosen in this order (`shardedCatalogueDb.ts`):
+A sharded catalog is searched a few shards at a time (`shardedCatalogueDb.ts`):
 
-1. **By words: the best two**, not counting home, which is open anyway. `shard_words.bin`,
-   a signed file in the bundle, says how many products in each shard hold each word. The
-   score is **GlOSS** (Gravano, García-Molina and Tomasic, 1999), the number of products in
-   the shard that should hold every word typed: products × share holding word 1 × share
-   holding word 2, and so on. A brand name decides. A word that is everywhere, such as
-   "inch", changes little. Words that do not tell products apart, such as "for" or "please
-   show me", are left out.
-2. **By meaning: the places left.** The shards whose centre (`ivf_centroids.f32`) is
-   nearest to the query's embedding, within a cosine margin of 0.14.
+1. **By meaning.** Every search opens the home shard and the one to three shards whose
+   centre (`ivf_centroids.f32`) is nearest to the query's embedding, within a cosine margin
+   of 0.14. The page is ranked from these.
+2. **By words, only when the meaning did not find them.** If no product found holds every
+   word typed in its name and brand, the search opens the shard the words point to. If that
+   has no such product either, it opens the next one and stops there (`WORD_NPROBE = 2`).
+   Products that hold every word go above the page, which otherwise stays as it was. A typed
+   word that no product in the catalog holds, such as a typing mistake, is left out.
 
 Meaning alone is not enough to find a product by its name. To the language model a typed
 name looks like thousands of similar products, so the shard that holds it often stayed
 closed. Its words nearly always point straight at it.
+
+Where the words point is read from `shard_words.bin`, a signed file in the bundle that says
+how many products in each shard hold each word. The score is **GlOSS** (Gravano,
+García-Molina and Tomasic, 1999), the number of products in the shard that should hold every
+word typed: products × share holding word 1 × share holding word 2, and so on. A brand name
+decides. A word that is everywhere, such as "inch", changes little.
 
 - **How the table is built.** Publishing with `ivf_shards` writes it
   (`catalog/shard_words.py`), so a rebuilt catalog always carries a matching table. It is
   read from each shard's own FTS5 index, so words are split exactly as the search splits
   them. A cell is one byte on a logarithmic scale, which makes the score a sum. The table
   grows with the number of different words, not with the number of products.
-- **When it is downloaded.** With the first search, checked like every other bundle file,
-  then kept in memory. Opening the store does not wait for it.
-- **Without it.** In a bundle published before the table existed, meaning alone chooses
-  the shards, as before. The same goes for a table that is out of reach or arrives damaged:
-  the search says so in the browser's console, and the next search asks for it again.
+- **When it is downloaded.** When a search first needs the second step, checked like every
+  other bundle file, then kept in memory. Most searches never ask for it, and opening the
+  store does not wait for it.
+- **Without it.** In a bundle published before the table existed, the search goes by meaning
+  alone. The same goes for a table that is out of reach or arrives damaged: the search says
+  so in the browser's console, and the next one that needs the table asks for it again.
 
 Only the browser searches shards. The Python runtime searches one index of the whole catalog.
 
@@ -178,7 +183,7 @@ Recently-viewed products get penalized; matching categories / brands / tags get 
 The retrieval term exists only on query search; recommendations have no query and
 therefore use `personalized_score` only. On search, the fused RRF score is min-max
 scaled over the results that cleared the relevance floor (best hit 1, weakest 0), so
-it runs from 0 to 1. That range is a mirrored engine invariant
+retrieval runs from 0 to 1. That range is a mirrored engine invariant
 (`SEARCH_RELEVANCE_WEIGHT = 1` in `reco/reranker.py` and `reranker.ts`), pinned in
 both tiers and checked against the real q8 browser model. It is at least the sum of
 the query-independent signals (popularity 0.4 + freshness 0.1), so those can reorder
@@ -190,18 +195,11 @@ retrieval moved by about 0.04 across a page while popularity moved by up to 0.4.
 query "stadium seat" led with car seat covers even though both retrievers put every
 Stadium Seats product first.
 
-Two rules then speak for the words themselves, because fusion counts looking alike twice
-as much as sharing words:
-
-- A product whose **name or brand holds every word typed** gains 1 more:
-  `EVERY_WORD_WEIGHT` in the same two files. That is the whole fused range, so it lifts a
-  product from the bottom of the page to the top. The same words are left out as in
-  choosing shards (`STOP_WORDS` in `reco/word_match.py` and `wordMatch.ts`). The category
-  does not count: a pool hose is filed under "Garden" too.
-- A product whose **whole name** was typed comes first, whatever its score.
-
-Both rules read a hyphen as a space. The curly apostrophe a phone types is read as the
-plain one before the search starts, because names and index hold the plain one.
+One rule stands above the score: a product whose **whole name** was typed comes first
+(`reco/word_match.py` and `wordMatch.ts`). Names are compared as people write them from
+memory: case, accents and apostrophes do not count, a hyphen is a space, and "&" is "and".
+The curly apostrophe a phone types is read as the plain one before the search starts,
+because names and index hold the plain one.
 
 The personalized weights are **not hardcoded** — they ride in the signed bundle as `ranking_config.json` (typed `RankingConfig`, `reco/ranking_config.py`); each named strategy carries its own copy of the same `ScoringWeights` shape (plus the optional `similarity` and `cooccurrence` terms, default 0). Both tiers read the weights off the verified config at sync time; `DEFAULT_RANKING_CONFIG` reproduces the values above and is the fallback for a bundle that predates the file. Retuning personalized ranking is therefore a **data republish** (re-sign a new `ranking_config.json`), not a code change — and parity holds because both tiers read the same signed bytes. Every weight is range-constrained `>= 0` (`Field(ge=0)`), and a `schema_version` gates the shape, so a tampered or negative weight in a signed config fails Pydantic validation fail-closed rather than silently skewing the ranking.
 
@@ -311,7 +309,7 @@ that are not floats remain exact.
 
 - **Scoring formula** is the contract between the two tiers. The *weights* now live in the signed `ranking_config.json` (both tiers read them off the verified bundle), so retuning ranking is a data republish — no code edit. The scoring *math* (`scorer.py` ↔ the `@edgereco/browser` rerank module) is still mirrored code; change it on both sides together, and both unit suites and the parity fixtures must update.
 - **Hybrid search**: BM25 + exact vector search + RRF, in that order. The vector implementation is FAISS on Python and SQLite + sqlite-vector/OPFS in the browser.
-- **Found by name**: a product's whole name should open the shard that holds the product and put the product first. `findByName.test.ts` checks it on a small sharded catalog whose names differ by one word or number. On a large catalog a few names still miss: those made only of words that many shards hold, or cut off in the middle of a word.
+- **Found by name**: a product's whole name should open the shard that holds the product and put the product first, and a search whose words the meaning finds keeps the page it had. `findByName.test.ts` checks both on a small sharded catalog whose names differ by one word or number. On a large catalog a few names still miss: those made only of words that many shards hold, or cut off in the middle of a word.
 - **Catalog sync**: signed, content-addressed, fail-closed on tampering. No exception. A browser keeps these files for a year, and that includes a copy damaged on its way. So when a piece of a shard or of the word table fails its check, the search fetches it once more past the browser's cache before it gives up (`fetchVerified` in `runtime.ts`). Guard: `damaged-files.spec.ts`, in real browsers.
 - **Zero backend calls after sync**: once the bundle is local, the runtime is offline-capable. Don't introduce a runtime backend dep.
 - **No user data leaves the device**: the shopper's activity lives only in the on-device SQLite `taste_events` table. There is no event route, uplink, collector or retrain-from-events. `frontend/app/src/storageBoundary.test.ts` keeps app data out of localStorage/sessionStorage/IndexedDB, `frontend/app/scripts/network-allowlist.test.mjs` fails the build if the app can reach a host outside its allow-list or opens a beacon/WebSocket/EventSource, and `backend/tests/unit/api/test_no_event_sink.py` fails if a `POST /events` route returns.

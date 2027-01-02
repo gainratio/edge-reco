@@ -121,8 +121,7 @@ a separate, unrelated project (it hides personal data in AI prompts).
 ## What it does not do
 
 - **Ten-million-item catalogs.** Sharded IVF-TurboQuant mode partitions 1,000,000
-  products across 64 SQLite shards routed by a 96 KiB centroid table in the live demo —
-  not tens of millions of items.
+  products across 64 SQLite shards in the live demo — not tens of millions of items.
 - **Private catalogs.** Every shopper can download the catalog shards, so anything in the
   catalog is public.
 - **Private Browsing / disabled local storage.** The live demo streams its home catalog
@@ -142,7 +141,7 @@ a separate, unrelated project (it hides personal data in AI prompts).
 | If you need | Use |
 | --- | --- |
 | Tens of millions of products, merchandising tools, and a vendor who runs it | A hosted search and recommendation service |
-| Shoppers who search by exact product names only | Your store platform's built-in search |
+| Search by product name only, with no need for search by meaning | Your store platform's built-in search |
 | A catalog that must stay private | Your own search server behind an API |
 | Up to ~1,000,000 products, flat cost, offline use, nothing to run per search | EdgeReco |
 | A Fortune 500 peak-traffic offload tier in front of an existing catalog | EdgeReco for the high-volume rows; keep the system of record hosted |
@@ -174,7 +173,7 @@ The optional Python library, command line tool and API server need Python 3.13 a
 
 | Metric | Measured value | Notes |
 |---|---|---|
-| Live catalog scale | **1,000,000 products** | 64 SQLite shards routed by a 96 KiB centroid table (`adaptive nprobe = 1..3`, cosine margin `0.14`) |
+| Live catalog scale | **1,000,000 products** | 64 SQLite shards. A search opens home and the 1 to 3 nearest in meaning (96 KiB centroid table, cosine margin `0.14`), and up to 2 more when its words are not found there |
 | Signed bundle / delta size | **~79.0 MB** full / **~42.9 KB** delta | 3,331 content-addressed chunks; price updates download only 2 changed chunks |
 | Backend search & reco calls | **0** | Hybrid FTS5 BM25 + 2-bit TurboQuant MiniLM-L6-v2 runs in a browser Web Worker + OPFS |
 | Precision@10 (`natural`, 31 queries) | **97.4%** | 2:1 semantic-over-lexical Reciprocal Rank Fusion (`RRF`) |
@@ -183,7 +182,7 @@ The optional Python library, command line tool and API server need Python 3.13 a
 
 - **Pre-quantized 2-bit TurboQuant & 1M IVF sharding (`backend/` + `edge-proc`).** The offline builder compiles products, an FTS5 BM25 keyword index, and pre-populated 2-bit TurboQuant 384-d shadow rows (`vector0_products_embedding` at 108 B/row, stripping raw float32 vectors via `zeroblob(0)`) into SQLite — either a single `catalogue.sqlite` up to 100,000 products or 64 spherical k-means IVF shards (~1.9 MB zstd per shard + 96 KiB `centroids.f32`) up to 1,000,000 products — and signs the manifest with Ed25519.
 - **OPFS streaming & binary delta updates (`@gainratio/browser` + `edge-proc`).** Inside a dedicated Web Worker, the browser checks the Ed25519 signature and every digest before writing SQLite pages into OPFS; when prices or products change, clients either fetch modified content-addressed chunks or apply prebuilt `zstd --patch-from` binary delta patches (~9.4 KB for a 1%-updated shard).
-- **Hybrid retrieval, Reciprocal Rank Fusion, MMR & Assay quality checks (`frontend/` + `backend/`).** Each query runs lexical BM25 (`FTS5`) alongside semantic MiniLM-L6-v2 (`onnxruntime-web` WASM) vector similarity (routing across top `nprobe` IVF centroids via `rankIvfCentroids` on sharded catalogs), merges candidates with Reciprocal Rank Fusion (`RRF`), diversifies results with Maximal Marginal Relevance (`MMR`), combines shopper session signals through `@gainratio/assay`, and verifies held-out precision, recall, F1, nDCG, and MRR floors in CI with `assay-engine` (`trec_eval`).
+- **Hybrid retrieval, Reciprocal Rank Fusion, MMR & Assay quality checks (`frontend/` + `backend/`).** Each query runs lexical BM25 (`FTS5`) alongside semantic MiniLM-L6-v2 (`onnxruntime-web` WASM) vector similarity (on sharded catalogs, in the shards nearest in meaning via `rankIvfCentroids`, then in those the words point to via `rankShardsByWords`), merges candidates with Reciprocal Rank Fusion (`RRF`), diversifies results with Maximal Marginal Relevance (`MMR`), combines shopper session signals through `@gainratio/assay`, and verifies held-out precision, recall, F1, nDCG, and MRR floors in CI with `assay-engine` (`trec_eval`).
 
 ## Develop
 

@@ -26,8 +26,7 @@ import { startPagesServer } from "../e2e-offline/pages-server.mjs";
  * a table that knows that product, signed with a key made for the test.
  */
 
-const SHARD = 1;
-const SHARD_COUNT = 64;
+/** Where the product is: any shard but the first, which every search opens. */
 const SHARD_FILE = "shards/shard_01.sqlite";
 const TABLE_FILE = "shard_words.bin";
 
@@ -45,7 +44,7 @@ const sha256 = (bytes: Uint8Array): string =>
 /** What the site answers instead of the built file, by path. */
 const instead = new Map<string, Uint8Array>();
 let site: { readonly url: string; close(): Promise<void> };
-/** A product of `SHARD`, and the right bytes of one piece of each file it is found through. */
+/** The product's name, and the right bytes of one piece of each file it is found through. */
 let title: string;
 let tablePiece: readonly [string, Buffer];
 let shardPiece: readonly [string, Buffer];
@@ -57,7 +56,10 @@ test.beforeAll(async () => {
 	const manifest: IndexManifest = JSON.parse(
 		built(`bundle/manifest/${latest.manifest_hash}`).toString(),
 	);
-	const shard = manifest.files.find(({ path }) => path === SHARD_FILE);
+	const shards = manifest.files.filter(({ path }) =>
+		path.startsWith("shards/"),
+	);
+	const shard = shards.find(({ path }) => path === SHARD_FILE);
 	if (shard === undefined) throw new Error(`the build has no ${SHARD_FILE}`);
 	const pieces = shard.chunks.map(({ hash }) => `/bundle/chunk/${hash}`);
 	shardPiece = [pieces[0] ?? "", built(pieces[0] ?? "")];
@@ -79,13 +81,12 @@ test.beforeAll(async () => {
 		.all();
 	db.close();
 
-	const everyShard = Array.from({ length: SHARD_COUNT }, () => 1);
 	const table = shardWordsTable(
-		everyShard,
+		shards.map(() => 1),
 		Object.fromEntries(
 			words.map(({ term }) => [
 				String(term),
-				everyShard.map((_, index) => (index === SHARD ? 1 : 0)),
+				shards.map(({ path }) => (path === SHARD_FILE ? 1 : 0)),
 			]),
 		),
 	);

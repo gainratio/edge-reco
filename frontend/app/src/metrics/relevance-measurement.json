@@ -14,7 +14,7 @@
 			"oracleF1Ceiling": 0.3653,
 			"ndcg": 0.9737,
 			"mrr": 0.9839,
-			"map": 0.4988,
+			"map": 0.4986,
 			"ndcgCiLow": 0.9369,
 			"ndcgCiHigh": 1.0
 		},
@@ -26,11 +26,11 @@
 			"oracleRecallCeiling": 0.5408,
 			"f1": 0.6362,
 			"oracleF1Ceiling": 0.6799,
-			"ndcg": 0.9441,
+			"ndcg": 0.944,
 			"mrr": 0.9839,
-			"map": 0.4988,
-			"ndcgCiLow": 0.9014,
-			"ndcgCiHigh": 0.9786
+			"map": 0.4986,
+			"ndcgCiLow": 0.9012,
+			"ndcgCiHigh": 0.9785
 		}
 	},
 	"taxonomyWord": {

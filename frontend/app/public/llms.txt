@@ -12,7 +12,7 @@
 > a 96 KiB centroid router, with 42.9 KB two-chunk delta updates and ~9.4 KB
 > zstd --patch-from binary patches) — into SQLite WASM + OPFS, achieving 97.4% held-out
 > Precision@10, 50.8% Recall@24 (94.0% of k=24 oracle ceiling), 0.64 F1@24, 0.97 nDCG@10,
-> and 0.98 MRR via Assay (`trec_eval`), with 94.2% global top-24 routing recall.
+> and 0.98 MRR via Assay (`trec_eval`).
 
 ## Canonical URLs (edge-reco.com)
 

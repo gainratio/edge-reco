@@ -8,6 +8,10 @@
 //     -> session rerank [reranker.ts]      (always runs; empty profile = pop+fresh)
 //     -> optional category filter -> slice to limit
 //
+// One step is the browser's own, because only its catalogue is split into shards: when no
+// product found holds every word typed, those that do are looked up in the shards the words
+// point to (shardedCatalogueDb.ts) and go above the page, which stays as it was.
+//
 // `total` is the pre-category-filter fused count (search.py total_pre_filter).
 // recommend() mirrors recommend.py: an affinity-aware candidate pool (poolSelection.ts
 // — popularity top-N, plus affinity top-M when warm) reranked by the session profile.
@@ -19,6 +23,7 @@
 import type {
 	CatalogueStoreFactory,
 	CatalogueSwapOptions,
+	HybridRow,
 } from "./catalogueDb";
 import { type CooccurrenceMatrix, EMPTY_COOCCURRENCE } from "./cooccurrence";
 import type {
@@ -275,20 +280,16 @@ class HybridSearchEngine implements SearchEngine {
 			);
 			queryVec = new Float32Array(this.#index.dim);
 		}
-		const fused = await this.#index.hybrid(typed, queryVec, k);
-
-		const fusedResults = await hydrateFused(
-			this.#index,
-			fused.map((row) => ({ id: row.id, score: row.fused })),
-		);
 		const profile = opts?.profile ?? emptyProfile();
-		let reranked = rerank(
+		const byMeaning = await this.#index.hybrid(typed, queryVec, k);
+		const found = await this.#ranked(typed, byMeaning, profile);
+		const byWords = await this.#index.findByWords(
 			typed,
-			fusedResults,
-			retrievalEvidence(fused),
-			profile,
-			this.#config.scoring_weights,
+			queryVec,
+			k,
+			found.map((result) => result.product),
 		);
+		let reranked = [...(await this.#ranked(typed, byWords, profile)), ...found];
 		// `total` counts what SURVIVED the absolute floor, not what fusion produced.
 		// Reporting the fused count would tell a user "192 matches" above a page
 		// showing none of them — the same lie the floor exists to stop telling.
@@ -301,6 +302,20 @@ class HybridSearchEngine implements SearchEngine {
 			query,
 			total: totalPreFilter,
 		};
+	}
+
+	/** The products of `rows` that clear the relevance floor, ranked for this shopper. */
+	async #ranked(
+		query: string,
+		rows: ReadonlyArray<HybridRow>,
+		profile: SessionProfile,
+	): Promise<ReadonlyArray<SearchResult>> {
+		const fused = await hydrateFused(
+			this.#index,
+			rows.map((row) => ({ id: row.id, score: row.fused })),
+		);
+		const weights = this.#config.scoring_weights;
+		return rerank(query, fused, retrievalEvidence(rows), profile, weights);
 	}
 
 	public async recommend(opts?: RecommendOptions): Promise<RecommendResponse> {

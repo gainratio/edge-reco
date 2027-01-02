@@ -395,6 +395,19 @@ export class VectorIndex {
 	}
 
 	/**
+	 * The products that hold every word of `query`, when none of those `hybrid` `found` does
+	 * and the store has shards it has not looked through.
+	 */
+	public async findByWords(
+		query: string,
+		queryVec: Float32Array,
+		k: number,
+		found: ReadonlyArray<Product>,
+	): Promise<ReadonlyArray<HybridRow>> {
+		return this.#store.findByWords?.(query, queryVec, k, found) ?? [];
+	}
+
+	/**
 	 * Top-k products nearest a SEED product's stored vector, the seed excluded.
 	 * Mirrors VectorSearcher.nearest (embeddings/index.py). Throws on an unknown id.
 	 */

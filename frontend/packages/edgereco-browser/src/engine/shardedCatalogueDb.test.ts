@@ -5,6 +5,7 @@ import { NetworkError, type SyncResult } from "../gainratio";
 import { shardWordsTable } from "./__fixtures__/shardWordsTable";
 import { CatalogueDb, type ShardedSqliteInput } from "./catalogueDb";
 import { openCatalogueSql } from "./catalogueSql";
+import type { Product } from "./domain";
 import { DEFAULT_RANKING_CONFIG } from "./rankingConfig";
 import { EngineRuntime, type RuntimeConfig } from "./runtime";
 import { emptyProfile } from "./session";
@@ -85,106 +86,162 @@ function towards(...axes: ReadonlyArray<number>): Float32Array {
 
 /** Eight shards, one per axis, noting which of them a search downloads. */
 async function eightShards(
-	readShardWords: Parameters<typeof lazyShardWords>[0],
+	readShardWords: () => Promise<Uint8Array | undefined>,
 ): Promise<{
 	readonly store: ShardedCatalogueDb;
 	readonly downloaded: () => ReadonlyArray<number>;
+	readonly tableReads: () => number;
 }> {
 	const { bytes } = await buildShardImage(0, 1);
 	const centroids = new Float32Array(DIM * DIM);
 	for (let shard = 0; shard < DIM; shard++) centroids[shard * (DIM + 1)] = 1;
 	const shards = new Set<number>();
+	let reads = 0;
 	const store = await ShardedCatalogueDb.open(DIM);
 	await store.importShardedSqlite({
 		shardCount: DIM,
 		centroids,
-		shardWords: lazyShardWords(readShardWords, DIM),
+		shardWords: lazyShardWords(() => {
+			reads += 1;
+			return readShardWords();
+		}, DIM),
 		shardChunks: async function* (shard) {
 			shards.add(shard);
 			yield bytes;
 		},
 	});
-	return { store, downloaded: () => [...shards].sort((a, b) => a - b) };
+	return {
+		store,
+		downloaded: () => [...shards].sort((a, b) => a - b),
+		tableReads: () => reads,
+	};
 }
 
 describe("ShardedCatalogueDb: the shards a search opens", () => {
-	/** Shard 2 is full of cardigans, shard 3 has a few, shard 7 one. */
-	const cardigans = async (): Promise<Uint8Array> =>
+	/** Shard 2 is full of cardigans, shard 3 has a few, shard 7 one; each holds an item. */
+	const wardrobe = async (): Promise<Uint8Array> =>
 		shardWordsTable([9, 9, 9, 9, 9, 9, 9, 9], {
 			cardigan: [0, 0, 9, 4, 0, 0, 0, 1],
+			item: [1, 1, 1, 1, 1, 1, 1, 1],
 		});
+	/** A product a search has found already. */
+	const named = (title: string): Product => ({
+		id: title,
+		title,
+		description: "",
+		category: "",
+		subcategories: [],
+		tags: [],
+		brand: "",
+		price: null,
+		currency: "USD",
+		popularity_score: 0,
+		freshness_score: 0,
+		image_url: "",
+		url: "",
+		attributes: {},
+	});
 
-	it("are home, the two whose words fit best, then the nearest by meaning", async () => {
-		const { store, downloaded } = await eightShards(cardigans);
+	it("are home and the nearest by meaning, whatever was typed", async () => {
+		const { store, downloaded, tableReads } = await eightShards(wardrobe);
 		await store.hybrid("cardigan", towards(5), 3);
+		expect(downloaded()).toEqual([0, 5]);
+		expect(tableReads()).toBe(0);
+		await store.dispose();
+	});
+
+	it("are also the two that hold its words best, when nothing found has them all", async () => {
+		const { store, downloaded } = await eightShards(wardrobe);
+		await store.hybrid("cardigan", towards(5), 3);
+		await store.findByWords("cardigan", towards(5), 3, [named("Scarf")]);
 		expect(downloaded()).toEqual([0, 2, 3, 5]);
 		await store.dispose();
 	});
 
-	it("are two others by words when home, open anyway, fits the words best", async () => {
+	it("are only the better of those two when it has a product with every word", async () => {
+		const { store, downloaded } = await eightShards(wardrobe);
+		await store.findByWords("item", towards(0), 3, []);
+		expect(downloaded()).toEqual([0, 1]);
+		await store.dispose();
+	});
+
+	it("are fewer where the meaning has opened one of those two already", async () => {
+		const { store, downloaded } = await eightShards(wardrobe);
+		await store.hybrid("cardigan", towards(2), 3);
+		await store.findByWords("cardigan", towards(2), 3, []);
+		expect(downloaded()).toEqual([0, 2, 3]);
+		await store.dispose();
+	});
+
+	it("are two besides home, which is open anyway, when home holds the words best", async () => {
 		const { store, downloaded } = await eightShards(async () =>
 			shardWordsTable([9, 9, 9, 9, 9, 9, 9, 9], {
 				cardigan: [9, 0, 9, 4, 0, 0, 0, 1],
 			}),
 		);
-		await store.hybrid("cardigan", towards(5), 3);
-		expect(downloaded()).toEqual([0, 2, 3, 5]);
+		await store.findByWords("cardigan", towards(5), 3, []);
+		expect(downloaded()).toEqual([0, 2, 3]);
 		await store.dispose();
 	});
 
-	it("are never more than home and three others", async () => {
-		const { store, downloaded } = await eightShards(cardigans);
-		await store.hybrid("cardigan", towards(4, 5, 6), 3);
-		expect(downloaded()).toEqual([0, 2, 3, 4]);
+	it("are no more when one product found holds every word, and the word table stays unread", async () => {
+		const { store, downloaded, tableReads } = await eightShards(wardrobe);
+		const found = [named("Scarf"), named("Merino Cardigan")];
+		expect(
+			await store.findByWords("cardigan merino", towards(5), 3, found),
+		).toEqual([]);
+		expect(downloaded()).toEqual([0]);
+		expect(tableReads()).toBe(0);
 		await store.dispose();
 	});
 
-	it("are the next nearest where words and meaning agree", async () => {
-		const { store, downloaded } = await eightShards(cardigans);
-		await store.hybrid("cardigan", towards(2, 5, 6), 3);
-		expect(downloaded()).toEqual([0, 2, 3, 5]);
+	it("are no more when only a word that no product holds is missing", async () => {
+		const { store, downloaded } = await eightShards(wardrobe);
+		const found = [named("Merino Cardigan")];
+		expect(
+			await store.findByWords("merinno cardigan", towards(5), 3, found),
+		).toEqual([]);
+		expect(downloaded()).toEqual([0]);
 		await store.dispose();
 	});
 
 	it.each([
-		["no product holds the words", "kimono", cardigans],
+		["no product holds the words", "kimono", wardrobe],
 		["the bundle has no word table", "cardigan", async () => undefined],
 		[
 			"the table is out of reach",
 			"cardigan",
 			() => Promise.reject(new NetworkError("offline")),
 		],
-	])("are the nearest by meaning when %s", async (_, query, readShardWords) => {
+	])("are no more when %s", async (_, query, readShardWords) => {
 		const { store, downloaded } = await eightShards(readShardWords);
-		await store.hybrid(query, towards(4, 5, 6), 3);
-		expect(downloaded()).toEqual([0, 4, 5, 6]);
+		expect(await store.findByWords(query, towards(5), 3, [])).toEqual([]);
+		expect(downloaded()).toEqual([0]);
 		await store.dispose();
 	});
 
-	it("are those the words choose when there is no meaning to go by", async () => {
-		const { store, downloaded } = await eightShards(cardigans);
-		await store.hybrid("cardigan", new Float32Array(DIM), 3);
+	it("are those of the words when there is no meaning to go by", async () => {
+		const { store, downloaded } = await eightShards(wardrobe);
+		await store.findByWords("cardigan", new Float32Array(DIM), 3, []);
 		expect(downloaded()).toEqual([0, 2, 3]);
 		await store.dispose();
 	});
 
-	it("are the nearest by meaning for a search by vector alone", async () => {
-		const { store, downloaded } = await eightShards(cardigans);
-		await store.vectorSearch(towards(4, 5, 6), 3);
-		expect(downloaded()).toEqual([0, 4, 5, 6]);
+	it("give back only the products that hold every word", async () => {
+		const { store } = await eightShards(wardrobe);
+		const rows = await store.findByWords("item", towards(5), 3, []);
+		expect(rows.map(({ id }) => id)).toEqual(["NB-0001-01"]);
+		expect(await store.findByWords("item cardigan", towards(5), 3, [])).toEqual(
+			[],
+		);
 		await store.dispose();
 	});
 
-	it("leave the word table alone until the first search, and read it once", async () => {
-		let reads = 0;
-		const { store } = await eightShards(() => {
-			reads += 1;
-			return cardigans();
-		});
-		expect(reads).toBe(0);
-		await store.hybrid("cardigan", towards(5), 3);
-		await store.hybrid("cardigan", towards(6), 3);
-		expect(reads).toBe(1);
+	it("come from a word table that is read once", async () => {
+		const { store, tableReads } = await eightShards(wardrobe);
+		await store.findByWords("cardigan", towards(5), 3, []);
+		await store.findByWords("cardigan", towards(6), 3, []);
+		expect(tableReads()).toBe(1);
 		await store.dispose();
 	});
 });

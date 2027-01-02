@@ -1,11 +1,12 @@
 // @vitest-environment node
 //
 // The promise this file guards: type the name of any product and it comes first, whichever
-// shard holds it and however alike its neighbours are.
+// shard holds it and however alike its neighbours are. And a search whose words the meaning
+// finds by itself keeps the page it had.
 //
 // The store is made up: 96 products in eight shards, whose names differ from their neighbours'
-// by one word or one number. Every search is told it means the wrong shard, because that is
-// how names used to get lost: the shard holding the product was never opened.
+// by one word or one number. A search for a name is told it means the wrong shard, because
+// that is how names used to get lost: the shard holding the product was never opened.
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { shardWordsTable } from "./__fixtures__/shardWordsTable";
@@ -19,12 +20,12 @@ const EXTRAS = ["With Divider", "Double Door"];
 const SMALL = ["24 inch", "30 inch"];
 const LARGE = ["36 inch", "42 inch"];
 
-/** One holds little words, one an apostrophe and a hyphen, one the words people ask with. */
+/** One holds an apostrophe and a hyphen; two are told apart by a word as small as "no". */
 const THINGS = [
 	"Metal Crate for Dogs",
 	"The Dog's Fold-Up Bed",
-	"Table for Camp Use",
-	"Please Show Me Dog Tag",
+	"Crew Socks for Men",
+	"No Show Socks for Men",
 ];
 
 /** The names in each shard: one kind of thing, small or large. */
@@ -134,20 +135,30 @@ describe("finding a product by its name", () => {
 		await olderEngine.dispose();
 	});
 
+	/** The names `store` answers with when a search means the products of `shard`. */
+	async function names(
+		store: SearchEngine,
+		query: string,
+		shard: number,
+	): Promise<ReadonlyArray<string>> {
+		meant = shard;
+		const { results } = await store.search(query);
+		return results.map((result) => result.product.title);
+	}
+
 	/** Type each name while meaning another shard; return those that do not come first. */
 	async function lost(
 		store: SearchEngine,
 		namesByShard: ReadonlyArray<ReadonlyArray<string>>,
 	): Promise<ReadonlyArray<string>> {
-		const names: string[] = [];
+		const missed: string[] = [];
 		for (const [shard, titles] of namesByShard.entries()) {
-			meant = shard + 2;
 			for (const title of titles) {
-				const { results } = await store.search(title);
-				if (results[0]?.product.title !== title) names.push(title);
+				const [first] = await names(store, title, shard + 2);
+				if (first !== title) missed.push(title);
 			}
 		}
-		return names;
+		return missed;
 	}
 
 	it(
@@ -167,34 +178,52 @@ describe("finding a product by its name", () => {
 		TIMEOUT_MS,
 	);
 
-	it("comes first when it is typed on a phone, with and for & and no hyphen", async () => {
-		const typed = (name: string) =>
-			name
-				.replaceAll("'", "\u2019")
-				.replaceAll("&", "and")
-				.replaceAll("-", " ")
-				.toLowerCase();
-		const bed = "Talvi & Mond The Dog's Fold-Up Bed | 30 inch | Double Door";
-		meant = 0;
-		const { results } = await engine.search(typed(bed));
-		expect(results[0]?.product.title).toBe(bed);
-	});
-
-	it("is found when it is asked for in a sentence", async () => {
-		meant = 0;
-		const { results } = await engine.search(
-			"please show me the kinetolux table",
+	it.each([
+		"talvi and mond the dog\u2019s fold up bed 30 inch double door",
+		"Talvi & Mond the dogs fold-up bed, 30 inch, double door",
+	])("puts it first as a phone writes it: %s", async (typed) => {
+		const [first] = await names(engine, typed, 0);
+		expect(first).toBe(
+			"Talvi & Mond The Dog's Fold-Up Bed | 30 inch | Double Door",
 		);
-		expect(results[0]?.product.title).toMatch(/^Kinetolux Table for Camp Use/);
 	});
 
-	it("puts every product with the words typed above those that lack one", async () => {
-		meant = 0;
-		const { results } = await engine.search("kinetolux table for the camp 36");
-		const first = results.slice(0, 2).map((result) => result.product.title);
-		expect(first.sort()).toEqual([
-			"Kinetolux Table for Camp Use | 36 inch | Double Door",
-			"Kinetolux Table for Camp Use | 36 inch | With Divider",
-		]);
+	it("puts it first when one of its words is mistyped", async () => {
+		const typed = "kinetolux metal crete 42 inch double door";
+		const [first] = await names(engine, typed, 4);
+		expect(first).toBe(
+			"Kinetolux Metal Crate for Dogs | 42 inch | Double Door",
+		);
 	});
+
+	it("counts every word, so that no show socks are not just any socks", async () => {
+		const found = await names(engine, "no show socks for men", 4);
+		expect(found).toHaveLength(10);
+		for (const name of found) expect(name).toContain("No Show Socks for Men");
+	});
+
+	it("puts products that hold every word above the page the meaning found, which stays", async () => {
+		const query = "kinetolux crew 36";
+		const found = await names(engine, query, 0);
+		expect(found.slice(0, 2).sort()).toEqual([
+			"Kinetolux Crew Socks for Men | 36 inch | Double Door",
+			"Kinetolux Crew Socks for Men | 36 inch | With Divider",
+		]);
+		const before = await names(olderEngine, query, 0);
+		expect(found.slice(2)).toEqual(before.slice(0, 8));
+	});
+
+	it.each([
+		["a kind of thing", "metal crate", 0],
+		["a thing for someone", "crew socks for men", 4],
+		["a word mistyped", "metal crete for dogs", 0],
+	])(
+		"changes nothing where the meaning finds the words: %s",
+		async (_, query, shard) => {
+			meant = shard;
+			expect(await engine.search(query)).toEqual(
+				await olderEngine.search(query),
+			);
+		},
+	);
 });
