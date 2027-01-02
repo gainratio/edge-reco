@@ -16,8 +16,8 @@ from edgeproc.bundles.chunking import GearCDC
 
 #: The browser's own limit; ``listLimit.test.ts`` checks it against the library.
 MAX_DIFFERENT_PIECES: Final[int] = 4096
-#: About as many products reach it. With names of 96 and descriptions of 282 letters on
-#: average it is some 27,800; rounded down, because longer texts leave less room.
+#: About as many products fit. With names of 96 and descriptions of 282 letters on average,
+#: 25,000 make 3,865 pieces and 27,500 are too many. Longer texts leave less room.
 USUAL_PRODUCTS: Final[int] = 25_000
 
 
