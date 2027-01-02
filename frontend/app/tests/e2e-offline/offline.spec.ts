@@ -1,5 +1,6 @@
 import type { BrowserContext, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { LAUNCH } from "../launch";
 
 /**
  * THE airplane-mode proof. After one online sync the whole store works with the
@@ -19,7 +20,7 @@ const OFFLINE_BADGE = ".offline-badge";
 
 async function launch(page: Page): Promise<void> {
 	const launchButton = page.getByRole("button", {
-		name: "▶ Launch the live demo",
+		name: LAUNCH,
 	});
 	if (await launchButton.isVisible()) {
 		await launchButton.click();

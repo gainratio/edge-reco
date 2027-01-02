@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { LAUNCH } from "../launch";
 
 /**
  * The Nimbus storefront — proven FULLY BACKEND-FREE in a real browser, now with
@@ -91,7 +92,7 @@ test.beforeEach(async ({ page }) => {
 /** Cross the launch gate and wait for the storefront grid to mount. */
 async function launch(page: import("@playwright/test").Page): Promise<void> {
 	await page.goto("/");
-	await page.getByRole("button", { name: "▶ Launch the live demo" }).click();
+	await page.getByRole("button", { name: LAUNCH }).click();
 	await expect(page.locator(PRODUCT_CARD).first()).toBeVisible({
 		timeout: 60_000,
 	});

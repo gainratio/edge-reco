@@ -84,7 +84,6 @@ const COOCCURRENCE_PATH = "cooccurrence.json";
  */
 const SYNC_METADATA_PATHS: ReadonlyArray<string> = [
 	META_PATH,
-	IVF_CENTROIDS_PATH,
 	RANKING_CONFIG_PATH,
 	RANKING_RECEIPT_PATH,
 	COOCCURRENCE_PATH,
@@ -447,6 +446,40 @@ async function applyManifestChunkAccounting(
 		};
 	} catch {
 		return { result: rawResult, previousChunkBaseUrls };
+	}
+}
+
+/** The library's answer when a wanted file isn't in the list the publisher signed. */
+function isUnlisted(error: unknown, path: string): boolean {
+	return (
+		error instanceof Error &&
+		error.message === `wanted path ${path} is not in the signed manifest`
+	);
+}
+
+/**
+ * Sync the small files. Only a list cut into groups has a groups file; the one-file list
+ * that `edgereco bundle` makes has none. So the store asks for it, and asks again without
+ * it only when the signed list doesn't name it. Every other failure goes through, also
+ * that of a groups file which is listed but can't be fetched.
+ */
+async function syncMetadata(
+	engine: EnginePort,
+	config: RuntimeConfig,
+): Promise<SyncResult> {
+	const sync = (wantedPaths: ReadonlyArray<string>): Promise<SyncResult> =>
+		engine.sync(
+			config.bundleBaseUrl,
+			config.pubkeyUrl,
+			config.expectedBundleId,
+			config.expectedChannel,
+			{ wantedPaths },
+		);
+	try {
+		return await sync([...SYNC_METADATA_PATHS, IVF_CENTROIDS_PATH]);
+	} catch (error) {
+		if (!isUnlisted(error, IVF_CENTROIDS_PATH)) throw error;
+		return sync(SYNC_METADATA_PATHS);
 	}
 }
 
@@ -1043,13 +1076,7 @@ export class EngineRuntime {
 				engineClient instanceof EngineClient ||
 				this.#deps.fetchBytes !== undefined;
 			const rawResult = useStreamedSqlite
-				? await engineClient.sync(
-						config.bundleBaseUrl,
-						config.pubkeyUrl,
-						config.expectedBundleId,
-						config.expectedChannel,
-						{ wantedPaths: SYNC_METADATA_PATHS },
-					)
+				? await syncMetadata(engineClient, config)
 				: await engineClient.sync(
 						config.bundleBaseUrl,
 						config.pubkeyUrl,
@@ -1130,13 +1157,7 @@ export class EngineRuntime {
 				engineClient instanceof EngineClient ||
 				this.#deps.fetchBytes !== undefined;
 			const rawResult = useStreamedSqlite
-				? await engineClient.sync(
-						config.bundleBaseUrl,
-						config.pubkeyUrl,
-						config.expectedBundleId,
-						config.expectedChannel,
-						{ wantedPaths: SYNC_METADATA_PATHS },
-					)
+				? await syncMetadata(engineClient, config)
 				: await engineClient.sync(
 						config.bundleBaseUrl,
 						config.pubkeyUrl,

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { LAUNCH } from "../launch";
 
 /**
  * Durable on-device taste — the four property guards this feature adds:
@@ -32,8 +33,6 @@ const FOR_YOU_BADGE = `${FOR_YOU} .clicks-badge`;
 const FOR_YOU_TITLE = `${FOR_YOU} .rail-card__title`;
 const BACK = "button.pdp__back";
 const RESET_TASTE = `${FOR_YOU} button.rail__reset`;
-const LAUNCH = "▶ Launch the live demo";
-
 const EMBEDDING_DIM = 384;
 
 test.beforeEach(async ({ page }) => {

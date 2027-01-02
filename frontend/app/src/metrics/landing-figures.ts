@@ -1,22 +1,24 @@
 // Figures for the pre-boot Landing page.
 //
-// The engine isn't running on the landing, so the performance tiles can't be
+// The engine isn't running on the landing, so the performance figures can't be
 // measured live there. Instead they quote a RECORDED measurement of the deployed
 // site: live-measurement.json, written by `pnpm run measure:live`
 // (scripts/measure-live-boot.mjs), which drives real headed Chromium against
 // https://edge-reco.com/ — cold runs in a brand-new profile, warm runs in a
-// reused one — and stores every raw run. Each tile below is the median of those
+// reused one — and stores every raw run. Each of them is the median of those
 // runs, computed here, so no timing or heap figure can be typed in by hand.
-// landing-figures.test.ts recomputes every tile from the raw runs.
+// landing-figures.test.ts recomputes every one from the raw runs. A new shopper's
+// first search has a recording of its own, first-search-measurement.json, written by
+// `pnpm run measure:first-search`.
 //
-// The CATALOG_* facts are tied to the committed signed bundle (built from
-// backend/examples/source/catalog.csv) and guarded the same way. The COPY —
-// labels, subs, footnote — lives in the `landing` i18n namespace, which may carry
-// no number with a unit of its own; values arrive only by interpolation.
+// The CATALOG_* facts are tied to the committed signed bundle and to NOTICE, and
+// guarded the same way. The words live in the `landing` i18n namespace, which may hold
+// no number of its own: values arrive only by interpolation.
 //
 // README.md deliberately carries no performance figures — landing-figures.test.ts
 // fails if a hardcoded timing or heap claim reappears there.
 
+import firstSearch from "./first-search-measurement.json";
 import measurement from "./live-measurement.json";
 import relevance from "./relevance-measurement.json";
 
@@ -32,6 +34,13 @@ const seconds = (ms: number): string => (ms / 1000).toFixed(1);
 const pct = (ratio: number): string => `${(ratio * 100).toFixed(1)}`;
 const dec2 = (value: number): string => value.toFixed(2);
 
+/** A day the way people write it: "November 15, 2026". */
+export const longDate = (iso: string): string =>
+	new Date(iso).toLocaleDateString("en-US", {
+		dateStyle: "long",
+		timeZone: "UTC",
+	});
+
 /** The day the quoted measurement was taken (YYYY-MM-DD), shown on the band. */
 export const LANDING_MEASURED_ON = measurement.measuredAt.slice(0, 10);
 
@@ -39,67 +48,70 @@ export const LANDING_MEASURED_ON = measurement.measuredAt.slice(0, 10);
 export const QUALITY_SCORER = relevance.scorer;
 export const QUALITY_NATURAL_QUERIES = relevance.natural.k10.queryCount;
 
-/** One-time embedding model download on a first visit, as measured. */
-export const MODEL_DOWNLOAD = `${Math.round(measurement.embeddingModelMb)} MB`;
-
-/** Products in the committed demo catalog. Guarded against the signed bundle in tests. */
-export const CATALOG_PRODUCTS = 1000000;
-/** Categories the committed catalog is balanced across (see CLAUDE.md invariant). */
-export const CATALOG_CATEGORIES = 12;
 /**
- * On-disk size of the committed signed bundle (backend/examples/catalog).
- * Guarded against the bundle's real byte count in landing-figures.test.ts.
+ * What a new shopper's first search takes. Its download differs by a few MB from search to
+ * search, so it is rounded to tens. `visit` is everything from opening the store on.
  */
-export const BUNDLE_SIZE = "79.0 MB";
+export const FIRST_SEARCH = {
+	wait: Math.round(median(firstSearch.waitMs) / 1000),
+	download: `${Math.round(median(firstSearch.downloadMb) / 10) * 10} MB`,
+	visit: `${Math.round(median(firstSearch.visitMb))} MB`,
+} as const;
+
+/** What the demo store can show: many of them are versions of one product. */
+export const CATALOG_LISTINGS = 1_000_000;
+/** The products those listings were made from, as NOTICE counts them. */
+export const CATALOG_PRODUCTS = 100_000;
+/** The size of the demo store's list (backend/examples/catalog) on a web host. */
+export const BUNDLE_SIZE = "79 MB";
+/** About how many products fit in one list: USUAL_PRODUCTS of the publisher. */
+export const LIST_LIMIT = 25_000;
 
 export interface RepresentativeMetric {
-	/** Stable key into the `landing` namespace: `metrics.<id>.{label,sub}`. */
+	/** Stable key into the `landing` namespace: `measured.<list>.<id>`. */
 	id: string;
 	num: string;
 	unit?: string;
-	tone?: "hot" | "pos";
-	/** Interpolation values for the tile's `sub` copy (never reserved `count`). */
+	/** Interpolation values for the figure's words (never reserved `count`). */
 	vars?: Record<string, string | number>;
 }
 
-/** The six tiles shown in the landing's metric band. */
+/** Medians of the two recordings, listed with their dates under "What we measured". */
 export const LANDING_METRICS: readonly RepresentativeMetric[] = [
-	{
-		id: "latency",
-		num: `~${Math.round(median(measurement.searchP50Ms))}`,
-		unit: "ms",
-		tone: "hot",
-	},
-	{ id: "backendCalls", num: "0", tone: "pos" },
 	{
 		id: "coldStart",
 		num: `~${seconds(median(measurement.coldStartMs))}`,
 		unit: "s",
+		vars: { warm: `${seconds(median(measurement.warmStartMs))} s` },
+	},
+	{
+		id: "firstSearch",
+		num: `~${seconds(median(firstSearch.waitMs))}`,
+		unit: "s",
 		vars: {
-			products: CATALOG_PRODUCTS.toLocaleString("en-US"),
-			warm: `${seconds(median(measurement.warmStartMs))} s`,
+			visitors: firstSearch.waitMs.length,
+			download: FIRST_SEARCH.download,
+			date: longDate(firstSearch.measuredAt),
 		},
+	},
+	{
+		id: "latency",
+		num: `~${Math.round(median(measurement.searchP50Ms))}`,
+		unit: "ms",
 	},
 	{
 		id: "heap",
 		num: `~${Math.round(median(measurement.heapMb))}`,
 		unit: "MB",
 	},
-	{ id: "cost", num: "$0", tone: "pos" },
-	{
-		id: "catalog",
-		num: CATALOG_PRODUCTS.toLocaleString("en-US"),
-		vars: { categories: CATALOG_CATEGORIES, bundle: BUNDLE_SIZE },
-	},
 ];
 
-/** Six IR quality tiles scored by `assay.ranking` (`trec_eval`) over the held-out golden set. */
+/** Six IR quality figures scored by `assay.ranking` (`trec_eval`) over the held-out golden set. */
 export const LANDING_QUALITY_METRICS: readonly RepresentativeMetric[] = [
 	{
 		id: "precision",
 		num: pct(relevance.natural.k10.precision),
 		unit: "%",
-		tone: "pos",
 		vars: {
 			k: relevance.natural.k10.k,
 			p24: `${pct(relevance.natural.k24.precision)}%`,
@@ -112,7 +124,6 @@ export const LANDING_QUALITY_METRICS: readonly RepresentativeMetric[] = [
 			relevance.natural.k24.recall / relevance.natural.k24.oracleRecallCeiling,
 		),
 		unit: "%",
-		tone: "pos",
 		vars: {
 			k24: relevance.natural.k24.k,
 			r24: `${pct(relevance.natural.k24.recall)}%`,
@@ -122,7 +133,6 @@ export const LANDING_QUALITY_METRICS: readonly RepresentativeMetric[] = [
 	{
 		id: "f1",
 		num: dec2(relevance.natural.k24.f1),
-		tone: "hot",
 		vars: {
 			k24: relevance.natural.k24.k,
 			shareOfCeiling: `${pct(relevance.natural.k24.f1 / relevance.natural.k24.oracleF1Ceiling)}%`,
@@ -132,7 +142,6 @@ export const LANDING_QUALITY_METRICS: readonly RepresentativeMetric[] = [
 	{
 		id: "ndcg",
 		num: dec2(relevance.natural.k10.ndcg),
-		tone: "pos",
 		vars: {
 			k: relevance.natural.k10.k,
 			ciLow: dec2(relevance.natural.k10.ndcgCiLow),
@@ -149,7 +158,6 @@ export const LANDING_QUALITY_METRICS: readonly RepresentativeMetric[] = [
 	{
 		id: "negatives",
 		num: `${relevance.negatives.fullDepthPages}/${relevance.negatives.queryCount}`,
-		tone: "pos",
 		vars: {
 			empty: relevance.negatives.emptyPositivePages,
 		},

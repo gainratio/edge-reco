@@ -38,7 +38,7 @@ CODEQL_CHECKSUM: Final = "sha256:0b152b004dec9fd57ccaf58d3fc410efa5be409e1b331cd
 UV_VERSION: Final = "0.11.32"
 PNPM_VERSION: Final = "11.5.0"
 CHECK_SHA: Final = "0000000000000000000000000000000000000000"
-CENTRAL_MODULE_SHA: Final = "8420264d5560b0817579d9c5323ae3a69ce4558d"
+CENTRAL_MODULE_SHA: Final = "03e7c5cb184e3b91fafa1ee65b87e4e0da3df185"
 DEPLOY_ROOT: Final = "dist"
 PAGES_DOMAINS: Final = ("www.edge-reco.com",)
 #: The Pages project's Git source owner. Pinned so a Git-linked project stays bound after the gainratio transfer.
@@ -56,6 +56,8 @@ PLAYWRIGHT_INSTALL: Final = (
     "pnpm -C app exec playwright install --with-deps chromium webkit firefox"
     ' && if [ "$(uname -m)" = x86_64 ]; then pnpm -C app exec playwright install --with-deps msedge; fi',
 )
+#: Stands in for a shop owner's home folder (see backend/scripts/run_own_store_guide.py).
+OWN_STORE_HOME: Final = "/own-store"
 FIXTURES: Final = tuple(shell_split("search_parity cooccurrence_parity strategy_parity embedding_parity hybrid_parity"))
 FIXTURE_DIR: Final = "../frontend/packages/edgereco-browser/src/engine/__fixtures__"
 SOURCE_EXCLUDES: Final = list(
@@ -464,6 +466,7 @@ class EdgeReco:
 
     def _product_checks(self, source: dagger.Directory) -> tuple[dagger.Container, ...]:
         return (
+            self._module_gate(source),
             self._backend_quality(source),
             self._backend_audit(source),
             self._parity(source),
@@ -472,6 +475,12 @@ class EdgeReco:
             self._frontend_audit(source),
             self._codeql_analysis(source),
         )
+
+    def _module_gate(self, source: dagger.Directory) -> dagger.Container:
+        """Run this module's own gate. Its tests need the bindings only the engine generates."""
+        sdk = dag.current_module().source().directory("sdk")
+        base = self._python_toolchain().with_directory("/src", source).with_directory("/src/.dagger/sdk", sdk)
+        return base.with_workdir("/src/.dagger").with_exec(["uv", "run", "--frozen", "poe", "gate"])
 
     def _backend_quality(self, source: dagger.Directory) -> dagger.Container:
         return self._python(source).with_exec(["uv", "run", "poe", "gate"])
@@ -496,7 +505,13 @@ class EdgeReco:
         )
 
     def _browser_e2e(self, source: dagger.Directory) -> dagger.Container:
-        return self._frontend(source).with_exec(["pnpm", "run", "gate:e2e"])
+        browsers = self._frontend(source).with_directory(f"{OWN_STORE_HOME}/my-store", self._own_store(source))
+        return browsers.with_env_variable("OWN_STORE_HOME", OWN_STORE_HOME).with_exec(["pnpm", "run", "gate:e2e"])
+
+    def _own_store(self, source: dagger.Directory) -> dagger.Directory:
+        """What a shop has after the quickstart's own-products guide, which is run word for word."""
+        guide = ["uv", "run", "python", "scripts/run_own_store_guide.py", OWN_STORE_HOME]
+        return self._python(source).with_exec(guide).directory(f"{OWN_STORE_HOME}/my-store")
 
     def _frontend_audit(self, source: dagger.Directory) -> dagger.Container:
         return self._node(source).with_exec(["pnpm", "audit"])

@@ -1,54 +1,69 @@
 # EdgeReco
 
-> EdgeReco is an open-source search and product recommendation engine for online stores
-> that runs inside each shopper's browser instead of a paid cloud server — cutting
-> per-query search bills to $0, scaling automatically on Black Friday because every
-> shopper brings their own device, and working offline. Interactions are recorded locally
-> in the browser (never sent to a server in the live demo; stores integrating EdgeReco
-> can batch-push offline-recorded interactions back to their origin once online for
-> richer cross-device personalization virtually free). Technically, it syncs a signed
-> SQLite + 2-bit TurboQuant catalog bundle — 1,000,000 products across 64 spherical
-> k-means IVF-TurboQuant shards (79.0 MB signed bundle across 3,331 GearCDC chunks behind
-> a 96 KiB centroid router, with 42.9 KB two-chunk delta updates and ~9.4 KB
-> zstd --patch-from binary patches) — into SQLite WASM + OPFS, achieving 97.4% held-out
-> Precision@10, 50.8% Recall@24 (94.0% of k=24 oracle ceiling), 0.64 F1@24, 0.97 nDCG@10,
-> and 0.98 MRR via Assay (`trec_eval`).
+> A product search for online stores that runs in the shopper's own browser, so there is no charge per search. Free, MIT license. Try it at https://edge-reco.com/: a demo store where nothing is for sale and you don't need an account.
 
-## Canonical URLs (edge-reco.com)
+Many search services charge for every search, so a busy day means a bigger bill. With EdgeReco, the shopper's own phone or computer does the searching and picks the "you might also like" products. It's free. A developer builds it into your store, and after that you pay only for ordinary web hosting, even on Black Friday.
 
-- [Live Storefront](https://edge-reco.com/): Interactive 1,000,000-product 64-shard IVF-TurboQuant storefront showcase across 12 departments.
-- [On-Device Search & Recommendations](https://edge-reco.com/on-device-search): Architecture overview of browser-executed FTS5 + vector retrieval with zero backend latency.
-- [EdgeProc Substrate](https://edge-reco.com/edgeproc): Entity disambiguation and architecture of the underlying `gainratio/edge-proc` local-first search substrate.
-- [GitHub Directory](https://edge-reco.com/github): Canonical index of EdgeReco, EdgeProc, `edgeproc-core`, and sibling GainRatio repositories.
-- [FAQ](https://edge-reco.com/faq): Technical answers on bundle verification, Nimbus demo catalog, offline operation, and privacy guarantees.
+## What it does
 
-## Key Architectural Invariants
+- Shoppers can type what they need in their own words. It looks for what the words mean as well as for the words themselves.
+- It suggests products from the departments of what this shopper has opened, liked or put in the cart.
+- After a shopper's first search, and while the page stays open, search keeps working without internet. It then covers only the products already on the device, so it misses most of a big store.
+- Clicks and favorites are remembered for suggestions, in the shopper's own browser. This demo sends nothing. A store that uses EdgeReco can choose to send clicks to its own server.
 
-1. **Fail-closed cryptographic bundle verification**: Every catalog release is content-addressed with SHA-256 chunks and signed with an Ed25519 manifest key (`/public.key`). Any signature mismatch, chunk digest failure, or rollback attempt aborts activation before SQLite opens the catalog.
-2. **Single-worker SQLite WASM + OPFS persistence**: In the browser, one Web Worker owns the SQLite WASM database backed by Origin Private File System (OPFS) for durable offline reloads, falling back transparently to in-memory SQLite when OPFS is unavailable or held by a second tab.
-3. **Single-SQL hybrid retrieval & 1M IVF-TurboQuant sharding**: Lexical search runs on SQLite FTS5 `bm25()`, semantic vector search runs on `sqlite-vector` with on-device `all-MiniLM-L6-v2` query embeddings via ONNX Runtime Web over pre-quantized 2-bit `TurboQuant` shadow tables (`vector0_products_embedding` with `zeroblob(0)` raw-vector stripping, scaling up to 1,000,000 products across 64 IVF shards via `centroids.f32`), and Reciprocal Rank Fusion (`RRF`, `k=60`) merges both signals locally.
-4. **Session-aware reranking with zero PII/event egress**: Clicks, product views, favorites, and cart additions stay strictly inside the shopper's local SQLite database. `Content-Security-Policy: connect-src 'self'` enforces at the browser boundary that zero search queries or interaction events leave the device.
+## What to know before using it
 
-## Project Facts
+- You need a developer. EdgeReco is free software that you build into your own store. There is nothing to sign up for, and no ready-made add-on for Shopify or WooCommerce.
+- A shopper's first search is the slowest, because the browser downloads files for it. The front page says how much.
+- Shoppers download from your web host, so check what it charges for downloads.
+- When a price changes or something sells out, you run the tool again and upload the changed files. The next time a shopper opens your store, most browsers download only those.
+- It understands English. The part that works out what shoppers mean was made for English text.
+- Anyone can download the product list, so it can't hold anything private.
+- There is no dashboard for moving products up by hand, and no A/B testing. A developer changes how results are ranked in a settings file.
+- Suggestions only know what a shopper did in this browser. They don't follow the shopper to another phone or computer.
+- In a private window, Safari doesn't let the store save its files. Search works there, but nothing is kept.
+- The demo has 1,000,000 listings made from 100,000 products, in 12 departments. The free tool makes one list of up to about 25,000 products. EdgeReco is not made for tens of millions.
 
-- Name: EdgeReco (`Edge-Reco`, `edge-reco`, `gainratio/edge-reco`)
-- License: MIT (`https://opensource.org/licenses/MIT`)
-- Source Repository: https://github.com/gainratio/edge-reco
-- Open-Source Dossier: https://open-source.gainratio.com/edge-reco/
-- GainRatio Open Source Hub: https://open-source.gainratio.com/
-- Browser Runtime Docs (`@edgeproc/browser`): https://browser.gainratio.com/
+## How it works, for engineers
+
+1. **Signed files.** A Python tool turns the product list into a bundle of static files for any web host. Each piece is named by its SHA-256 hash, and the list of pieces is signed with Ed25519. The browser checks both before it uses a name or a price. It also refuses a list that is older than the one it already has.
+2. **SQLite in the browser.** A Web Worker runs SQLite compiled to WebAssembly and keeps its files in the browser's private storage (OPFS). If the browser refuses to store them, SQLite runs in memory and nothing is kept.
+3. **64 groups in the demo store.** Each group is its own SQLite file. A search opens up to 4 of them, the closest in meaning. If no product there has every word typed, it opens up to 2 more, where the words point.
+4. **Two searches, one list.** SQLite FTS5 `bm25()` finds matching words. `sqlite-vector` finds matching meaning, with `all-MiniLM-L6-v2` running on the device through ONNX Runtime Web and product vectors stored at 2 bits per dimension (TurboQuant). Reciprocal Rank Fusion (`k=60`) merges the two.
+5. **Suggestions from this browser only.** Opened products, favorites and cart items are kept in the shopper's own SQLite database and change the order of the suggestions. The page may contact only its own web host (`Content-Security-Policy: connect-src 'self'`).
+6. **How good the results are.** Everyday questions are scored with Assay (`trec_eval`) against a separate list of 5,040 made-up products where the right answers are known, not against the demo store. Current scores: https://github.com/gainratio/edge-reco/blob/main/frontend/app/src/metrics/relevance-measurement.json
+
+## Pages
+
+- [The demo store](https://edge-reco.com/): what EdgeReco does, what it costs, and a store to try it in.
+- [Questions and answers](https://edge-reco.com/faq): short answers about what it is, offline use and privacy.
+- [How the search works](https://edge-reco.com/on-device-search): what runs in the browser, and why.
+- [What is EdgeProc?](https://edge-reco.com/edgeproc): the library that prepares and checks the files.
+- [All our code](https://edge-reco.com/github): every GainRatio repository on GitHub.
+
+## Facts
+
+- Name: EdgeReco (also written Edge-Reco, `edge-reco`, `gainratio/edge-reco`)
+- Code: https://github.com/gainratio/edge-reco
+- Project page: https://open-source.gainratio.com/edge-reco/
+- License: MIT (https://opensource.org/licenses/MIT)
 - Maintainer: Harish Seshadri (https://github.com/hseshadr)
-- Languages: TypeScript (browser engine & UI), Python (catalog & bundle builder)
+- Written in: TypeScript (the search and the store), Python (the tool that prepares the files)
 
-## Related GainRatio Open-Source Stack
+## Other GainRatio projects
 
-All repositories live under https://github.com/gainratio and are indexed at https://open-source.gainratio.com/:
+All of them: https://open-source.gainratio.com/ and https://github.com/gainratio
 
-- [EdgeProc (`gainratio/edge-proc`)](https://github.com/gainratio/edge-proc): Python local-first substrate for Ed25519-signed FastCDC bundles, prebuilt `zstd --patch-from` static binary delta patches, deterministic task routing, and local FAISS + BM25 RRF retrieval.
-- [`edgeproc-core` (`gainratio/edgeproc-core`)](https://github.com/gainratio/edgeproc-core): Multi-tenant vector-partition routing protocol and RFC 9457 error taxonomy on PyPI (`edgeproc-core`).
-- [`@edgeproc/browser`](https://browser.gainratio.com/): Browser runtime for Ed25519-verified bundle sync into OPFS-backed SQLite WASM.
-- [AML-Filter (`gainratio/aml-filter`)](https://github.com/gainratio/aml-filter): Zero-egress browser sanctions screening across 31,566 OFAC SDN, EU, UN, and UK OFSI entities — live at https://aml-filter.com/
-- [Privacy Core (`gainratio/privacy-core`)](https://github.com/gainratio/privacy-core): Deterministic in-browser PII redaction, Luhn/IBAN/SSN checksum validation, and type-checked LLM Egress Guard (`https://privacy.gainratio.com/`).
-- [Assay / Avow (`gainratio/assay`)](https://github.com/gainratio/assay): Ed25519 signing and offline verification over RFC 8785 canonical JSON (`avow` on PyPI, `@gainratio/avow` on npm, docs at `https://avow.gainratio.com/`).
-- [AlmaMesh (`gainratio/almamesh`)](https://github.com/gainratio/almamesh): Full Python Vedic astronomy & Kundli engine running in-browser via Pyodide + JPL DE421 ephemeris — live at https://almamesh.com/
-- [GainRatio CI (`gainratio/ci`)](https://github.com/gainratio/ci): SHA-pinned reusable GitHub Actions workflows and composite actions for OIDC publishing, secret scanning, and Pages deployment.
+- [AML-Filter](https://aml-filter.com/): A free web app that checks a customer's name against the US, EU, UN and UK sanctions lists, in your own browser. Code: https://github.com/gainratio/aml-filter
+- [AlmaMesh](https://almamesh.com/): A free web app that makes your Vedic birth chart (kundli), the kind used in Indian astrology. No sign-up. Code: https://github.com/gainratio/almamesh
+- [@gainratio/browser](https://browser.gainratio.com/): A TypeScript library that lets a web page check that the data it downloads really came from you, then keeps it for offline use. EdgeReco uses it. Code: https://github.com/gainratio/edgeproc-browser
+- [EdgeProc](https://github.com/gainratio/edge-proc): A Python library for sending data files to many devices: each device checks they came from you, downloads only what changed, and can search them offline. EdgeReco uses it.
+- [edgeproc-core](https://github.com/gainratio/edgeproc-core): A Python library that shows each customer only their own results when many customers share one search index.
+- [Assay](https://github.com/gainratio/assay): A Python and TypeScript library that combines several measurements into one score and shows exactly how it got there. EdgeReco uses it.
+- [Avow](https://avow.gainratio.com/): A Python and TypeScript library that signs a JSON record, such as an approval, so anyone can check offline that it's exactly what you signed. Code: https://github.com/gainratio/avow
+- [privacy-core](https://github.com/gainratio/privacy-core): A TypeScript library that hides card numbers, email addresses and Social Security numbers before text goes to an AI, then puts them back in the answer.
+- [Agentic Tab Context](https://github.com/gainratio/agentic-tab-context): A tool that lets your coding assistant use the browser tab you already have open, still logged in as you. For Claude Code and Codex.
+- [Agentic Saga](https://github.com/gainratio/agentic-saga): A Python library that undoes an AI agent's finished steps when a later step fails. You write the undo for each step.
+- [Agentic Context Service](https://github.com/gainratio/agentic-context-service): A service that looks up company facts for your AI assistants and shows each one only what it is allowed to see.
+- [@gainratio/errors](https://github.com/gainratio/errors): A JavaScript and TypeScript library that shows people the same clear message for the same problem, everywhere in your app. EdgeReco uses it.
+- [gainratio/ci](https://github.com/gainratio/ci): The scripts GainRatio's projects share to check, build and release their code.

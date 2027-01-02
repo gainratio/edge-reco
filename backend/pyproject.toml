@@ -1,7 +1,7 @@
 [project]
 name = "edgereco"
 version = "0.13.0"
-description = "Smart store search and personalized recommendations in each shopper's browser — $0/query, scalable, offline."
+description = "A product search for online stores that runs in the shopper's own browser, so there is no charge per search."
 requires-python = ">=3.13"
 license = "MIT"
 dependencies = [

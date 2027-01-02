@@ -711,10 +711,19 @@ function isRecoverableCatalogueStateError(error: unknown): boolean {
 }
 
 /**
- * Boot the canonical 100k SQLite catalogue into OPFS via synchronized chunked
- * streaming. Only when OPFS is genuinely unavailable on WebKit (e.g. Safari
- * Private Browsing or ephemeral Playwright WebKit) does the app boot the small
- * starter bundle in memory so the tab stays within memory bounds.
+ * The list to open after the whole one failed on this device. A browser that gives the
+ * page no storage (Safari in a private window) holds the list in memory, and the whole
+ * list may not fit there; the short starter list does.
+ */
+async function retryConfig(full: RuntimeConfig): Promise<RuntimeConfig> {
+	const heldInMemory = isWebKit() && !(await canUseOpfs());
+	return heldInMemory
+		? { ...full, bundleBaseUrl: resolveStarterBundleUrl() }
+		: full;
+}
+
+/**
+ * Open the store's whole product list, on every browser.
  *
  * If an interrupted prior update or legacy in-memory import left the local
  * catalogue OPFS state inconsistent, `bootstrapApp` clears ONLY the catalogue
@@ -723,49 +732,21 @@ function isRecoverableCatalogueStateError(error: unknown): boolean {
  */
 export async function bootstrapApp(onStage?: OnStage): Promise<void> {
 	const full = { ...appRuntimeConfig(), deferEmbedder: true };
-	const starter = { ...full, bundleBaseUrl: resolveStarterBundleUrl() };
-	const opfsAvailable = await canUseOpfs();
-	const useStarterOnly =
-		!opfsAvailable &&
-		isWebKit() &&
-		starter.bundleBaseUrl !== full.bundleBaseUrl;
-
-	const runBoot = async (): Promise<void> => {
-		if (useStarterOnly) {
-			try {
-				await active.bootstrap(onStage, starter);
-				console.info(
-					"[edge-reco] iOS/limited OPFS: full catalog upgrade skipped and starter catalog stays active",
-				);
-				return;
-			} catch (starterError) {
-				if (isRecoverableCatalogueStateError(starterError)) {
-					throw starterError;
-				}
-				await active.bootstrap(onStage, full);
-				return;
-			}
-		}
-		await active.bootstrap(onStage, full);
-	};
-
 	try {
-		await runBoot();
-		autoRecoveryAttempted = false;
+		await active.bootstrap(onStage, full);
 	} catch (error) {
-		if (!autoRecoveryAttempted && isRecoverableCatalogueStateError(error)) {
-			autoRecoveryAttempted = true;
-			console.warn(
-				"[edge-reco] inconsistent local catalogue state detected; clearing catalogue cache once and retrying",
-				error,
-			);
-			await active.clearCatalogCache();
-			await runBoot();
-			autoRecoveryAttempted = false;
-			return;
+		if (autoRecoveryAttempted || !isRecoverableCatalogueStateError(error)) {
+			throw error;
 		}
-		throw error;
+		autoRecoveryAttempted = true;
+		console.warn(
+			"[edge-reco] inconsistent local catalogue state detected; clearing catalogue cache once and retrying",
+			error,
+		);
+		await active.clearCatalogCache();
+		await active.bootstrap(onStage, await retryConfig(full));
 	}
+	autoRecoveryAttempted = false;
 }
 
 export function isIosPlatform(): boolean {

@@ -24,6 +24,7 @@ import { record } from "../metrics/store";
 import { emitInteraction, resetSignalCaps } from "../signals/emit";
 import { useDwellViews } from "../signals/useDwellViews";
 import { useDebounced } from "../useDebounced";
+import { FirstSearchNote } from "./FirstSearchNote";
 import { Header } from "./Header";
 import { MetricsStrip } from "./MetricsStrip";
 import type { PdpRail } from "./ProductDetail";
@@ -572,6 +573,7 @@ export function Storefront({ onOverview }: StorefrontProps = {}) {
 			{...(grid.kicker === undefined ? {} : { kicker: grid.kicker })}
 			title={grid.title}
 			loading={gridLoading}
+			loadingNote={isSearching && <FirstSearchNote />}
 			onPick={onPick}
 			onFavorite={onFavorite}
 			onAddToCart={onAddToCart}
@@ -594,8 +596,7 @@ export function Storefront({ onOverview }: StorefrontProps = {}) {
 
 			{storageLimited && (
 				<p className="storage-warning" role="status">
-					Local catalogue storage is unavailable. Private Browsing blocks the 1M
-					catalogue; reopen EdgeReco in a normal Safari tab.
+					{t("banner.notKept")}
 				</p>
 			)}
 

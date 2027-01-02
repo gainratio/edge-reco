@@ -24,18 +24,18 @@ const CASES = [
 	{
 		lang: "en",
 		strings: [
-			"▶ Launch the live demo",
-			"brings their own device",
-			"measured on edge-reco.com",
+			"Try it in the demo store",
+			"Many search services charge for every search",
+			"Before you use it",
 			"How it works",
-			"JS heap (Chromium)",
+			"What we measured",
 		],
 	},
 ];
 
 // If any of these dotted key fragments reach the screen, i18n silently failed and
 // leaked raw keys instead of copy.
-const RAW_KEY_FRAGMENTS = ["hero.titleLead", "cta.launch", "whys.", "metrics."];
+const RAW_KEY_FRAGMENTS = ["hero.titleLead", "cta.launch", "gains.", "limits."];
 
 let failed = false;
 function fail(message) {
@@ -55,7 +55,7 @@ try {
 
 		await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
 		await page
-			.waitForSelector("text=Launch the live demo", { timeout: 15000 })
+			.waitForSelector("text=Try it in the demo store", { timeout: 15000 })
 			.catch(() => {});
 
 		const bodyText = await page.evaluate(() => document.body.innerText);

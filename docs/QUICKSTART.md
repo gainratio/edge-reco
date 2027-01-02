@@ -98,7 +98,7 @@ docker compose up --build
 
 Then open **http://localhost:5174** manually — unlike `poe demo`, this path does not
 auto-open a browser. Once the tab loads (either path) you'll see the intro landing
-page — click **Launch the live demo** to watch the boot screen step through:
+page — click **Try it in the demo store** to watch the boot screen step through:
 
 1. *Syncing the signed bundle* — pulled from the Caddy edge (`:8081` on the
    Docker-only path; `poe demo` allocates a free port per run).
@@ -119,36 +119,82 @@ make dev         # edge (docker) + Vite dev server (foreground)
 
 `make dev` boots the Caddy edge in the background, then runs the Vite dev server on `:5174`. Ctrl-C tears the edge down. See `frontend/Makefile` for the full target list.
 
-## 5. Index a fresh catalog
+## 5. Put your own products in the store
 
-The committed demo bundle is rebuilt from `backend/examples/source/catalog.csv` —
-a small, committed, reproducible source (no external download needed):
+You need the packages from steps 1 and 2. The store opens what these steps make: a test runs
+them word for word and then searches in the result.
+
+Make a folder `my-store` in your home folder. It is outside the repository because your key
+will live there too. Save your products in it as `products.csv`. Three are enough to try it:
+
+```csv
+asin,title,about_item,breadcrumbs,brand_name,price_value
+LAMP-1,Clip-On Reading Light,A small lamp that clips onto a book.,Home › Lighting,Brightwell,15.00
+BAG-1,Insulated Lunch Bag,Keeps food cold for four hours.,Kitchen › Food Storage,Haverly,24.00
+SOCK-1,Merino Wool Hiking Socks,Thick and soft. Keeps your feet dry on long walks.,Clothing › Socks,Northfold,18.50
+```
+
+`asin` is your product number. Each product needs its own, made of letters, digits, `.`, `-`
+and `_`. `breadcrumbs` says where the product sits in your store, with `›` between the steps.
+
+Make your keys. You do this only once:
 
 ```bash
 cd backend
-
-# Catalog CSV → products.jsonl  (the committed synthetic demo source; or your own CSV)
-uv run edgereco build-catalog examples/source/catalog.csv /tmp/cache/products.jsonl
-
-# Build the FAISS index (reads /tmp/cache/products.jsonl, writes /tmp/staging/).
-# edge-proc never downloads the embedding model unless told it may: this is the
-# build machine, so opt in once (or point EDGEPROC_MODEL_PATH at a local copy).
-EDGEPROC_ALLOW_MODEL_DOWNLOAD=1 uv run edgereco index /tmp/cache /tmp/staging
-
-# Sign + publish a content-addressed bundle origin. The demo's signing key is
-# deliberately not committed (only its public half, examples/keys/public.key, is),
-# so generate your own ed25519 pair once (it prints the `wrote ...` line and then the
-# new key's `key_id`, the id a keyring trust root names it by):
-uv run edgeproc keygen --out /tmp/keys
-
-uv run edgereco bundle /tmp/staging /tmp/origin /tmp/keys/private.key \
-    --catalog-id amazon-demo --version v1 --product-count 100000 --embedding-count 100000
+uv run edgeproc keygen --out ~/my-store/keys
 ```
 
-Drop the origin behind any static HTTP server / CDN and point the SPA at it (`VITE_BUNDLE_BASE_URL` at build time).
-Because the browser verifies fail-closed against a **pinned** key, publishing your own
-origin also means pinning your `public.key` in the SPA (`frontend/app/public/public.key`;
-the API-server path reads `EDGERECO_VERIFY_KEY_PATH`).
+`private.key` signs your files. Keep it secret and keep a copy. `public.key` goes on your
+website, and the shopper's browser uses it to check that the files come from you.
+
+Now turn the list into signed files. Run these three commands again each time your products
+change:
+
+```bash
+uv run edgereco build-catalog ~/my-store/products.csv ~/my-store/list/products.jsonl
+EDGEPROC_ALLOW_MODEL_DOWNLOAD=1 uv run edgereco index ~/my-store/list ~/my-store/list
+uv run edgereco bundle ~/my-store/list ~/my-store/files ~/my-store/keys/private.key
+```
+
+The second command works out what each product is about. It downloads the language model the
+first time.
+
+Build the store:
+
+```bash
+cd ../frontend
+pnpm -F frontend run build:pages
+```
+
+Put your files in it, in place of the demo's. The pictures are copied too, because the store
+loads them from `/images` on your own website:
+
+```bash
+cd app
+rm -rf dist/bundle dist/bundle-delta dist/bundle-starter dist/images
+cp -R ~/my-store/files dist/bundle
+cp ~/my-store/keys/public.key dist/public.key
+cp -R ~/my-store/list/images dist/images
+```
+
+Now open it:
+
+```bash
+pnpm exec vite preview --port 4174
+```
+
+Go to http://localhost:4174. The front page is still the demo's, but the button **Try it in
+the demo store** opens your products now. Search for `something warm for my feet`. The hiking
+socks come first.
+
+### How many products fit
+
+One list holds about 25,000 products today, and fewer if your descriptions are long. The limit
+comes from the shopper's browser, which opens a list of up to 4,096 pieces. `edgereco bundle`
+refuses a bigger list and says why, so you find out before your shoppers do. The demo store
+holds more because its list is cut into 64 groups, and these commands don't make groups yet.
+
+### Rebuild the demo's own list
 
 To regenerate `examples/source/catalog.csv` itself, run the synthetic catalog
 generator. It is deterministic (same seed, same bytes) and uses only the committed

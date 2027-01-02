@@ -1,8 +1,8 @@
 # EdgeReco
 
-Smart store search and personalized recommendations in each shopper's browser — $0/query, scalable, offline.
+A product search for online stores that runs in the shopper's own browser, so there is no charge per search.
 
-**[Try the 1,000,000-product live demo at edge-reco.com](https://edge-reco.com)**. Nothing to install.
+**[Try it in the demo store at edge-reco.com](https://edge-reco.com)**. Nothing to install.
 
 [![CI](https://github.com/gainratio/edge-reco/actions/workflows/dagger.yml/badge.svg)](https://github.com/gainratio/edge-reco/actions/workflows/dagger.yml)
 [![License](https://img.shields.io/github/license/gainratio/edge-reco)](LICENSE)
@@ -16,10 +16,11 @@ Online stores are stuck between two expensive or broken choices:
 
 ## Why businesses use EdgeReco
 
-- **Slashes cloud bills ($0 per search & recommendation):** Your store publishes its catalog once as static files on any CDN. Shoppers download only the small parts they need (and tiny ~43 KB patches when prices change), so your bill stops growing with traffic.
-- **Scales automatically to peak traffic:** Every shopper brings their own CPU — phone, laptop, or in-store kiosk. More traffic adds more compute capacity automatically, with instant local results and no central recommendation server to slow down or crash — proven live on **1,000,000 products**.
+- **No charge per search or recommendation:** Your store publishes its catalog as static files on any web host, and each shopper's browser downloads the parts it needs. Ten times the shoppers means ten times the downloads from your web host, about 35 MB for each new one in the demo store, but no search fees.
+- **Scales automatically to peak traffic:** Every shopper brings their own CPU — phone, laptop, or in-store kiosk. More traffic adds more compute capacity automatically, and there is no central recommendation server to slow down or crash. The demo store runs on 1,000,000 listings made from 100,000 products.
 - **Understands what shoppers actually mean:** Searches by meaning as well as exact words right inside the browser tab, and re-ranks *"Recommended for you"* after every click.
-- **Works offline — and unlocks richer personalization virtually free:** Once loaded, browsing, searching, and clicking keep working even offline (flights, trains, weak mobile signal), with every view, click, favorite, and cart action recorded locally in the browser's database. In the live demo (and by default), that activity stays strictly on the shopper's device; businesses integrating EdgeReco into their own storefront can optionally batch-push those locally recorded interactions back to their origin server once the shopper is back online (with consent) — achieving richer cross-device personalization virtually free instead of paying a cloud recommendation API on every click.
+- **Keeps searching without internet:** After a shopper's first search, and while the page stays open, search keeps working for the products already on the device.
+- **Needs no collected shopper data:** Clicks and favorites are remembered for suggestions, in the shopper's own browser. This demo sends nothing. A store that uses EdgeReco can choose to send clicks to its own server.
 
 ![Live walkthrough of the EdgeReco demo store: searching by meaning, clicking three items to re-rank recommendations in the browser, and opening the why? score math](docs/assets/live-demo.gif)
 
@@ -52,35 +53,30 @@ replaces that with a bundle download per new device plus CDN egress; after the b
 cached, another request adds no server work. Plug in your own vendor price — the point is
 the shape, not a quoted rate.
 
-This is not a replacement for a ten-million-item merchandising platform. It is an edge
-tier for catalogs up to 1,000,000 SKUs and for the high-volume rows where per-request
-pricing hurts most.
+This is not a replacement for a ten-million-item merchandising platform. The biggest
+list it has been tried with is the demo store's, with 1,000,000 listings.
 
 ## Try it
 
-1. Open [edge-reco.com](https://edge-reco.com) and click **Launch the live demo**. This
-   opens the EdgeReco demo store with 1,000,000 products across 12 departments. The
+![The front page of edge-reco.com. The example shows a shopper typing “pests are ruining my yard” and getting three animal repellers with their prices. A red button says “Try it in the demo store”.](docs/assets/front-page.png)
+
+1. Open [edge-reco.com](https://edge-reco.com) and click **Try it in the demo store**. It
+   has 1,000,000 listings made from 100,000 products, in 12 departments. The
    first launch syncs the centroid router and home shard into OPFS, fetches probed shards
    on demand, and loads the small language model on the first semantic search, so give it
    a moment. Later visits start from the copy in your browser.
-2. Type `something for my aching back` in the search box and press Enter.
-
-![The EdgeReco demo store after searching "something for my aching back": a neck and back massager is the first result, then a stadium seat with back support. The strip under the search box reads 0 backend calls and local catalog metrics.](docs/assets/search-aching-back.png)
-
-A neck and back massager comes first, then a stadium seat with back support. Only three
-products come back, because nothing else in the store is a good match. The strip under
-the search box shows `0 backend calls`: the search ran in your tab. Its other
-numbers (search time, start-up time, memory) are measured live on your machine and vary.
-
-3. Click the heart or the cart button on the massager. Scroll down to **Recommended
-   for you**. The counter next to it goes to 1, then 2 signals, and the row re-orders
-   toward the massager's category (Health & Household). Those signals are saved only in
-   your browser. **Reset taste** clears them.
+2. Type `pests are ruining my yard` in the search box. Critter, deer and animal repellers
+   come first, though no word you typed is in their names. The store shows the first 24
+   products. The strip under the search box shows `0 backend calls`: the search ran in your
+   tab. Its other numbers (search time, start-up time, memory) are measured live on your
+   machine and vary.
+3. Click the heart or the cart button on the first product. Scroll down to **Recommended
+   for you**. The counter next to it goes to 1, then 2 signals, and the row leans toward
+   that product's department. Those signals are remembered only in your browser. **Reset
+   taste** clears them.
 4. Click **⚡ Apply delta** in the top metrics bar to simulate a live price update.
-   Because each catalog shard ships as a page-aligned SQLite database split into
-   content-addressed chunks, your browser downloads only the 2 changed chunks (about
-   43 KB) and reuses the other 3,329 chunks from its local cache — updating prices in
-   place without reloading the page or the language model.
+   Most browsers download only the 2 changed pieces (about 43 KB) and a new list of
+   pieces, about 0.5 MB in all. The page and the language model stay as they are.
 
 ## How it works
 
@@ -96,10 +92,10 @@ re-orders the result using what this shopper has clicked.
 
 ## Your data stays on your device
 
-No user data leaves the device. What you click, view, favorite or add to the cart is
-stored only in a SQLite database inside your own browser, and nothing is sent to or
-stored on any server or cloud. The data is yours. Wipe it with **Reset taste** or by
-clearing the site's data in your browser. There is no export/import yet.
+What you click, view, favorite or add to the cart is stored only in a SQLite database
+inside your own browser. This demo sends nothing. A store that uses EdgeReco can choose to
+send clicks to its own server. Wipe the database with **Reset taste** or by clearing the
+site's data in your browser. There is no export/import yet.
 
 If your browser won't let the tab keep a database (private mode, or the store is open in
 another tab), the store still works but forgets your activity on reload, and a note at
@@ -121,14 +117,11 @@ a separate, unrelated project (it hides personal data in AI prompts).
 ## What it does not do
 
 - **Ten-million-item catalogs.** Sharded IVF-TurboQuant mode partitions 1,000,000
-  products across 64 SQLite shards in the live demo — not tens of millions of items.
+  listings across 64 SQLite shards in the live demo — not tens of millions of items.
 - **Private catalogs.** Every shopper can download the catalog shards, so anything in the
   catalog is public.
-- **Private Browsing / disabled local storage.** The live demo streams its home catalog
-  shard into a file-backed OPFS SQLite database (~24 MB model on first semantic search)
-  and probes extra shards in bounded worker memory so usage stays predictable on phones
-  and desktops; Private Browsing blocks OPFS and displays a warning to reopen in a normal
-  tab.
+- **Keep anything in a private window.** There, Safari doesn't let the store save its
+  files. Search works, but nothing is kept.
 - **A hosted service.** You build the catalog and host the static files yourself.
 - **Merchandising tools.** There is no dashboard, A/B testing or manual boosting. Ranking
   is tuned by editing weights in the signed catalog.
@@ -143,7 +136,7 @@ a separate, unrelated project (it hides personal data in AI prompts).
 | Tens of millions of products, merchandising tools, and a vendor who runs it | A hosted search and recommendation service |
 | Search by product name only, with no need for search by meaning | Your store platform's built-in search |
 | A catalog that must stay private | Your own search server behind an API |
-| Up to ~1,000,000 products, flat cost, offline use, nothing to run per search | EdgeReco |
+| Up to about 1,000,000 listings, no charge per search, no search server to run | EdgeReco |
 | A Fortune 500 peak-traffic offload tier in front of an existing catalog | EdgeReco for the high-volume rows; keep the system of record hosted |
 
 ## Run it yourself
@@ -160,7 +153,7 @@ pnpm -F frontend run build:pages
 pnpm -F frontend exec vite preview
 ```
 
-Open http://localhost:4173 and click **Launch the live demo**. On a fresh clone the
+Open http://localhost:4173 and click **Try it in the demo store**. On a fresh clone the
 install took 12 seconds and the build 17 seconds. The build downloads the language model
 and its runtime once and checks each against a pinned fingerprint.
 
@@ -169,18 +162,20 @@ The optional Python library, command line tool and API server need Python 3.13 a
 
 ## Under the hood (for developers)
 
-### Measured scale & retrieval quality (live storefront, Assay `trec_eval`)
+### Measured scale & retrieval quality
+
+The scores were measured with Assay (`trec_eval`) on a separate list of 5,040 made-up products, where the right answers are known, and not on the demo store's list.
 
 | Metric | Measured value | Notes |
 |---|---|---|
-| Live catalog scale | **1,000,000 products** | 64 SQLite shards. A search opens home and the 1 to 3 nearest in meaning (96 KiB centroid table, cosine margin `0.14`), and up to 2 more when its words are not found there |
-| Signed bundle / delta size | **~79.0 MB** full / **~42.9 KB** delta | 3,331 content-addressed chunks; price updates download only 2 changed chunks |
+| Demo store's list | **1,000,000 listings** made from 100,000 products | 64 SQLite shards. A search opens home and the 1 to 3 nearest in meaning (96 KiB centroid table, cosine margin `0.14`), and up to 2 more when its words are not found there |
+| Signed bundle / price update | **~79.0 MB** full / **~0.5 MB** update | 3,331 content-addressed chunks; the demo's price update changes 2 of them (42.9 KB), and the rest is the new manifest |
 | Backend search & reco calls | **0** | Hybrid FTS5 BM25 + 2-bit TurboQuant MiniLM-L6-v2 runs in a browser Web Worker + OPFS |
 | Precision@10 (`natural`, 31 queries) | **97.4%** | 2:1 semantic-over-lexical Reciprocal Rank Fusion (`RRF`) |
 | nDCG@10 / MRR | **0.974** / **0.984** | 95% bootstrap CI `[0.937, 1.000]` |
 | Recall@24 (ceiling-normalized) | **94.0%** (`50.8%` raw / `54.1%` k=24 oracle max) | `0.636` F1@24 (`93.6%` of `0.680` oracle ceiling) |
 
-- **Pre-quantized 2-bit TurboQuant & 1M IVF sharding (`backend/` + `edge-proc`).** The offline builder compiles products, an FTS5 BM25 keyword index, and pre-populated 2-bit TurboQuant 384-d shadow rows (`vector0_products_embedding` at 108 B/row, stripping raw float32 vectors via `zeroblob(0)`) into SQLite — either a single `catalogue.sqlite` up to 100,000 products or 64 spherical k-means IVF shards (~1.9 MB zstd per shard + 96 KiB `centroids.f32`) up to 1,000,000 products — and signs the manifest with Ed25519.
+- **Pre-quantized 2-bit TurboQuant & 1M IVF sharding (`backend/` + `edge-proc`).** The offline builder compiles products, an FTS5 BM25 keyword index, and pre-populated 2-bit TurboQuant 384-d shadow rows (`vector0_products_embedding` at 108 B/row, stripping raw float32 vectors via `zeroblob(0)`) into SQLite — either a single `catalogue.sqlite` (about 25,000 products, the most a browser opens as one list) or 64 spherical k-means IVF shards, which only the demo's build script makes so far — and signs the manifest with Ed25519.
 - **OPFS streaming & binary delta updates (`@gainratio/browser` + `edge-proc`).** Inside a dedicated Web Worker, the browser checks the Ed25519 signature and every digest before writing SQLite pages into OPFS; when prices or products change, clients either fetch modified content-addressed chunks or apply prebuilt `zstd --patch-from` binary delta patches (~9.4 KB for a 1%-updated shard).
 - **Hybrid retrieval, Reciprocal Rank Fusion, MMR & Assay quality checks (`frontend/` + `backend/`).** Each query runs lexical BM25 (`FTS5`) alongside semantic MiniLM-L6-v2 (`onnxruntime-web` WASM) vector similarity (on sharded catalogs, in the shards nearest in meaning via `rankIvfCentroids`, then in those the words point to via `rankShardsByWords`), merges candidates with Reciprocal Rank Fusion (`RRF`), diversifies results with Maximal Marginal Relevance (`MMR`), combines shopper session signals through `@gainratio/assay`, and verifies held-out precision, recall, F1, nDCG, and MRR floors in CI with `assay-engine` (`trec_eval`).
 

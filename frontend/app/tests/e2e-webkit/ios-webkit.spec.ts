@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { expect, test } from "@playwright/test";
 // @ts-expect-error -- plain-ESM harness, no types (same shape as tests/e2e-c1/catalog-server.mjs).
 import { startPagesServer } from "../e2e-offline/pages-server.mjs";
+import { LAUNCH } from "../launch";
 
 /**
  * The production build must reach a rendered storefront on WebKit.
@@ -64,7 +65,7 @@ test("the storefront starts on WebKit, searches, and reports its storage mode", 
 	});
 
 	await page.goto(`${origin.url}/`);
-	await page.getByRole("button", { name: "▶ Launch the live demo" }).click();
+	await page.getByRole("button", { name: LAUNCH }).click();
 
 	await expect(
 		page.getByText("Couldn’t start the engine"),

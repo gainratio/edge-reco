@@ -13,6 +13,10 @@ function pngSize(file) {
 	return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
 }
 
+test("the share picture has the size index.html promises", () => {
+	assert.deepEqual(pngSize(join(PUBLIC, "og-card.png")), { w: 1200, h: 630 });
+});
+
 test("PWA icons exist at the declared sizes", () => {
 	for (const [name, size] of [
 		["pwa-192x192.png", 192],

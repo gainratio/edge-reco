@@ -1,116 +1,84 @@
 {
-	"eyebrow": "smart store search & recommendations — $0 per search",
+	"tag": "Product search for online stores",
 	"hero": {
-		"titleLead": "Your store gets busier. Your recommendation bill",
-		"titleAccent": "shouldn't",
+		"titleLead": "Search that runs in the shopper’s own browser.",
+		"titleAccent": "No fee per search",
 		"titleTrail": ".",
-		"kicker": "Save cloud costs, scale effortlessly, and personalize even offline.",
-		"lede": "Online stores normally pay cloud vendors for every search and \"you might also like\" click — and overpay all year for Black Friday servers — or settle for plain keyword search that misses what shoppers mean. EdgeReco fixes both: your store publishes one small catalog file once, and every shopper brings their own device (phone, laptop, or kiosk) to run instant smart search and live personalization locally. Costs stay flat as traffic spikes, browsing and clicks keep working offline, and stores integrating EdgeReco can record every interaction offline and push them to their origin once online for richer personalization virtually free."
+		"lede": "Many search services charge for every search, so a busy day means a bigger bill. With EdgeReco, the shopper’s own phone or computer does the searching and picks the “you might also like” products. It’s free. A developer builds it into your store, and after that you pay only for ordinary web hosting, even on Black Friday."
 	},
 	"cta": {
-		"launch": "▶ Launch the live demo",
-		"source": "View source on GitHub"
+		"launch": "Try it in the demo store",
+		"source": "See the code on GitHub"
 	},
-	"demoNote": "Try it now: open our example store stocked with {{products}} products — search in plain English, click items to watch recommendations adapt live, and see 0 backend search calls.",
-	"band": {
-		"ariaLabel": "Performance",
-		"titleLead": "Fast for shoppers,",
-		"titleAccent": "flat-cost",
-		"titleTrail": "for businesses",
-		"live": "measured on edge-reco.com, {{date}}"
+	"demoNote": "The demo store has {{listings}} listings made from {{products}} products. Nothing is for sale, and you don’t need an account. Your first search downloads about {{download}} and takes about {{wait}} seconds on a fast connection.",
+	"example": {
+		"label": "Example from the demo store",
+		"typed": "A shopper types",
+		"found": "EdgeReco shows",
+		"point": "None of the shopper’s words are in these product names. EdgeReco goes by what the words mean.",
+		"where": "Searches the closest groups of {{listings}} listings",
+		"cost": "Charge for this search: $0"
 	},
-	"metrics": {
-		"latency": {
-			"label": "per search (median)",
-			"sub": "instant on the shopper's device, no server wait"
+	"gains": {
+		"title": "What you get",
+		"busyDays": {
+			"title": "No search bill on busy days",
+			"body": "Each shopper’s device does its own searching. Ten times the shoppers means ten times the downloads from your web host, but no search fees."
 		},
-		"backendCalls": {
-			"label": "backend calls after sync",
-			"sub": "search · recommend · rerank — $0 per query"
+		"meaning": {
+			"title": "Shoppers can use their own words",
+			"body": "They type what they need, as in the example above. They don’t have to know what the product is called."
 		},
-		"coldStart": {
-			"label": "first visit to first results",
-			"sub": "load + verify {{products}} products · {{warm}} on return"
-		},
-		"heap": {
-			"label": "JS heap (Chromium)",
-			"sub": "whole search engine inside the browser tab"
-		},
-		"cost": {
-			"label": "inference / 1k recs",
-			"sub": "illustrative · only CDN bandwidth"
-		},
-		"catalog": {
-			"label": "demo products, in-tab",
-			"sub": "{{categories}} departments · {{bundle}} catalog bundle"
-		}
-	},
-	"qualityBand": {
-		"ariaLabel": "Search quality",
-		"titleLead": "Search",
-		"titleAccent": "accuracy",
-		"titleTrail": "— verified on everyday shopper questions",
-		"live": "{{queries}} held-out natural queries · {{scorer}}"
-	},
-	"qualityMetrics": {
-		"precision": {
-			"label": "Precision@{{k}}",
-			"sub": "{{p24}} at k={{k24}} · held-out wording"
-		},
-		"recall": {
-			"label": "Recall@{{k24}} (% of max)",
-			"sub": "{{r24}} raw · {{ceiling}} oracle ceiling"
-		},
-		"f1": {
-			"label": "F1@{{k24}} harmonic mean",
-			"sub": "{{shareOfCeiling}} of {{ceiling}} max @ {{k24}} slots"
-		},
-		"ndcg": {
-			"label": "nDCG@{{k}}",
-			"sub": "Assay bootstrap CI [{{ciLow}}, {{ciHigh}}]"
-		},
-		"mrr": {
-			"label": "Mean Reciprocal Rank",
-			"sub": "{{map}} MAP · top relevant hit at rank ~one"
-		},
-		"negatives": {
-			"label": "full-page false positives",
-			"sub": "unanswerable queries · {{empty}} silenced real queries"
-		}
-	},
-	"footnote": "First load fetches a ~{{bundle}} signed bundle; the ~{{model}} search model downloads on the first semantic search, then both stay cached offline. Timings are medians of real Chromium runs on a fast connection; a slower network adds download time.",
-	"whys": {
-		"ariaLabel": "Why businesses use EdgeReco",
-		"cheap": {
-			"title": "Cuts cloud bills",
-			"body": "Stop paying per search and per recommendation click. Publish your catalog once as static files and keep your search cost flat — even on Black Friday."
-		},
-		"instant": {
-			"title": "Scales automatically",
-			"body": "Every shopper brings their own CPU — phone, laptop, or in-store kiosk. More traffic adds capacity instead of crashing or slowing down a central server."
+		"suggestions": {
+			"title": "Suggestions based on what a shopper opens",
+			"body": "Open a few products, and the “Recommended for you” row leans toward the same departments. One button clears it."
 		},
 		"offline": {
-			"title": "Works offline & syncs",
-			"body": "Once loaded, search and browsing keep working offline — recording every view, click, favorite, and cart action locally. Stores integrating EdgeReco can push those recorded interactions to their origin when online for deeper personalization virtually free."
-		},
-		"learning": {
-			"title": "Understands what shoppers mean",
-			"body": "Plain keyword search misses \"something for my aching back.\" EdgeReco searches by meaning as well as words and re-ranks \"Recommended for you\" after every click."
+			"title": "A lost connection doesn’t stop it",
+			"body": "After a shopper’s first search, and while the page stays open, search keeps working without internet. It then covers only the products already on the device, so it misses most of the store."
 		},
 		"private": {
-			"title": "Private by default",
-			"body": "In this live demo (and out of the box), shopper activity stays only in the browser’s own database and is never sent to a server, with a one-click Reset button."
+			"title": "You don’t have to collect shopper data",
+			"body": "Clicks and favorites are remembered for suggestions, in the shopper’s own browser. This demo sends nothing. A store that uses EdgeReco can choose to send clicks to its own server."
 		}
 	},
+	"limits": {
+		"title": "Before you use it",
+		"developer": "You need a developer. EdgeReco is free software that you build into your own store. There is nothing to sign up for, and no ready-made add-on for Shopify or WooCommerce.",
+		"firstSearch": "A shopper’s first search is the slowest. In the demo store, the first search downloads about {{download}} and took about {{wait}} seconds on a fast connection. On a slow one it can take a few minutes.",
+		"downloads": "Shoppers download from your web host, so check what it charges for downloads. In the demo store, each new shopper downloads about {{visit}}. Its list takes up {{list}} on the web host, for {{listings}} listings.",
+		"english": "It understands English. The part that works out what shoppers mean was made for English text.",
+		"publicList": "Anyone can download your product list, so leave out anything you want to keep private.",
+		"noDashboard": "There is no screen for moving products up by hand. A developer can change how results are ordered, in a settings file.",
+		"thisBrowser": "Suggestions only know what a shopper did in this browser. They don’t follow the shopper to another phone or computer.",
+		"privateWindow": "In a private window, Safari doesn’t let the store save its files. Search works there, but nothing is kept."
+	},
 	"how": {
-		"ariaLabel": "How it works",
 		"title": "How it works",
-		"steps": {
-			"sync": "Download catalog once (tiny updates when prices change)",
-			"verify": "Verify catalog signature automatically",
-			"persist": "Save locally in the browser for offline use",
-			"load": "Search by meaning & keywords on the device",
-			"search": "Record clicks offline & personalize instantly"
+		"publish": "A free tool turns your product list into files, for up to about {{limit}} products. You put them on your web host.",
+		"download": "The shopper’s browser downloads the groups of products closest to the search, and checks that nobody has changed a name or a price.",
+		"search": "The browser does the searching and picks the suggestions.",
+		"update": "When a price changes or something sells out, you run the tool again and upload the changed files. The next time a shopper opens your store, most browsers download only those."
+	},
+	"measured": {
+		"title": "What we measured",
+		"speedTitle": "Speed and memory",
+		"speedIntro": "We timed edge-reco.com on {{date}} with a fast computer and connection: at least five first visits and five return visits. Each number is the middle one. A phone or a slow connection takes longer.",
+		"speed": {
+			"coldStart": "Opening the store for the first time. Coming back takes about {{warm}}.",
+			"firstSearch": "A new shopper’s first search, until the results are on the screen. It downloads about {{download}}. Timed on {{date}}, with {{visitors}} new visitors.",
+			"latency": "The search itself, in a browser that has made the same search before. New words take longer, because the browser first downloads the products for them.",
+			"heap": "Memory of the page itself (JS heap in Chromium). The search engine’s own memory comes on top and isn’t counted here."
+		},
+		"qualityTitle": "How good the results are",
+		"qualityIntro": "We asked {{queries}} everyday questions of a separate, much smaller list of made-up products, where the right answers are known. They were not asked of the demo store. Scored with {{scorer}}.",
+		"quality": {
+			"precision": "Of the first {{k}} results, how many fit the question (Precision@{{k}}). For the first {{k24}} it is {{p24}}.",
+			"recall": "How many of the fitting products are among the first {{k24}} results, compared with the most that could be there (Recall@{{k24}}). Counted against all fitting products it is {{r24}}, and {{ceiling}} is the most possible, because most questions have more than {{k24}}.",
+			"f1": "Both of the above in one number (F1@{{k24}}). The most possible is {{ceiling}}, so this is {{shareOfCeiling}} of it.",
+			"ndcg": "How well the best ones come first, out of 1 (nDCG@{{k}}). Likely between {{ciLow}} and {{ciHigh}}.",
+			"mrr": "How high up the first right result is, out of 1 (MRR). Counting every right result, it is {{map}} (MAP).",
+			"negatives": "Questions with no right answer that still got a full page of results. {{empty}} questions with a right answer got no results."
 		}
 	}
 }

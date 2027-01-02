@@ -5,26 +5,77 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- **A front page anybody can read.** People told us the first screen was confusing. It now
+  says what EdgeReco does in plain words: a search that runs in the shopper's own browser,
+  with no fee per search. Its card shows one real search from the demo store: the words
+  typed and the first three products found. A browser test makes the same search and fails
+  when the store shows something else. What a store owner should know before using it comes
+  right after what they get: it takes a developer, there is no add-on for Shopify or
+  WooCommerce, and it understands English. The page title, description, share picture,
+  llms.txt, the text without JavaScript and the footer follow, and tests check that they use
+  the same words. The README and the Python package's description open with the same
+  sentence, and the README shows the new page.
+- **The page says how long a new shopper waits.** `pnpm run measure:first-search` times the
+  first search of five new visitors on edge-reco.com and writes down every run. The page
+  shows the middle one. The other recorded speeds and the quality scores are one click away
+  under "What we measured", with the date of each recording.
+- **A slow first search says what it is waiting for.** On a slow connection a new visitor
+  looked at grey boxes for almost three minutes. After a second the store now says that the
+  first search downloads about 30 MB and that the next ones are much quicker.
+
 ### Fixed
-- **A product in a sharded catalog can be found by typing its name.** A search opens at
-  most four of the 64 shards, and it used to choose them by meaning alone, so the shard
-  holding the product often stayed closed. Now the words of the search choose two of them.
-  Publishing with `ivf_shards` adds a small signed table, `shard_words.bin`, that says
-  which shards hold which words. In a bundle without it, meaning alone still chooses, so
-  the full gain needs the catalog to be published again. Of 200 exact names typed, 12.5%
-  came first before, 68.5% with this code and the catalog as it was, and 99.5% once that
-  catalog carried its table.
-- **The exact name comes first.** A product whose name or brand holds every word typed
-  (words such as "for" and "please show me" aside) now gets a head start over its
-  look-alikes, and a product whose whole name was typed ranks above everything. This
-  applies to every catalog, sharded or not, in the browser and in Python.
+- **Type a product's name and it comes up, also in a list of a million.** A big list is kept in
+  groups (shards), and a search opens the few that are closest in meaning. To the language
+  model a name looks like thousands of similar products, so the group with the product often
+  stayed closed. Now, when nothing found there has every word typed in its name and brand, the
+  search also opens the group its words point to, and one more if that has nothing either.
+  What it finds there goes on top, and the rest of the page stays as it was. Publishing with
+  `ivf_shards` writes the small signed table that says which groups hold which words,
+  `shard_words.bin`.
+  - **The full gain needs the catalog to be published again.** Of 300 exact names typed into
+    the demo store, the right product came first for 15.7% before, 72.3% with this code and
+    the catalog as it is, and 99.7% once that catalog carries its table.
+  - **What it costs.** Until then a search downloads what it did before. With the table, 5 of 6
+    everyday searches still open the same groups. The others open one or two more, about
+    1.2 MB each in the demo store: on a slow line (1.6 Mbit/s) such a search takes about 24
+    seconds instead of 15, on a fast one (50 Mbit/s) about half a second more.
+- **A product whose whole name was typed comes first**, in every catalog, in the browser and
+  in Python.
 - **A name typed on a phone is found too.** Phones type a curly apostrophe, which split
   "Women’s" into "women" and "s". It is now read as the plain one.
 - **One damaged download no longer stops search for good.** Browsers keep the catalog's
-  pieces for a year, and that includes a piece damaged on its way. It was read again at
-  every search, also after a reload. Now a piece that fails its check is fetched once more
-  past the browser's cache. If that copy is bad too it is refused, as before, and a search
-  without its word table goes by meaning.
+  pieces for a year, and that includes a piece damaged on its way. It was read again at every
+  search, also after a reload. Now a piece of a group or of the word table that fails its
+  check is fetched once more, past the browser's cache. If that copy is bad too it is refused,
+  as before, and without its word table a search goes by meaning. The manifest and the small
+  files read when the store opens are not covered yet.
+- **Our texts said things that are not true, or contradicted each other.** Every statement
+  was checked on the live store. Corrected on the front page, in the text without JavaScript,
+  llms.txt, the three public pages and the README:
+  - The demo store has 1,000,000 listings made from 100,000 products. We called them
+    products.
+  - Two pages said that clicks are never sent, and three that stores can push them to their
+    server. All of them now say that the demo sends nothing and a store can choose to.
+  - In a private window, Safari opens the whole store and keeps nothing. We said it searches
+    a short starter list, and the store told visitors to come back in a normal tab.
+  - Search works without internet after a first search and while the page stays open. We
+    promised more.
+  - The quality scores come from a separate list of 5,040 made-up products. Three pages gave
+    them as if they were the demo store's.
+  - The card on the first screen showed made-up products with a made-up speed of 15 ms.
+- **A shop's own product list opens in the store.** Since #255 (15 November 2026) a store
+  filled with the documented commands stopped with "wanted path ivf_centroids.f32 is not in
+  the signed manifest": the engine asked every list for a file that only the demo's list
+  has. Four more faults on the same road are fixed. `edgereco index` can write into the
+  folder it reads from. `edgereco bundle` counts the products itself; without
+  `--embedding-count` it used to write a list that no browser could open. It also refuses a
+  wrong number, an index made from another list, and a list too big for a shopper's browser
+  (about 25,000 products). A line separator (U+2028) in a product name no longer stops
+  `index`. A browser test runs the guide in `docs/QUICKSTART.md` word for word and then
+  searches in the store it makes.
+- In a private Safari window the store still opens the whole list. The starter list of 504
+  products opens there only when the whole one doesn't fit in memory.
 - **The site no longer says every demo product is invented.** The footer, README, NOTICE
   and docs kept saying so after the catalog grew to 100,000 products with 99,280 items
   from a public dataset of Amazon listings (#185). In today's 1,000,000-product demo, 720

@@ -13,6 +13,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { shardWordsTable } from "../../../packages/edgereco-browser/src/engine/__fixtures__/shardWordsTable";
 // @ts-expect-error -- plain-ESM harness, no types (same shape as tests/e2e-c1/catalog-server.mjs).
 import { startPagesServer } from "../e2e-offline/pages-server.mjs";
+import { LAUNCH } from "../launch";
 
 /**
  * A file damaged on its way must not break the store for good.
@@ -150,7 +151,7 @@ for (const [how, damaged] of DAMAGE) {
 			expect(headers.get("cache-control")).toContain("max-age=31536000");
 		}
 		await page.goto(site.url);
-		await page.getByRole("button", { name: "▶ Launch the live demo" }).click();
+		await page.getByRole("button", { name: LAUNCH }).click();
 		await expect(page.locator("main article.card").first()).toBeVisible();
 
 		await test.step("without its word table the store still answers", async () => {
