@@ -10,7 +10,7 @@ The file is a grid with a row per word and a column per shard::
     one zero byte
     one byte per word per shard, row by row
 
-A cell is 0 when no product in the shard holds the word, otherwise ``8 * log2(2 * products)``
+A cell is 0 when no product in the shard holds the word, otherwise ``128 + 4 * log2(products)``
 rounded. A common word therefore costs the same row as a rare one, and the browser multiplies
 fractions by adding bytes. The first word is empty: every product holds it, so its row counts
 the products in each shard.
@@ -28,13 +28,14 @@ from numpy.typing import NDArray
 
 SHARD_WORDS_NAME: Final[str] = "shard_words.bin"
 
-# Eight steps per doubling keep a count within 5% of the truth, and one byte still reaches
-# two billion products. The browser only adds cells up, so it never needs this number.
-_STEPS_PER_DOUBLING: Final[int] = 8
+# What holding a word at all is worth, before how often. Half the byte, so a shard that has
+# every word of a name comes before one that lacks a word and is full of the others. Anything
+# from 32 up opened the right shard equally often for 4,000 names across two catalogs.
+_HELD: Final[int] = 128
 
-# What a missing word counts as. It must lose to one product without ruling the shard out:
-# a name can carry a word its own shard never saw, such as a typing mistake.
-_ABSENT_PRODUCTS: Final[float] = 0.5
+# Four steps per doubling keep a count within 9% of the truth, and the other half of the byte
+# reaches three billion products.
+_STEPS_PER_DOUBLING: Final[int] = 4
 
 
 def _products_per_word(shard: bytes) -> dict[str, int]:
@@ -51,6 +52,6 @@ def build_shard_words(shards: Iterable[bytes]) -> bytes:
     held = [_products_per_word(shard) for shard in shards]
     words = sorted(set().union(*held))
     products = np.array([[shard.get(word, 0) for shard in held] for word in words])
-    doublings = np.log2(np.maximum(products, _ABSENT_PRODUCTS) / _ABSENT_PRODUCTS)
-    cells: NDArray[np.uint8] = np.rint(_STEPS_PER_DOUBLING * doublings).astype(np.uint8)
+    steps = np.rint(_STEPS_PER_DOUBLING * np.log2(np.maximum(products, 1)))
+    cells: NDArray[np.uint8] = np.where(products > 0, _HELD + steps, 0).astype(np.uint8)
     return "\n".join(words).encode() + b"\0" + cells.tobytes()

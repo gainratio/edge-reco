@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import { NetworkError, type SyncResult } from "../gainratio";
+import { shardWordsTable } from "./__fixtures__/shardWordsTable";
 import { CatalogueDb, type ShardedSqliteInput } from "./catalogueDb";
 import { openCatalogueSql } from "./catalogueSql";
 import { DEFAULT_RANKING_CONFIG } from "./rankingConfig";
@@ -11,6 +12,7 @@ import {
 	openShardedCatalogueStore,
 	ShardedCatalogueDb,
 } from "./shardedCatalogueDb";
+import { lazyShardWords } from "./shardWords";
 
 const DIM = 8;
 
@@ -71,6 +73,111 @@ async function buildShardImage(
 	return { bytes, centroid };
 }
 
+/** The word table of a bundle published before there was one. */
+const noShardWords = lazyShardWords(async () => undefined, DIM);
+
+/** A query vector pointing equally at each of these axes, and so at their shards. */
+function towards(...axes: ReadonlyArray<number>): Float32Array {
+	const vector = new Float32Array(DIM);
+	for (const axis of axes) vector[axis] = 1 / Math.sqrt(axes.length);
+	return vector;
+}
+
+/** Eight shards, one per axis, noting which of them a search downloads. */
+async function eightShards(
+	readShardWords: Parameters<typeof lazyShardWords>[0],
+): Promise<{
+	readonly store: ShardedCatalogueDb;
+	readonly downloaded: () => ReadonlyArray<number>;
+}> {
+	const { bytes } = await buildShardImage(0, 1);
+	const centroids = new Float32Array(DIM * DIM);
+	for (let shard = 0; shard < DIM; shard++) centroids[shard * (DIM + 1)] = 1;
+	const shards = new Set<number>();
+	const store = await ShardedCatalogueDb.open(DIM);
+	await store.importShardedSqlite({
+		shardCount: DIM,
+		centroids,
+		shardWords: lazyShardWords(readShardWords, DIM),
+		shardChunks: async function* (shard) {
+			shards.add(shard);
+			yield bytes;
+		},
+	});
+	return { store, downloaded: () => [...shards].sort((a, b) => a - b) };
+}
+
+describe("ShardedCatalogueDb: the shards a search opens", () => {
+	/** Shard 2 is full of cardigans, shard 3 has a few, shard 7 one. */
+	const cardigans = async (): Promise<Uint8Array> =>
+		shardWordsTable([9, 9, 9, 9, 9, 9, 9, 9], {
+			cardigan: [0, 0, 9, 4, 0, 0, 0, 1],
+		});
+
+	it("are home, the two whose words fit best, then the nearest by meaning", async () => {
+		const { store, downloaded } = await eightShards(cardigans);
+		await store.hybrid("cardigan", towards(5), 3);
+		expect(downloaded()).toEqual([0, 2, 3, 5]);
+		await store.dispose();
+	});
+
+	it("are never more than home and three others", async () => {
+		const { store, downloaded } = await eightShards(cardigans);
+		await store.hybrid("cardigan", towards(4, 5, 6), 3);
+		expect(downloaded()).toEqual([0, 2, 3, 4]);
+		await store.dispose();
+	});
+
+	it("are the next nearest where words and meaning agree", async () => {
+		const { store, downloaded } = await eightShards(cardigans);
+		await store.hybrid("cardigan", towards(2, 5, 6), 3);
+		expect(downloaded()).toEqual([0, 2, 3, 5]);
+		await store.dispose();
+	});
+
+	it.each([
+		["no product holds the words", "kimono", cardigans],
+		["the bundle has no word table", "cardigan", async () => undefined],
+		[
+			"the table is out of reach",
+			"cardigan",
+			() => Promise.reject(new NetworkError("offline")),
+		],
+	])("are the nearest by meaning when %s", async (_, query, readShardWords) => {
+		const { store, downloaded } = await eightShards(readShardWords);
+		await store.hybrid(query, towards(4, 5, 6), 3);
+		expect(downloaded()).toEqual([0, 4, 5, 6]);
+		await store.dispose();
+	});
+
+	it("are those the words choose when there is no meaning to go by", async () => {
+		const { store, downloaded } = await eightShards(cardigans);
+		await store.hybrid("cardigan", new Float32Array(DIM), 3);
+		expect(downloaded()).toEqual([0, 2, 3]);
+		await store.dispose();
+	});
+
+	it("are the nearest by meaning for a search by vector alone", async () => {
+		const { store, downloaded } = await eightShards(cardigans);
+		await store.vectorSearch(towards(4, 5, 6), 3);
+		expect(downloaded()).toEqual([0, 4, 5, 6]);
+		await store.dispose();
+	});
+
+	it("leave the word table alone until the first search, and read it once", async () => {
+		let reads = 0;
+		const { store } = await eightShards(() => {
+			reads += 1;
+			return cardigans();
+		});
+		expect(reads).toBe(0);
+		await store.hybrid("cardigan", towards(5), 3);
+		await store.hybrid("cardigan", towards(6), 3);
+		expect(reads).toBe(1);
+		await store.dispose();
+	});
+});
+
 describe("ShardedCatalogueDb", () => {
 	it("imports shard 0 on boot, routes queries across shards, fuses RRF, and caps extra open shards via LRU", async () => {
 		const shardCount = 8;
@@ -88,6 +195,7 @@ describe("ShardedCatalogueDb", () => {
 		const sharded: ShardedSqliteInput = {
 			shardCount,
 			centroids,
+			shardWords: noShardWords,
 			shardChunks: (s) =>
 				(async function* () {
 					const bytes = built[s]?.bytes ?? new Uint8Array(0);
@@ -189,6 +297,7 @@ describe("ShardedCatalogueDb", () => {
 		await plain.importShardedSqlite({
 			shardCount: 1,
 			centroids: built[0]?.centroid ?? new Float32Array(DIM),
+			shardWords: noShardWords,
 			shardChunks: () =>
 				(async function* () {
 					yield built[1]?.bytes ?? new Uint8Array(0);
@@ -202,6 +311,7 @@ describe("ShardedCatalogueDb", () => {
 		await plain.importShardedSqlite({
 			shardCount: 2,
 			centroids: centroids.subarray(0, 2 * DIM),
+			shardWords: noShardWords,
 			shardChunks: (s) =>
 				(async function* () {
 					if (s === 0) {
@@ -220,6 +330,7 @@ describe("ShardedCatalogueDb", () => {
 		await plain.importShardedSqlite({
 			shardCount: 2,
 			centroids: centroids.subarray(0, 2 * DIM),
+			shardWords: noShardWords,
 			shardChunks: (s) =>
 				(async function* () {
 					if (s === 0) {
@@ -354,5 +465,82 @@ describe("ShardedCatalogueDb", () => {
 				pubkeyUrl: "http://example.test/public.key",
 			}),
 		).rejects.toThrow(/ivf_centroids\.f32 expected/);
+	});
+});
+
+describe("EngineRuntime over a sharded bundle", () => {
+	/** Search three one-product shards, with every search meaning shard 1. */
+	async function titlesFound(
+		query: string,
+		extraFiles: Readonly<Record<string, Uint8Array>>,
+	): Promise<ReadonlyArray<string>> {
+		const shardCount = 3;
+		const centroids = new Float32Array(shardCount * DIM);
+		const files: Record<string, Uint8Array> = {
+			...extraFiles,
+			"catalog_meta.json": new TextEncoder().encode(
+				JSON.stringify({
+					schema_version: 2,
+					catalog_id: "sharded-demo",
+					version: "v1",
+					created_at: "2026-04-01T00:00:00Z",
+					product_count: shardCount,
+					embedding_dim: DIM,
+					embedding_count: shardCount,
+					embedding_model: "test-model",
+					ivf_shards: shardCount,
+				}),
+			),
+			"ivf_centroids.f32": new Uint8Array(centroids.buffer),
+		};
+		for (let shard = 0; shard < shardCount; shard++) {
+			const total = shard === 0 ? shardCount : undefined;
+			const { bytes, centroid } = await buildShardImage(shard, 1, total);
+			centroids.set(centroid, shard * DIM);
+			files[`shards/shard_0${shard}.sqlite`] = bytes;
+		}
+		const runtime = new EngineRuntime({
+			spawnEngine: () => ({
+				sync: async () => ({
+					version: "v1",
+					manifestHash: "d".repeat(64),
+					chunksFetched: 1,
+					chunksReused: 0,
+					bytesFetched: 100,
+				}),
+				readFile: async (path) => {
+					const bytes = files[path];
+					if (bytes === undefined) {
+						throw new Error(`file ${path} not in manifest`);
+					}
+					return bytes;
+				},
+			}),
+			makeEmbedder: () => ({ embed: async () => towards(1) }),
+			makeCatalogue: () => ShardedCatalogueDb.open(DIM),
+		});
+		const engine = await runtime.bootstrap({
+			bundleBaseUrl: "http://example.test/bundle",
+			pubkeyUrl: "http://example.test/public.key",
+		});
+		const { results } = await engine.search(query);
+		await runtime.dispose();
+		return results.map((result) => result.product.title);
+	}
+
+	it("finds a product by its name through the bundle's word table", async () => {
+		const shardWords = shardWordsTable([1, 1, 1], {
+			cardigan: [0, 0, 1],
+			merino: [0, 0, 1],
+			trail: [0, 0, 1],
+		});
+		const files = { "shard_words.bin": shardWords };
+		const found = await titlesFound("merino trail cardigan", files);
+		expect(found[0]).toBe("Merino Trail Cardigan");
+	});
+
+	it("searches a bundle published without the table by meaning alone", async () => {
+		const found = await titlesFound("merino trail cardigan", {});
+		expect(found).toEqual(["Shard 1 Item 0"]);
 	});
 });

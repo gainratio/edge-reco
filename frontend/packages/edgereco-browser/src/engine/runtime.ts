@@ -51,7 +51,11 @@ import {
 	verifyRankingProof,
 } from "./rankingProof";
 import { createSearchEngine, type SearchEngine } from "./searchEngine";
-import { openShardedCatalogueStore } from "./shardedCatalogueDb";
+import {
+	assembleChunks,
+	openShardedCatalogueStore,
+} from "./shardedCatalogueDb";
+import { lazyShardWords } from "./shardWords";
 import type { VectorIndexFiles } from "./vectorIndex";
 
 /** The bundle files the in-browser index is assembled from. */
@@ -63,6 +67,8 @@ const PRODUCTS_PATH = "products.jsonl";
 const SQLITE_PATH = "catalogue.sqlite";
 /** Optional multi-shard IVF centroid table (`K * dim` float32). */
 const IVF_CENTROIDS_PATH = "ivf_centroids.f32";
+/** Which shards hold which words; absent on sharded bundles that predate it. */
+const SHARD_WORDS_PATH = "shard_words.bin";
 /** The signed ranking weights; absent on bundles that predate the feature. */
 const RANKING_CONFIG_PATH = "ranking_config.json";
 /** Avow envelope containing EdgeReco's static Assay ranking proof. */
@@ -531,15 +537,23 @@ async function buildShardedSqliteInput(
 	}
 	const copy = new ArrayBuffer(expectedBytes);
 	new Uint8Array(copy).set(centroidsBytes);
+	const chunksOf = (path: string): AsyncIterable<Uint8Array> =>
+		streamOpts !== undefined
+			? streamBundleSqliteChunks({ ...streamOpts, path })
+			: (async function* () {
+					yield await engine.readFile(path);
+				})();
+	const streamed = {
+		readFile: (path: string) => assembleChunks(chunksOf(path)),
+	};
 	return {
 		shardCount,
 		centroids: new Float32Array(copy),
-		shardChunks: (s) =>
-			streamOpts !== undefined
-				? streamBundleSqliteChunks({ ...streamOpts, path: shardBundlePath(s) })
-				: (async function* () {
-						yield await engine.readFile(shardBundlePath(s));
-					})(),
+		shardWords: lazyShardWords(
+			() => readOptionalBundleFile(streamed, SHARD_WORDS_PATH),
+			shardCount,
+		),
+		shardChunks: (s) => chunksOf(shardBundlePath(s)),
 	};
 }
 
@@ -841,7 +855,7 @@ async function readBundleFiles(
  * silently masking a real fault as "older bundle".
  */
 export async function readOptionalBundleFile(
-	engine: EnginePort,
+	engine: Pick<EnginePort, "readFile">,
 	path: string,
 ): Promise<Uint8Array | undefined> {
 	try {

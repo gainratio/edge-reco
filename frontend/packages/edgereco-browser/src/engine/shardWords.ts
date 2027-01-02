@@ -9,6 +9,9 @@
 // A rare word, such as a brand, decides; a word most shards share changes little.
 // Cells are logarithms, so the product above is a sum of bytes.
 
+import { NetworkError } from "../gainratio";
+import { ftsTokens } from "./wordMatch";
+
 /** Which shards hold which words: one row of cells per word, one cell per shard. */
 export interface ShardWords {
 	readonly shardCount: number;
@@ -18,6 +21,13 @@ export interface ShardWords {
 
 /** Every product holds the empty word, so its row counts the products per shard. */
 const EVERY_PRODUCT_ROW = 0;
+
+/** A table that knows no word, so it never ranks a shard. */
+const NO_WORDS: ShardWords = {
+	shardCount: 0,
+	rowOf: new Map(),
+	cells: new Uint8Array(),
+};
 
 /** Read `shard_words.bin`, refusing one that does not fit `shardCount` shards. */
 export function parseShardWords(
@@ -45,18 +55,29 @@ export function parseShardWords(
 }
 
 /**
- * Split text into words exactly as the keyword index does: SQLite FTS5
- * `unicode61 remove_diacritics 2 tokenchars "-'"` folds case and accents and
- * splits on anything that is not a letter, digit, '-' or "'".
- * relevanceExport.test.ts proves it against FTS5 over a whole catalogue.
+ * A bundle's word table, read at the first search instead of when the store opens, then
+ * kept. A bundle published before the table existed gives one that knows no word. So does
+ * being offline, until a later search can read it.
  */
-export function ftsTokens(text: string): ReadonlyArray<string> {
-	return text
-		.normalize("NFD")
-		.replace(/\p{M}/gu, "")
-		.toLowerCase()
-		.split(/[^\p{L}\p{N}'-]+/u)
-		.filter((token) => token.length > 0);
+export function lazyShardWords(
+	read: () => Promise<Uint8Array | undefined>,
+	shardCount: number,
+): () => Promise<ShardWords> {
+	let table: Promise<ShardWords> | undefined;
+	return async () => {
+		table ??= read().then((bytes) =>
+			bytes === undefined ? NO_WORDS : parseShardWords(bytes, shardCount),
+		);
+		try {
+			return await table;
+		} catch (error) {
+			table = undefined;
+			if (error instanceof NetworkError) {
+				return NO_WORDS;
+			}
+			throw error;
+		}
+	};
 }
 
 /**

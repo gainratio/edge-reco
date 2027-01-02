@@ -40,24 +40,24 @@ def _products_matching(shard: bytes, word: str) -> int:
 def test_the_file_is_the_bytes_the_browser_reads() -> None:
     """The browser's ``shardWords.test.ts`` pins these same bytes."""
     table = build_shard_words([_shard("Brass Kettle", "Kettle"), _shard("Brass Lamp")])
-    assert table == b"\nbrass\nkettle\nlamp\0" + bytes([16, 8, 8, 8, 16, 0, 0, 8])
+    assert table == b"\nbrass\nkettle\nlamp\0" + bytes([132, 128, 128, 128, 132, 0, 0, 128])
 
 
-def test_a_cell_grows_by_eight_each_time_the_count_doubles() -> None:
+def test_a_cell_starts_at_128_and_grows_by_four_each_time_the_count_doubles() -> None:
     shards = [_shard(*["Kettle"] * count) for count in (1, 2, 3, 4, 64)]
-    assert _read(build_shard_words(shards), len(shards))["kettle"] == (8, 16, 21, 24, 56)
+    assert _read(build_shard_words(shards), len(shards))["kettle"] == (128, 132, 134, 136, 152)
 
 
 def test_the_empty_word_counts_every_product() -> None:
     shards = [_shard("Kettle", "Lamp", "Mug", "Rug"), _shard("Lamp")]
-    assert _read(build_shard_words(shards), 2)[""] == (24, 8)
+    assert _read(build_shard_words(shards), 2)[""] == (136, 128)
 
 
 def test_an_empty_shard_holds_no_word() -> None:
     shards = [_shard(), _shard("Kettle")]
     with np.errstate(all="raise"):
         table = build_shard_words(shards)
-    assert _read(table, 2) == {"": (0, 8), "kettle": (0, 8)}
+    assert _read(table, 2) == {"": (0, 128), "kettle": (0, 128)}
 
 
 def test_words_are_split_as_the_shards_own_keyword_index_splits_them() -> None:
