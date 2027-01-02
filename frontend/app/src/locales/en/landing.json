@@ -10,7 +10,7 @@
 		"launch": "Try it: search {{products}} products",
 		"source": "See the code on GitHub"
 	},
-	"demoNote": "It’s a pretend store: nothing is for sale, and you don’t need an account. Opening it downloads {{opening}}, and your first search about {{firstSearch}} more.",
+	"demoNote": "It’s a pretend store: nothing is for sale, and you don’t need an account. Your first search downloads more than {{model}}, so it takes longer than the ones after it.",
 	"example": {
 		"label": "Example from the demo store",
 		"typed": "A shopper types",
@@ -20,23 +20,18 @@
 		"cost": "Charge for this search: $0"
 	},
 	"metrics": {
-		"title": "What it costs and how fast it is",
-		"when": "Timed on edge-reco.com on {{date}}, with a fast computer and connection. A phone or a slow connection takes longer.",
+		"title": "In numbers",
 		"cost": {
 			"label": "for each search",
-			"sub": "No search server, so no fee. You still pay for web hosting."
+			"sub": "There is no search server, so there is no fee. You still pay for web hosting."
 		},
 		"catalog": {
 			"label": "products to search",
-			"sub": "In {{categories}} departments of the pretend store."
+			"sub": "In {{categories}} departments of the pretend store. The whole product list takes up {{bundle}} on a web host."
 		},
-		"newSearch": {
-			"label": "seconds for a new search",
-			"sub": "The first one takes {{first}} seconds, while the browser downloads what it needs."
-		},
-		"opening": {
-			"label": "seconds to open the store",
-			"sub": "That’s a first visit. It takes {{again}} seconds when you come back."
+		"backendCalls": {
+			"label": "searches sent to a server",
+			"sub": "What shoppers type stays in their own browser."
 		}
 	},
 	"gains": {
@@ -72,37 +67,30 @@
 	"limits": {
 		"title": "Before you use it",
 		"developer": "You need a developer. EdgeReco is free software that you build into your own store. There is nothing to sign up for.",
-		"downloads": "Opening the demo store downloads {{opening}}, and the first search about {{firstSearch}} more. Check what your web host charges for downloads.",
+		"downloads": "Shoppers download files, so that their own device can do the searching. In the demo store, the first search alone downloads more than {{model}}. Check what your web host charges for downloads.",
 		"publicList": "Anyone can download your product list, so leave out anything you want to keep private.",
-		"noDashboard": "There is no screen for moving products up by hand. A developer changes the order in a settings file.",
+		"noDashboard": "There is no screen for moving products up by hand. A developer can change how results are ordered, in a settings file.",
 		"thisBrowser": "Suggestions only know what a shopper did in this browser. They don’t follow the shopper to another phone or computer.",
-		"privateWindow": "In a private window, Safari doesn’t let the store save its files. Shoppers there search a starter list of {{starter}} products instead of all of them."
+		"privateWindow": "In a private window, Safari doesn’t let the store save its files. Shoppers there search a short starter list instead of all your products."
 	},
 	"measured": {
-		"title": "How we measured this",
-		"intro": "We opened edge-reco.com on {{date}} with {{browser}}: {{runs}} first visits and {{runs}} return visits, on a fast computer and connection. Each time below is the middle one of those runs.",
+		"title": "What we measured",
+		"speedTitle": "Speed and memory",
+		"speedIntro": "We timed edge-reco.com on {{date}} with a fast computer and connection: at least five first visits and five return visits. Each number is the middle one. A phone or a slow connection takes longer.",
 		"speed": {
-			"opening": "First visit: from the click to the first products",
-			"return": "The same when you come back",
-			"firstSearch": "First search, which also downloads the search model",
-			"newSearch": "A search with new words",
-			"repeatSearch": "The same words again",
-			"openingDownload": "Downloaded to open the store",
-			"firstSearchDownload": "Downloaded for the first search",
-			"wholeCatalog": "The whole product list on the web host. No visit needs all of it.",
-			"memory": "Memory of the page itself (JS heap in Chromium). The search engine’s own memory comes on top and isn’t counted here.",
-			"serverCalls": "Requests that told a server what was typed"
+			"coldStart": "Opening the store for the first time. Coming back takes about {{warm}}.",
+			"latency": "The search itself, in a browser that has made the same search before. New words take longer, because the browser first downloads the products for them.",
+			"heap": "Memory of the page itself (JS heap in Chromium). The search engine’s own memory comes on top and isn’t counted here."
 		},
 		"qualityTitle": "How good the results are",
 		"qualityIntro": "We asked {{queries}} everyday questions of a separate, much smaller list of made-up products, where the right answers are known. They were not asked of the {{products}}-product store. Scored with {{scorer}}.",
 		"quality": {
-			"precision": "Of the first {{k}} results, how many fit the question (Precision@{{k}})",
-			"recall": "Of all products that fit, how many are in the first {{k}} (Recall@{{k}}). {{most}} is the most that {{k}} places can hold, so this is {{share}} of it.",
-			"f1": "Both of the above in one number, for {{k}} places (F1@{{k}}). The most possible is {{most}}.",
-			"ndcg": "How well the best ones come first, out of 1 (nDCG@{{k}}). Likely between {{low}} and {{high}}.",
-			"mrr": "How high the first right result is, out of 1 (MRR)",
-			"map": "Right results over the whole list, out of 1 (MAP)",
-			"negatives": "Of {{asked}} questions with no right answer, how many still filled a page of results"
+			"precision": "Of the first {{k}} results, how many fit the question (Precision@{{k}}). For the first {{k24}} it is {{p24}}.",
+			"recall": "Of all products that fit, the first {{k24}} results can hold at most {{ceiling}}. They hold {{r24}}, which is this share of it (Recall@{{k24}}).",
+			"f1": "Both of the above in one number (F1@{{k24}}). The most possible is {{ceiling}}, so this is {{shareOfCeiling}} of it.",
+			"ndcg": "How well the best ones come first, out of 1 (nDCG@{{k}}). Likely between {{ciLow}} and {{ciHigh}}.",
+			"mrr": "How high up the first right result is, out of 1 (MRR). Counting every right result, it is {{map}} (MAP).",
+			"negatives": "Questions with no right answer that still got a full page of results. {{empty}} questions with a right answer got no results."
 		}
 	}
 }

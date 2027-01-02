@@ -25,7 +25,7 @@
 		"gen-og-card": "node scripts/gen-og-card.mjs",
 		"preview": "vite preview",
 		"verify:i18n": "node scripts/verify-i18n.mjs",
-		"measure:live": "node scripts/measure-live-boot.mjs && biome format --write src/metrics/live-measurement.json"
+		"measure:live": "node scripts/measure-live-boot.mjs"
 	},
 	"dependencies": {
 		"@gainratio/browser": "^0.4.7",

@@ -9,14 +9,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **A front page anybody can read.** People told us the first screen was confusing. It now
   says what EdgeReco does in plain words, and its card shows one real search from the demo
   store: the words typed and the first three products found. A browser test makes the same
-  search and fails when the store shows something else. Four numbers stay in view; all the
-  others are one click away under "How we measured this". The page title, description, share
+  search and fails when the store shows something else. Three numbers stay in view, and no
+  speed among them; the recorded speeds and the quality scores are one click away under
+  "What we measured", with the date of the recording. The page title, description, share
   picture, llms.txt, the text without JavaScript and the footer follow, and a test checks
   that they all start with the same sentence.
-- **Times come from a stopwatch in the page.** `pnpm run measure:live` now makes five first
-  visits and five return visits to edge-reco.com and times each one from the click or the
-  last key to the products on the screen. It also records what each part of a visit
-  downloads, and that no request carried the words typed.
 
 ### Fixed
 - **Three things on the front page were not true.** It said that stores can send recorded

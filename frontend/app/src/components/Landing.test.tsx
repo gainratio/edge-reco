@@ -5,17 +5,17 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	CATALOG_PRODUCTS,
-	LANDING_MEASURED_ON,
-	LANDING_METRICS,
-	QUALITY_FIGURES,
-	SPEED_FIGURES,
+	FRONT_TILES,
+	LANDING_QUALITY_METRICS,
+	MODEL_DOWNLOAD,
+	RECORDED_METRICS,
 } from "../metrics/landing-figures";
 import { Landing } from "./Landing";
 import { LANDING_EXAMPLE } from "./landingExample";
 
 afterEach(cleanup);
 
-/** Everything a visitor reads without opening "How we measured this". */
+/** Everything a visitor reads without opening "What we measured". */
 function visibleText(): string {
 	const page = screen.getByRole("main").cloneNode(true) as HTMLElement;
 	for (const details of page.querySelectorAll("details")) {
@@ -67,16 +67,21 @@ describe("Landing", () => {
 		expect(text).not.toMatch(/any product by|different products|unique/i);
 	});
 
-	it("shows four figures, each from the recorded measurement or the catalog", () => {
+	it("shows what a search costs, how many products, and what is sent away", () => {
 		render(<Landing onLaunch={() => {}} />);
-		const tiles = document.querySelectorAll(".metric-tile");
-		expect(tiles).toHaveLength(4);
-		LANDING_METRICS.forEach(({ num }, index) => {
-			expect(tiles[index]).toHaveTextContent(num);
-		});
-		// A time without a date and a machine is an advert, not a measurement.
-		expect(visibleText()).toContain(LANDING_MEASURED_ON);
-		expect(visibleText()).toMatch(/fast computer and connection/i);
+		const tiles = [...document.querySelectorAll(".metric-tile")];
+		expect(tiles.map((tile) => tile.firstChild?.textContent)).toEqual([
+			"$0",
+			"1,000,000",
+			"0",
+		]);
+		expect(tiles).toHaveLength(FRONT_TILES.length);
+	});
+
+	// Nothing is timed while you read this page, so a speed in view would be an advert.
+	it("states no speed outside the box that says when it was measured", () => {
+		render(<Landing onLaunch={() => {}} />);
+		expect(visibleText()).not.toMatch(/\d\s?(ms|s|seconds?)\b/i);
 	});
 
 	it("shows a real example: the words typed and the three products found", () => {
@@ -110,12 +115,14 @@ describe("Landing", () => {
 		render(<Landing onLaunch={() => {}} />);
 		const limits = screen.getByRole("region", { name: /before you use it/i });
 		expect(limits).toHaveTextContent(/developer/i);
-		expect(limits).toHaveTextContent(/first search.*more/i);
+		expect(limits).toHaveTextContent(
+			new RegExp(`first search.*more than ${MODEL_DOWNLOAD}`),
+		);
 		expect(limits).toHaveTextContent(/anyone can download your product list/i);
 		expect(limits).toHaveTextContent(/no screen for moving products/i);
 		expect(limits).toHaveTextContent(/this browser/i);
 		// Visitors to whom the page must not promise the whole million.
-		expect(limits).toHaveTextContent(/private window, Safari.*504 products/i);
+		expect(limits).toHaveTextContent(/private window, Safari.*starter list/i);
 	});
 
 	// Offline, a store that was opened but never searched cannot search: the part
@@ -135,16 +142,20 @@ describe("Landing", () => {
 		expect(screen.getByText(/never sent to a server/)).toBeInTheDocument();
 	});
 
-	it("keeps every measured figure, one click away", () => {
+	it("keeps every measured figure one click away, with its date", () => {
 		render(<Landing onLaunch={() => {}} />);
-		const details = screen.getByText("How we measured this").closest("details");
+		const details = screen.getByText("What we measured").closest("details");
 		if (details === null) throw new Error("the figures have no details box");
 		expect(details).not.toHaveAttribute("open");
-		for (const { value } of [...SPEED_FIGURES, ...QUALITY_FIGURES]) {
-			expect(details).toHaveTextContent(value);
+		expect(details).toHaveTextContent("November 15, 2026");
+		expect(details).toHaveTextContent(/fast computer and connection/i);
+		for (const { num } of [...RECORDED_METRICS, ...LANDING_QUALITY_METRICS]) {
+			expect(details).toHaveTextContent(num);
 		}
 		// The names an engineer would look for stay next to the plain words.
 		for (const term of [
+			"~1.5 s",
+			"97.4%",
 			"Precision@10",
 			"Recall@24",
 			"F1@24",

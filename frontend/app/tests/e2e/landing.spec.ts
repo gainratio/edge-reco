@@ -127,7 +127,7 @@ test("the front page never widens a phone, with its figures open", async ({
 	page,
 }) => {
 	await page.goto("/");
-	await page.getByText("How we measured this").click();
+	await page.getByText("What we measured").click();
 	await expect(page.getByText("How good the results are")).toBeVisible();
 	await expectNoSidewaysScroll(page);
 });

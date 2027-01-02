@@ -2,12 +2,9 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
 	CATALOG_PRODUCTS,
-	FIRST_SEARCH_DOWNLOAD,
-	LANDING_MEASURED_ON,
-	LANDING_METRICS,
-	OPENING_DOWNLOAD,
+	FRONT_TILES,
+	MODEL_DOWNLOAD,
 	type RepresentativeMetric,
-	STARTER_PRODUCTS,
 } from "../metrics/landing-figures";
 import { ExampleSearch } from "./ExampleSearch";
 import { MeasuredFigures } from "./MeasuredFigures";
@@ -38,12 +35,10 @@ const LIMITS = [
 	"privateWindow",
 ] as const;
 
-/** The counts and sizes that the page's sentences fill in. */
+/** The count and the size that the page's sentences fill in. */
 const AMOUNTS = {
 	products: CATALOG_PRODUCTS.toLocaleString("en-US"),
-	starter: STARTER_PRODUCTS,
-	opening: OPENING_DOWNLOAD,
-	firstSearch: FIRST_SEARCH_DOWNLOAD,
+	model: MODEL_DOWNLOAD,
 } as const;
 
 interface SectionProps {
@@ -122,8 +117,8 @@ function Hero({ onLaunch }: LandingProps) {
 
 /**
  * The front page: what EdgeReco does, one real search, and what it costs. It starts
- * nothing itself. The button calls back, and only then does App open the store, so
- * every number here comes from a recording (see metrics/landing-figures.ts).
+ * nothing itself: the button calls back, and only then does App open the store. Every
+ * number comes from metrics/landing-figures.ts.
  */
 export function Landing({ onLaunch }: LandingProps) {
 	const { t } = useTranslation("landing");
@@ -133,11 +128,8 @@ export function Landing({ onLaunch }: LandingProps) {
 				<Hero onLaunch={onLaunch} />
 
 				<Section id="metrics">
-					<p className="landing__when">
-						{t("metrics.when", { date: LANDING_MEASURED_ON })}
-					</p>
 					<div className="landing__tiles">
-						{LANDING_METRICS.map((metric) => (
+						{FRONT_TILES.map((metric) => (
 							<MetricTile key={metric.id} {...metric} />
 						))}
 					</div>

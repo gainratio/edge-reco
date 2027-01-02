@@ -26,9 +26,9 @@ const CASES = [
 		strings: [
 			"Try it: search 1,000,000 products",
 			"Many search services charge for every search",
-			"Timed on edge-reco.com",
+			"searches sent to a server",
 			"How it works",
-			"How we measured this",
+			"What we measured",
 		],
 	},
 ];

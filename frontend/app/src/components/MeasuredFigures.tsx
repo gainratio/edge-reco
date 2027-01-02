@@ -2,36 +2,46 @@ import { useTranslation } from "react-i18next";
 import {
 	CATALOG_PRODUCTS,
 	LANDING_MEASURED_ON,
-	MEASURED_BROWSER,
-	MEASURED_RUNS,
-	type MeasuredFigure,
-	QUALITY_FIGURES,
+	LANDING_QUALITY_METRICS,
 	QUALITY_NATURAL_QUERIES,
 	QUALITY_SCORER,
-	SPEED_FIGURES,
+	RECORDED_METRICS,
+	type RepresentativeMetric,
 } from "../metrics/landing-figures";
+
+/** The day of the recording, written the way people write a date. */
+const MEASURED_DAY = new Date(LANDING_MEASURED_ON).toLocaleDateString("en-US", {
+	dateStyle: "long",
+	timeZone: "UTC",
+});
+
+/** "97.4%", but "1.5 s". */
+function withUnit({ num, unit }: RepresentativeMetric): string {
+	if (unit === undefined) return num;
+	return unit === "%" ? `${num}%` : `${num} ${unit}`;
+}
 
 interface FigureListProps {
 	/** Where the words for these figures live: `measured.<list>.<id>`. */
 	readonly list: "speed" | "quality";
-	readonly figures: readonly MeasuredFigure[];
+	readonly figures: readonly RepresentativeMetric[];
 }
 
 function FigureList({ list, figures }: FigureListProps) {
 	const { t } = useTranslation("landing");
 	return (
 		<dl className="landing__figures">
-			{figures.map(({ id, value, vars }) => (
-				<div key={id} className="landing__figure">
-					<dt>{t(`measured.${list}.${id}`, { ...vars })}</dt>
-					<dd>{value}</dd>
+			{figures.map((figure) => (
+				<div key={figure.id} className="landing__figure">
+					<dt>{t(`measured.${list}.${figure.id}`, { ...figure.vars })}</dt>
+					<dd>{withUnit(figure)}</dd>
 				</div>
 			))}
 		</dl>
 	);
 }
 
-/** Every number behind the page, closed until somebody wants to check them. */
+/** Every measured number, closed until somebody wants to check them. */
 export function MeasuredFigures() {
 	const { t } = useTranslation("landing");
 	return (
@@ -39,14 +49,9 @@ export function MeasuredFigures() {
 			<summary>
 				<h2 className="landing__section-title">{t("measured.title")}</h2>
 			</summary>
-			<p>
-				{t("measured.intro", {
-					date: LANDING_MEASURED_ON,
-					browser: MEASURED_BROWSER,
-					runs: MEASURED_RUNS,
-				})}
-			</p>
-			<FigureList list="speed" figures={SPEED_FIGURES} />
+			<h3>{t("measured.speedTitle")}</h3>
+			<p>{t("measured.speedIntro", { date: MEASURED_DAY })}</p>
+			<FigureList list="speed" figures={RECORDED_METRICS} />
 			<h3>{t("measured.qualityTitle")}</h3>
 			<p>
 				{t("measured.qualityIntro", {
@@ -55,7 +60,7 @@ export function MeasuredFigures() {
 					scorer: QUALITY_SCORER,
 				})}
 			</p>
-			<FigureList list="quality" figures={QUALITY_FIGURES} />
+			<FigureList list="quality" figures={LANDING_QUALITY_METRICS} />
 		</details>
 	);
 }
