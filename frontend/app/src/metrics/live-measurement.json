@@ -1,19 +1,29 @@
 {
-	"schema": "edgereco.live-measurement/v1",
-	"measuredAt": "2026-11-15T22:23:43.725Z",
+	"schema": "edgereco.live-measurement/v2",
+	"measuredAt": "2027-01-02T02:31:17.231Z",
 	"target": "https://edge-reco.com/",
-	"deployedCommit": "eb36718c2c5042f18f207fdafebf99b12ddd3c08",
-	"browser": "Chromium 153.0.8010.12, headless, fresh profile per cold run",
+	"deployedCommit": "bc7e63a5ab578233697ae9fe876ba41decd5bbb4",
+	"browser": "Chromium 153.0.8010.12",
 	"machine": "darwin arm64, unthrottled network",
+	"machineLoad": [57.8, 70.2],
 	"command": "cd frontend/app && pnpm run measure:live",
-	"coldStartMs": [1872.8, 1295.6, 1641.3, 1541.4, 1456.6],
-	"warmStartMs": [462.2, 441.4, 456.6, 412.7, 365.6],
-	"searchP50Ms": [836, 177.1, 176.7, 179, 176.9],
-	"heapMb": [11.3, 11.3, 11.3, 11.3, 11.3],
-	"firstVisitDownloadMb": {
+	"openingMs": [1665.8],
+	"returnMs": [661.7],
+	"firstSearchMs": [2830.9],
+	"newSearchMs": [740],
+	"repeatSearchMs": [600.2],
+	"heapMb": [12.1],
+	"openingDownloadMb": {
 		"other": 0.4,
 		"appCode": 1,
-		"signedBundle": 2
+		"productList": 2
 	},
-	"embeddingModelMb": 23.7
+	"firstSearchDownloadMb": {
+		"other": 0,
+		"appCode": 0,
+		"productList": 1.2,
+		"searchModel": 23.2,
+		"modelRuntime": 5.3
+	},
+	"askedAServer": 0
 }

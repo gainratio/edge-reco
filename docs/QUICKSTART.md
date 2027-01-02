@@ -98,7 +98,7 @@ docker compose up --build
 
 Then open **http://localhost:5174** manually — unlike `poe demo`, this path does not
 auto-open a browser. Once the tab loads (either path) you'll see the intro landing
-page — click **Launch the live demo** to watch the boot screen step through:
+page — click **Try it: search 1,000,000 products** to watch the boot screen step through:
 
 1. *Syncing the signed bundle* — pulled from the Caddy edge (`:8081` on the
    Docker-only path; `poe demo` allocates a free port per run).

@@ -7,6 +7,11 @@ import { expect, type Page, test } from "@playwright/test";
 import { MODEL_FILES, MODEL_ID } from "../../scripts/download-model.mjs";
 
 const CARD = "main article.card button.card__overlay";
+/**
+ * The button that opens the store. A rollback puts the release before this one back
+ * online and runs this check on it, so for one release the old name counts too.
+ */
+const LAUNCH = /^(Try it: search 1,000,000 products|▶ Launch the live demo)$/;
 const BASE_URL = process.env.LIVE_BASE_URL ?? "https://edge-reco.com";
 const ORIGIN = new URL(BASE_URL).origin;
 const EXPECTED_SHA = process.env.EXPECTED_SHA ?? "";
@@ -132,7 +137,7 @@ test("fresh visitor completes the backend-free signed storefront journey", {
 	});
 
 	await page.goto("/");
-	await page.getByRole("button", { name: "▶ Launch the live demo" }).click();
+	await page.getByRole("button", { name: LAUNCH }).click();
 	await expect(page.locator(CARD).first()).toBeVisible();
 	await page.getByRole("searchbox", { name: "Search products" }).fill("shirt");
 	await expect(page.locator(CARD).first()).toBeVisible();

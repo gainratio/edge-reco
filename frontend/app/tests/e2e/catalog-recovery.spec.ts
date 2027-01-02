@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { LAUNCH } from "../launch";
 
 /**
  * Stuck returning shopper → explicit "Clear cached catalog and retry".
@@ -31,7 +32,6 @@ import { expect, type Page, test } from "@playwright/test";
  * download gates the run.
  */
 
-const LAUNCH = "▶ Launch the live demo";
 const PRODUCT_CARD = "main article.card button.card__overlay";
 const CLEAR = "Clear cached catalog and retry";
 const CONFIRM = "Yes, clear and retry";

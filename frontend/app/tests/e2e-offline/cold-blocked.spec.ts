@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { LAUNCH } from "../launch";
 
 /**
  * The COLD / BLOCKED-CDN boot proof (house standard §8.1b), on the MINIFIED
@@ -68,7 +69,7 @@ test("cold boot with HF + jsDelivr blocked: model loads from /models/, search wo
 	await page.goto("/");
 
 	// Launch the live demo: real sync + REAL model load (no embedder stub here).
-	await page.getByRole("button", { name: "▶ Launch the live demo" }).click();
+	await page.getByRole("button", { name: LAUNCH }).click();
 	const cards = page.locator(PRODUCT_CARD);
 	await expect(cards.first()).toBeVisible({ timeout: 180_000 });
 	expect(await cards.count()).toBeGreaterThanOrEqual(3);

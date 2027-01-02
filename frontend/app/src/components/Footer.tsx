@@ -3,10 +3,10 @@ import attribution from "../catalog-attribution.json";
 
 /**
  * Small, always-visible site footer. Anchors the site's internal links: it states
- * plainly that EdgeReco is open source and runs on-device, points at the GitHub
- * repos and the entity pages (/edgeproc, /faq) so both shoppers and crawlers can
- * follow the link graph, and keeps the honest disclaimers (Nimbus is a fictional
- * demo store; catalog-attribution.json says where its products come from).
+ * plainly that EdgeReco is open source and runs in the browser, points at the GitHub
+ * repos and the pages about it (/edgeproc, /faq) so both shoppers and crawlers can
+ * follow the links, and keeps the honest disclaimers (nothing in the demo store is for
+ * sale; catalog-attribution.json says where its products come from).
  *
  * It also carries the only outbound edges this site has: aml-filter.com and
  * almamesh.com are separate domains by the same maintainer, and until these links
@@ -14,9 +14,8 @@ import attribution from "../catalog-attribution.json";
  * edge-reco.com's pages sat crawled-but-not-indexed. A crawler follows an
  * `<a href>`; it does not follow a sitemap into a domain nobody links to.
  *
- * Brand words (EdgeReco, Nimbus) and the bare repo-slug link text (edge-reco) stay
- * literal — they are not localized — while every surrounding sentence resolves from
- * the `common` i18n namespace.
+ * The name EdgeReco stays literal. Every other word comes from the `common` i18n
+ * namespace.
  */
 export function Footer() {
 	const { t } = useTranslation("common");
@@ -55,20 +54,13 @@ export function Footer() {
 				</a>
 			</nav>
 			<p className="nimbus-footer__line nimbus-footer__line--muted">
-				{t("footer.demoBefore")}{" "}
-				<a
-					className="nimbus-footer__link"
-					href="https://github.com/gainratio/edge-reco"
-				>
-					edge-reco
-				</a>{" "}
-				{t("footer.demoAfter")}
+				{t("footer.demo")}
 			</p>
 			<p className="nimbus-footer__line nimbus-footer__line--muted">
 				{t("footer.attribution", { statement: attribution.statement })}
 			</p>
 			<p className="nimbus-footer__line nimbus-footer__line--muted nimbus-footer__line--lead">
-				{t("footer.moreLead")}
+				{t("footer.moreLabel")}
 			</p>
 			<nav className="nimbus-footer__links" aria-label={t("footer.moreLabel")}>
 				<a

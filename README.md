@@ -58,7 +58,7 @@ pricing hurts most.
 
 ## Try it
 
-1. Open [edge-reco.com](https://edge-reco.com) and click **Launch the live demo**. This
+1. Open [edge-reco.com](https://edge-reco.com) and click **Try it: search 1,000,000 products**. This
    opens the EdgeReco demo store with 1,000,000 products across 12 departments. The
    first launch syncs the centroid router and home shard into OPFS, fetches probed shards
    on demand, and loads the small language model on the first semantic search, so give it
@@ -161,7 +161,7 @@ pnpm -F frontend run build:pages
 pnpm -F frontend exec vite preview
 ```
 
-Open http://localhost:4173 and click **Launch the live demo**. On a fresh clone the
+Open http://localhost:4173 and click **Try it: search 1,000,000 products**. On a fresh clone the
 install took 12 seconds and the build 17 seconds. The build downloads the language model
 and its runtime once and checks each against a pinned fingerprint.
 

@@ -35,6 +35,9 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
+/** The button on the front page that opens the store. */
+const LAUNCH = { name: /^Try it: search/ };
+
 const CLEAR = "Clear cached catalog and retry";
 
 const CONFIRM = "Yes, clear and retry";
@@ -69,34 +72,28 @@ describe("App launch gate", () => {
 		).not.toBeInTheDocument();
 	});
 
-	it("renders the global site footer (with the EdgeProc substrate link) on every view", () => {
+	it("renders the global site footer (with the link to EdgeProc) on every view", () => {
 		render(<App />);
 		// The Landing is shown first; the persistent footer renders beneath it,
 		// so the open-source / entity links are reachable from every view.
 		expect(
-			screen.getByRole("link", { name: /EdgeProc substrate/i }),
+			screen.getByRole("link", { name: "EdgeProc on GitHub" }),
 		).toHaveAttribute("href", "https://github.com/gainratio/edge-proc");
 	});
 
 	it("shows the Landing first and does NOT boot the engine", () => {
 		render(<App />);
-		expect(
-			screen.getByRole("button", { name: /Launch the live demo/i }),
-		).toBeInTheDocument();
+		expect(screen.getByRole("button", LAUNCH)).toBeInTheDocument();
 		expect(bootstrap).not.toHaveBeenCalled();
 	});
 
 	it("boots the engine only after Launch is clicked", async () => {
 		render(<App />);
 		expect(bootstrap).not.toHaveBeenCalled();
-		await userEvent.click(
-			screen.getByRole("button", { name: /Launch the live demo/i }),
-		);
+		await userEvent.click(screen.getByRole("button", LAUNCH));
 		expect(bootstrap).toHaveBeenCalledTimes(1);
 		// engine pending -> boot screen, landing gone
-		expect(
-			screen.queryByRole("button", { name: /Launch the live demo/i }),
-		).not.toBeInTheDocument();
+		expect(screen.queryByRole("button", LAUNCH)).not.toBeInTheDocument();
 	});
 
 	it("resumes an in-tab launch after a service-worker reload", () => {
@@ -105,17 +102,13 @@ describe("App launch gate", () => {
 		render(<App />);
 
 		expect(bootstrap).toHaveBeenCalledTimes(1);
-		expect(
-			screen.queryByRole("button", { name: /Launch the live demo/i }),
-		).not.toBeInTheDocument();
+		expect(screen.queryByRole("button", LAUNCH)).not.toBeInTheDocument();
 	});
 
 	it("mounts the Storefront once the engine boot resolves", async () => {
 		bootstrap.mockReturnValueOnce(Promise.resolve());
 		render(<App />);
-		await userEvent.click(
-			screen.getByRole("button", { name: /Launch the live demo/i }),
-		);
+		await userEvent.click(screen.getByRole("button", LAUNCH));
 		expect(await screen.findByText("storefront")).toBeInTheDocument();
 	});
 
@@ -126,9 +119,7 @@ describe("App launch gate", () => {
 			)
 			.mockImplementationOnce(() => Promise.resolve());
 		render(<App />);
-		await userEvent.click(
-			screen.getByRole("button", { name: /Launch the live demo/i }),
-		);
+		await userEvent.click(screen.getByRole("button", LAUNCH));
 		expect(await screen.findByText("origin unreachable")).toBeInTheDocument();
 
 		await userEvent.click(screen.getByRole("button", { name: "Retry" }));
@@ -139,9 +130,7 @@ describe("App launch gate", () => {
 		vi.spyOn(console, "error").mockImplementation(() => {});
 		bootstrap.mockImplementation(() => Promise.reject(rollbackRefusal()));
 		render(<App />);
-		await userEvent.click(
-			screen.getByRole("button", { name: /Launch the live demo/i }),
-		);
+		await userEvent.click(screen.getByRole("button", LAUNCH));
 		expect(
 			await screen.findByRole("button", { name: CLEAR }),
 		).toBeInTheDocument();
@@ -161,9 +150,7 @@ describe("App launch gate", () => {
 			.mockImplementationOnce(() => Promise.reject(integrityRefusal()))
 			.mockImplementationOnce(() => Promise.resolve());
 		render(<App />);
-		await userEvent.click(
-			screen.getByRole("button", { name: /Launch the live demo/i }),
-		);
+		await userEvent.click(screen.getByRole("button", LAUNCH));
 		await userEvent.click(await screen.findByRole("button", { name: CLEAR }));
 
 		expect(await screen.findByText("storefront")).toBeInTheDocument();
@@ -182,9 +169,7 @@ describe("App launch gate", () => {
 			Promise.reject(new Error("engine worker could not start")),
 		);
 		render(<App />);
-		await userEvent.click(
-			screen.getByRole("button", { name: /Launch the live demo/i }),
-		);
+		await userEvent.click(screen.getByRole("button", LAUNCH));
 		await userEvent.click(await screen.findByRole("button", { name: CLEAR }));
 
 		expect(
@@ -200,9 +185,7 @@ describe("App launch gate", () => {
 			Promise.reject(new Error("origin unreachable")),
 		);
 		render(<App />);
-		await userEvent.click(
-			screen.getByRole("button", { name: /Launch the live demo/i }),
-		);
+		await userEvent.click(screen.getByRole("button", LAUNCH));
 		expect(await screen.findByText("origin unreachable")).toBeInTheDocument();
 		expect(
 			screen.queryByRole("button", { name: CLEAR }),
@@ -215,9 +198,7 @@ describe("App launch gate", () => {
 			.mockImplementationOnce(() => Promise.reject(rollbackRefusal()))
 			.mockImplementationOnce(() => Promise.resolve());
 		render(<App />);
-		await userEvent.click(
-			screen.getByRole("button", { name: /Launch the live demo/i }),
-		);
+		await userEvent.click(screen.getByRole("button", LAUNCH));
 		expect(
 			await screen.findByText(/someone is tampering/i),
 		).toBeInTheDocument();
@@ -235,20 +216,14 @@ describe("App launch gate", () => {
 	it("returns to Landing via Overview and resumes the warm Storefront without rebooting", async () => {
 		bootstrap.mockReturnValueOnce(Promise.resolve());
 		render(<App />);
-		await userEvent.click(
-			screen.getByRole("button", { name: /Launch the live demo/i }),
-		);
+		await userEvent.click(screen.getByRole("button", LAUNCH));
 		expect(await screen.findByText("storefront")).toBeInTheDocument();
 		expect(bootstrap).toHaveBeenCalledTimes(1);
 
 		await userEvent.click(screen.getByRole("button", { name: "Overview" }));
-		expect(
-			screen.getByRole("button", { name: /Launch the live demo/i }),
-		).toBeInTheDocument();
+		expect(screen.getByRole("button", LAUNCH)).toBeInTheDocument();
 
-		await userEvent.click(
-			screen.getByRole("button", { name: /Launch the live demo/i }),
-		);
+		await userEvent.click(screen.getByRole("button", LAUNCH));
 		expect(await screen.findByText("storefront")).toBeInTheDocument();
 		expect(bootstrap).toHaveBeenCalledTimes(1);
 	});

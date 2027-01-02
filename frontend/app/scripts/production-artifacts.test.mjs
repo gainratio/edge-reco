@@ -36,6 +36,13 @@ const PUBLIC_REPOS = [
 	"almamesh",
 	"ci",
 ];
+/**
+ * ONE sentence says what EdgeReco is, word for word, wherever a stranger may meet it
+ * first: a search result, a shared link, an AI assistant, a browser without JavaScript.
+ */
+const WHAT_IT_IS =
+	"A product search for online stores that runs in the shopper's own browser, so there is no charge per search.";
+
 /** gainratio is canonical for every public repo, `ci` included. */
 const ORG = "https://github.com/gainratio";
 const MAINTAINER = "https://github.com/hseshadr";
@@ -111,6 +118,23 @@ function crawlText(document) {
 	return document.body.textContent.replace(/\s+/gu, " ").trim();
 }
 
+/** A curly apostrophe or a line break does not make it another sentence. */
+function plain(text) {
+	return text.replaceAll("’", "'").replace(/\s+/gu, " ").trim();
+}
+
+function softwareApplication(document) {
+	const raw = document.querySelector(
+		'script[type="application/ld+json"]',
+	)?.textContent;
+	assert.ok(raw, "missing JSON-LD in index.html");
+	const app = JSON.parse(raw)["@graph"].find(
+		(node) => node["@type"] === "SoftwareApplication",
+	);
+	assert.ok(app, "missing SoftwareApplication node in index.html JSON-LD");
+	return app;
+}
+
 function cspHash(script) {
 	const digest = createHash("sha256")
 		.update(script.textContent ?? "")
@@ -128,6 +152,46 @@ test("root exposes substantive crawlable product content", async () => {
 	assert.match(text, /signed catalog bundle/i);
 	assert.match(text, /BM25/i);
 	assert.match(text, /Reciprocal Rank Fusion/i);
+});
+
+test("every first meeting with EdgeReco starts with the same sentence", async () => {
+	const document = await htmlDocument("index.html");
+	const llms = await artifact("llms.txt");
+	const config = await readFile(join(APP_DIR, "vite.config.ts"), "utf8");
+	const openings = {
+		"meta description": content(document, 'meta[name="description"]'),
+		"og:description": content(document, 'meta[property="og:description"]'),
+		"twitter:description": content(
+			document,
+			'meta[name="twitter:description"]',
+		),
+		"JSON-LD description": softwareApplication(document).description,
+		"text without JavaScript":
+			document.querySelector("noscript p")?.textContent ?? "",
+		"llms.txt": llms.replace(/^# EdgeReco\n\n> /u, ""),
+		"installed app": config.match(/description:\s*"([^"]+)"/u)?.[1] ?? "",
+	};
+	for (const [place, text] of Object.entries(openings)) {
+		assert.equal(plain(text).slice(0, WHAT_IT_IS.length), WHAT_IT_IS, place);
+	}
+});
+
+test("a search result and a shared link lead with the million products", async () => {
+	const document = await htmlDocument("index.html");
+	const title = document.querySelector("title")?.textContent ?? "";
+	assert.match(title, /^EdgeReco: search 1 million products/u);
+	for (const selector of [
+		'meta[property="og:title"]',
+		'meta[name="twitter:title"]',
+	]) {
+		assert.equal(content(document, selector), title);
+	}
+	for (const selector of [
+		'meta[property="og:image:alt"]',
+		'meta[name="twitter:image:alt"]',
+	]) {
+		assert.match(content(document, selector), /1 million products/u);
+	}
 });
 
 test("production artifact exposes a verifiable source identity", async (t) => {
@@ -401,14 +465,7 @@ test("robots.txt and llms.txt keep AI crawlers and canonical sources accessible"
 });
 
 test("root SoftwareApplication JSON-LD exposes free-access offer and GainRatio publisher", async () => {
-	const document = await htmlDocument("index.html");
-	const raw = document.querySelector(
-		'script[type="application/ld+json"]',
-	)?.textContent;
-	assert.ok(raw, "missing JSON-LD in index.html");
-	const graph = JSON.parse(raw)["@graph"];
-	const app = graph.find((node) => node["@type"] === "SoftwareApplication");
-	assert.ok(app, "missing SoftwareApplication node in index.html JSON-LD");
+	const app = softwareApplication(await htmlDocument("index.html"));
 	assert.equal(app.isAccessibleForFree, true);
 	assert.deepEqual(app.offers, {
 		"@type": "Offer",

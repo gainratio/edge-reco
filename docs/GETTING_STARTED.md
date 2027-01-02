@@ -37,7 +37,7 @@ pnpm -F frontend run build:pages                       # 17 s, downloads the mod
 pnpm -F frontend exec vite preview
 ```
 
-Open http://localhost:4173, click **Launch the live demo**, and search for
+Open http://localhost:4173, click **Try it: search 1,000,000 products**, and search for
 `something for my aching back`. Success looks like this, from a Chromium run against that preview
 (synthetic catalog, 26 Sep 2026):
 

@@ -1,23 +1,21 @@
 {
 	"footer": {
 		"navLabel": "EdgeReco",
-		"thesis": "by gainratio is open source — and runs on your device. Search, ranking, and recommendations execute right in this browser tab, with no per-query backend.",
+		"thesis": "is free, open-source software by GainRatio. The search and the suggestions run in your own browser.",
 		"links": {
-			"projectPage": "Open-source project page",
+			"projectPage": "About EdgeReco",
 			"repo": "EdgeReco on GitHub",
-			"substrate": "EdgeProc substrate",
+			"substrate": "EdgeProc on GitHub",
 			"whatIs": "What is EdgeProc?",
-			"onDeviceSearch": "On-device search",
-			"faq": "FAQ",
-			"openSourceHub": "GainRatio Open-Source Hub",
-			"amlFilter": "AML-Filter — sanctions screening in the tab",
-			"almamesh": "AlmaMesh — a Python astrology engine in the tab",
-			"allRepos": "All repositories on GitHub"
+			"onDeviceSearch": "How the search works",
+			"faq": "Questions and answers",
+			"openSourceHub": "All our projects",
+			"amlFilter": "AML-Filter: check a name against the sanctions lists",
+			"almamesh": "AlmaMesh: your free Vedic birth chart",
+			"allRepos": "All our code on GitHub"
 		},
-		"moreLabel": "More from the same maintainer",
-		"moreLead": "Built the same way — the heavy work runs in your browser, not on a server:",
-		"demoBefore": "This fictional demo store is built to showcase",
-		"demoAfter": "— its entire search-and-recommend brain runs in this browser tab.",
+		"moreLabel": "More from GainRatio",
+		"demo": "This is a demo store, and nothing in it is for sale.",
 		"attribution": "Product data: {{statement}}"
 	}
 }

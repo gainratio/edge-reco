@@ -7,11 +7,17 @@ import landingCopy from "../locales/en/landing.json";
 import {
 	BUNDLE_SIZE,
 	CATALOG_PRODUCTS,
+	FIRST_SEARCH_DOWNLOAD,
 	LANDING_MEASURED_ON,
 	LANDING_METRICS,
-	LANDING_QUALITY_METRICS,
+	MEASURED_BROWSER,
+	MEASURED_RUNS,
+	OPENING_DOWNLOAD,
+	QUALITY_FIGURES,
 	QUALITY_NATURAL_QUERIES,
 	QUALITY_SCORER,
+	SPEED_FIGURES,
+	STARTER_PRODUCTS,
 } from "./landing-figures";
 import measurement from "./live-measurement.json";
 import relevance from "./relevance-measurement.json";
@@ -38,20 +44,54 @@ const dirBytes = (dir: string): number =>
  */
 const BUNDLE_SIZE_TOLERANCE = 0.1;
 
-const tile = (id: string) => {
-	const found = LANDING_METRICS.find((m) => m.id === id);
-	if (!found) throw new Error(`no landing tile with id "${id}"`);
+/** How many products a committed signed bundle says it holds. */
+const productCount = (bundle: string): number => {
+	const dir = join(repoRoot, "backend/examples", bundle);
+	const latest = JSON.parse(readFileSync(join(dir, "latest"), "utf8")) as {
+		manifest_hash: string;
+	};
+	const manifest = JSON.parse(
+		readFileSync(join(dir, "manifest", latest.manifest_hash), "utf8"),
+	) as {
+		files: ReadonlyArray<{
+			path: string;
+			chunks: ReadonlyArray<{ hash: string }>;
+		}>;
+	};
+	const meta = manifest.files.find((f) => f.path === "catalog_meta.json");
+	if (!meta) throw new Error(`catalog_meta.json missing from ${bundle}`);
+	const bytes = Buffer.concat(
+		meta.chunks.map(({ hash }) =>
+			zstdDecompressSync(readFileSync(join(dir, "chunk", hash))),
+		),
+	);
+	return (JSON.parse(bytes.toString("utf8")) as { product_count: number })
+		.product_count;
+};
+
+const byId = <T extends { readonly id: string }>(
+	list: readonly T[],
+	id: string,
+): T => {
+	const found = list.find((entry) => entry.id === id);
+	if (!found) throw new Error(`no figure with id "${id}"`);
 	return found;
 };
 
 /** Median of the raw runs, computed here rather than trusted from the source. */
 const median = (xs: readonly number[]): number => {
 	const s = [...xs].sort((a, b) => a - b);
-	// Odd length: lo === hi. An empty list yields NaN, which no tile test accepts.
+	// Odd length: lo === hi. An empty list yields NaN, which no figure test accepts.
 	const lo = s[Math.floor((s.length - 1) / 2)] ?? Number.NaN;
 	const hi = s[Math.ceil((s.length - 1) / 2)] ?? Number.NaN;
 	return (lo + hi) / 2;
 };
+
+const medianSeconds = (ms: readonly number[]): string =>
+	(median(ms) / 1000).toFixed(1);
+
+const total = (parts: Readonly<Record<string, number>>): number =>
+	Object.values(parts).reduce((sum, part) => sum + part, 0);
 
 /** Every string leaf of a nested i18n catalog. */
 const strings = (node: unknown): string[] =>
@@ -59,52 +99,26 @@ const strings = (node: unknown): string[] =>
 		? [node]
 		: Object.values(node as Record<string, unknown>).flatMap(strings);
 
-// Guard the representative catalog count against the committed signed bundle, so
-// the landing's figure can't silently rot if the catalog ever changes. This is the
-// single place the number is asserted true — every landing reference derives from it.
-describe("landing-figures", () => {
-	it("CATALOG_PRODUCTS matches the committed signed bundle product_count", () => {
-		const catalogDir = join(repoRoot, "backend/examples/catalog");
-		const latest = JSON.parse(
-			readFileSync(join(catalogDir, "latest"), "utf8"),
-		) as { manifest_hash: string };
-		const manifest = JSON.parse(
-			readFileSync(join(catalogDir, "manifest", latest.manifest_hash), "utf8"),
-		) as {
-			files: ReadonlyArray<{
-				path: string;
-				chunks: ReadonlyArray<{ hash: string }>;
-			}>;
-		};
-		const metaEntry = manifest.files.find(
-			(f) => f.path === "catalog_meta.json",
-		);
-		if (!metaEntry) throw new Error("catalog_meta.json missing from manifest");
-		const metaBytes = Buffer.concat(
-			metaEntry.chunks.map((c) =>
-				zstdDecompressSync(readFileSync(join(catalogDir, "chunk", c.hash))),
-			),
-		);
-		const meta = JSON.parse(metaBytes.toString("utf8")) as {
-			product_count: number;
-		};
-		expect(CATALOG_PRODUCTS).toBe(meta.product_count);
+// The front page says how many products the store holds, twice: all of them, and the
+// starter list a private Safari window gets. Both are counted in the signed bundles
+// this repository publishes, so neither can go stale unnoticed.
+describe("catalog facts match the committed signed bundles", () => {
+	it("CATALOG_PRODUCTS is the store's product count", () => {
+		expect(CATALOG_PRODUCTS).toBe(productCount("catalog"));
 	});
 
-	// Same idea as the count guard above, for the other figure tied to the committed
-	// bundle. BUNDLE_SIZE renders to users twice (the catalog tile's sub-label and the
-	// landing footnote) and was unguarded, so it drifted ~45% high without anything
-	// failing. Measure the bundle instead of trusting the string.
+	it("STARTER_PRODUCTS is the starter list's product count", () => {
+		expect(STARTER_PRODUCTS).toBe(productCount("catalog-starter"));
+	});
+
+	// BUNDLE_SIZE was once unguarded and drifted ~45% high without anything failing.
+	// Measure the bundle instead of trusting the string.
 	it("BUNDLE_SIZE matches the committed bundle's size on disk", () => {
 		const measuredMb =
 			dirBytes(join(repoRoot, "backend/examples/catalog")) / 1e6;
 		const claimedMb = Number.parseFloat(BUNDLE_SIZE); // "1.5 MB" -> 1.5
 		const drift = Math.abs(claimedMb - measuredMb) / measuredMb;
 		expect(drift).toBeLessThanOrEqual(BUNDLE_SIZE_TOLERANCE);
-	});
-
-	it("exposes exactly six representative tiles", () => {
-		expect(LANDING_METRICS).toHaveLength(6);
 	});
 });
 
@@ -136,101 +150,126 @@ describe("performance figures live in exactly one place", () => {
 		// goes stale on the very next deploy; build.json is the live answer.
 		expect(readme().match(/\b[0-9a-f]{40}\b/g)).toBeNull();
 	});
-});
-
-// The landing once said "~1.2 s" to first results. A real first visit to the live
-// site took over twice that, because the number came from a local headless run
-// serving the model from localhost. Now every performance tile is computed from
-// live-measurement.json (written by `pnpm run measure:live` against the deployed
-// site), and these tests recompute each figure from the raw runs.
-describe("landing performance tiles quote the recorded live measurement", () => {
-	it("the recording is a real multi-run measurement of the live site", () => {
-		expect(measurement.target).toBe("https://edge-reco.com/");
-		expect(measurement.coldStartMs.length).toBeGreaterThanOrEqual(5);
-		expect(measurement.warmStartMs.length).toBeGreaterThanOrEqual(5);
-		expect(measurement.searchP50Ms.length).toBeGreaterThanOrEqual(5);
-		expect(measurement.heapMb.length).toBeGreaterThanOrEqual(5);
-	});
-
-	it("the first-visit tile is the median cold run, in seconds", () => {
-		const coldS = median(measurement.coldStartMs) / 1000;
-		expect(tile("coldStart").num).toBe(`~${coldS.toFixed(1)}`);
-		expect(tile("coldStart").unit).toBe("s");
-	});
-
-	it("the first-visit tile's sub-line is the median warm run", () => {
-		const warmS = median(measurement.warmStartMs) / 1000;
-		expect(tile("coldStart").vars?.warm).toBe(`${warmS.toFixed(1)} s`);
-	});
-
-	it("the latency tile is the median per-session search p50", () => {
-		const p50 = Math.round(median(measurement.searchP50Ms));
-		expect(tile("latency").num).toBe(`~${p50}`);
-	});
-
-	it("the heap tile is the median heap reading", () => {
-		const heap = Math.round(median(measurement.heapMb));
-		expect(tile("heap").num).toBe(`~${heap}`);
-	});
-
-	it("the band names the date of the measurement it quotes", () => {
-		expect(LANDING_MEASURED_ON).toBe(measurement.measuredAt.slice(0, 10));
-	});
 
 	it("the landing copy hardcodes no timing or size of its own", () => {
 		// Numbers reach the page only through interpolation from this module.
-		const unitClaim = /\d+(\.\d+)?\s?(ms|s|MB|MiB)\b/;
+		const unitClaim = /\d+(\.\d+)?\s?(ms|s|seconds?|MB|MiB)\b/;
 		for (const text of strings(landingCopy)) {
 			expect(text).not.toMatch(unitClaim);
 		}
 	});
 });
 
-describe("landing search-quality tiles quote the Assay relevance measurement", () => {
-	const qTile = (id: string) => {
-		const found = LANDING_QUALITY_METRICS.find((m) => m.id === id);
-		if (!found) throw new Error(`no quality tile with id "${id}"`);
-		return found;
-	};
+// The landing once said "~1.2 s" to first results. A real first visit to the live
+// site took over twice that, because the number came from a local run with the
+// model on localhost. Now every time and size is computed from live-measurement.json
+// (written by `pnpm run measure:live` against the deployed site), and these tests
+// work each one out again from the raw runs.
+describe("times and sizes quote the recorded live measurement", () => {
+	/** Every list of raw runs in the recording, by the figure that quotes it. */
+	const TIMED = {
+		opening: measurement.openingMs,
+		return: measurement.returnMs,
+		firstSearch: measurement.firstSearchMs,
+		newSearch: measurement.newSearchMs,
+		repeatSearch: measurement.repeatSearchMs,
+	} as const;
 
-	it("exposes six Assay trec_eval quality tiles and provenance", () => {
-		expect(LANDING_QUALITY_METRICS).toHaveLength(6);
-		expect(QUALITY_SCORER).toBe(relevance.scorer);
-		expect(QUALITY_SCORER).toContain("assay-engine");
-		expect(QUALITY_NATURAL_QUERIES).toBe(relevance.natural.k10.queryCount);
+	it("the recording is five or more visits of each kind to the live site", () => {
+		expect(measurement.target).toBe("https://edge-reco.com/");
+		expect(MEASURED_RUNS).toBeGreaterThanOrEqual(5);
+		for (const runs of [...Object.values(TIMED), measurement.heapMb]) {
+			expect(runs).toHaveLength(MEASURED_RUNS);
+		}
 	});
 
-	it("recomputes Precision, Recall, F1, nDCG, MRR, and negative guards from relevance-measurement.json", () => {
-		expect(qTile("precision").num).toBe(
-			(relevance.natural.k10.precision * 100).toFixed(1),
+	it.each(Object.entries(TIMED))(
+		"%s: the median of the recorded runs",
+		(id, runs) => {
+			expect(byId(SPEED_FIGURES, id).value).toBe(`${medianSeconds(runs)} s`);
+		},
+	);
+
+	it("the tiles show the same medians", () => {
+		const newSearch = byId(LANDING_METRICS, "newSearch");
+		expect(newSearch.num).toBe(medianSeconds(measurement.newSearchMs));
+		expect(newSearch.vars?.first).toBe(
+			medianSeconds(measurement.firstSearchMs),
 		);
-		expect(qTile("recall").num).toBe(
-			(
-				(relevance.natural.k24.recall /
-					relevance.natural.k24.oracleRecallCeiling) *
-				100
-			).toFixed(1),
+		const opening = byId(LANDING_METRICS, "opening");
+		expect(opening.num).toBe(medianSeconds(measurement.openingMs));
+		expect(opening.vars?.again).toBe(medianSeconds(measurement.returnMs));
+	});
+
+	it("the downloads add up every part the recording names", () => {
+		expect(OPENING_DOWNLOAD).toBe(
+			`${total(measurement.openingDownloadMb).toFixed(1)} MB`,
 		);
-		expect(qTile("recall").vars?.r24).toBe(
-			`${(relevance.natural.k24.recall * 100).toFixed(1)}%`,
+		expect(FIRST_SEARCH_DOWNLOAD).toBe(
+			`${Math.round(total(measurement.firstSearchDownloadMb))} MB`,
 		);
-		expect(qTile("recall").vars?.ceiling).toBe(
-			`${(relevance.natural.k24.oracleRecallCeiling * 100).toFixed(1)}%`,
+	});
+
+	it("the memory figure is the median reading", () => {
+		expect(byId(SPEED_FIGURES, "memory").value).toBe(
+			`${Math.round(median(measurement.heapMb))} MB`,
 		);
-		expect(qTile("f1").num).toBe(relevance.natural.k24.f1.toFixed(2));
-		expect(qTile("f1").vars?.ceiling).toBe(
-			relevance.natural.k24.oracleF1Ceiling.toFixed(2),
-		);
-		expect(qTile("ndcg").num).toBe(relevance.natural.k10.ndcg.toFixed(2));
-		expect(qTile("ndcg").vars?.ciLow).toBe(
-			relevance.natural.k10.ndcgCiLow.toFixed(2),
-		);
-		expect(qTile("ndcg").vars?.ciHigh).toBe(
-			relevance.natural.k10.ndcgCiHigh.toFixed(2),
-		);
-		expect(qTile("mrr").num).toBe(relevance.natural.k10.mrr.toFixed(2));
-		expect(qTile("negatives").num).toBe(
-			`${relevance.negatives.fullDepthPages}/${relevance.negatives.queryCount}`,
-		);
+	});
+
+	// The page says that what shoppers type and click is never sent to a server.
+	it("no request in the recording told a server what was typed", () => {
+		expect(measurement.askedAServer).toBe(0);
+		expect(byId(SPEED_FIGURES, "serverCalls").value).toBe("0");
+	});
+
+	it("the page names the day and the browser of the recording", () => {
+		const day = new Date(LANDING_MEASURED_ON);
+		const age = new Date(measurement.measuredAt).getTime() - day.getTime();
+		expect(LANDING_MEASURED_ON).toMatch(/^[A-Z][a-z]+ \d{1,2}, 20\d\d$/);
+		expect(Math.abs(age)).toBeLessThan(2 * 24 * 60 * 60 * 1000);
+		expect(MEASURED_BROWSER).toBe(measurement.browser);
+	});
+});
+
+describe("quality figures quote the recorded relevance measurement", () => {
+	const { k10, k24 } = relevance.natural;
+	const percent = (ratio: number): string => `${(ratio * 100).toFixed(1)}%`;
+
+	it("names the scorer and how many questions were asked", () => {
+		expect(QUALITY_SCORER).toBe(relevance.scorer);
+		expect(QUALITY_SCORER).toContain("assay-engine");
+		expect(QUALITY_NATURAL_QUERIES).toBe(k10.queryCount);
+	});
+
+	it.each([
+		["precision", percent(k10.precision)],
+		["recall", percent(k24.recall)],
+		["f1", k24.f1.toFixed(2)],
+		["ndcg", k10.ndcg.toFixed(2)],
+		["mrr", k10.mrr.toFixed(2)],
+		["map", k10.map.toFixed(2)],
+		["negatives", String(relevance.negatives.fullDepthPages)],
+	])("%s is %s", (id, value) => {
+		expect(byId(QUALITY_FIGURES, id).value).toBe(value);
+	});
+
+	it("says the most that recall and F1 could be", () => {
+		expect(byId(QUALITY_FIGURES, "recall").vars).toEqual({
+			k: k24.k,
+			most: percent(k24.oracleRecallCeiling),
+			share: percent(k24.recall / k24.oracleRecallCeiling),
+		});
+		expect(byId(QUALITY_FIGURES, "f1").vars).toEqual({
+			k: k24.k,
+			most: k24.oracleF1Ceiling.toFixed(2),
+		});
+	});
+
+	it("says how sure the nDCG is", () => {
+		expect(byId(QUALITY_FIGURES, "ndcg").vars).toEqual({
+			k: k10.k,
+			low: k10.ndcgCiLow.toFixed(2),
+			high: k10.ndcgCiHigh.toFixed(2),
+		});
 	});
 });

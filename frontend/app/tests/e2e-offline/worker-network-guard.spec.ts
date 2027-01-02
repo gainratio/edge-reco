@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { LAUNCH } from "../launch";
 
 /**
  * THE "0 backend calls" tile must measure the PROPERTY, not its shape.
@@ -46,7 +47,7 @@ function backendCallsTile(page: import("@playwright/test").Page) {
 /** Cross the launch gate and wait for the storefront to mount (real model). */
 async function launch(page: import("@playwright/test").Page): Promise<void> {
 	await page.goto("/");
-	await page.getByRole("button", { name: "▶ Launch the live demo" }).click();
+	await page.getByRole("button", { name: LAUNCH }).click();
 	await expect(page.locator(PRODUCT_CARD).first()).toBeVisible({
 		timeout: 240_000,
 	});

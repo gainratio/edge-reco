@@ -1,26 +1,32 @@
 /**
- * The search shown on the front page, copied from the demo store: the words a
- * shopper typed and the first three products the store showed for them. The
- * brands are made up. tests/e2e-c1/search-quality.spec.ts runs the same search in
- * the real store and fails if the first three results are no longer these.
+ * The search shown on the front page, copied from the demo store: the words typed,
+ * and the first three products the store showed, with name, price and picture exactly
+ * as they appear there. The brands are made up.
+ *
+ * tests/e2e-c1/search-quality.spec.ts makes the same search in the real store and
+ * fails when the first three products are no longer these. Then pick a search again:
+ * its words must not be in the product names (Landing.test.tsx checks that), because
+ * the card says that EdgeReco went by what the words mean.
  */
 export const LANDING_EXAMPLE = {
-	query: "bed for an old dog",
+	query: "my husband snores",
 	results: [
 		{
-			title: "Barkhaven Orthopedic Dog Bed",
-			options: "Medium | Waterproof Liner | Cream",
-			price: "$63.99",
+			title:
+				"Wellspire Anti Snoring Nasal Dilators | Adjustable | Reusable | 8-Pack",
+			price: "$26.99",
+			image: "/images/NB-00183.svg",
 		},
 		{
-			title: "Whiskerwell Bolster Dog Bed",
-			options: "Extra Large | Removable Cover | Gray",
-			price: "$31.99",
+			title:
+				"Calmora Snore Stopper Chin Strap | Adjustable | Reusable | 8-Pack",
+			price: "$25.99",
+			image: "/images/NB-00181.svg",
 		},
 		{
-			title: "Pawvista Orthopedic Dog Bed",
-			options: "Large | Waterproof Liner | Gray",
-			price: "$41.99",
+			title: "Purevane Snore Stopper Chin Strap | 4 Sizes | Reusable | Single",
+			price: "$26.99",
+			image: "/images/NB-00184.svg",
 		},
 	],
 } as const;
