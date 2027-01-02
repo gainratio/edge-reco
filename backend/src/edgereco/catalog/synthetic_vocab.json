@@ -18,7 +18,7 @@
 		"denim washes": {"Dark Wash": 1, "Medium Wash": 1, "Light Wash": 1, "Rinse Wash": 1, "Stone Wash": 1, "Black": 1, "Gray": 1, "White": 1, "Indigo": 1, "Vintage Blue": 1},
 		"print patterns": {"Floral": 1, "Striped": 1, "Plaid": 1, "Polka Dot": 1, "Geometric": 1, "Botanical": 1, "Solid Navy": 1, "Solid Black": 1, "Solid Gray": 1, "Solid Burgundy": 1},
 		"jewelry finishes": {"Gold Tone": 1, "Rose Gold Tone": 1, "Silver Tone": 1, "Two Tone": 1, "Champagne Gold": 1, "Antique Gold": 1, "White Gold Tone": 1, "Gunmetal": 1, "Stainless Steel": 1, "Antique Silver": 1},
-		"pack sizes": {"2 Pack": 1.85, "3 Pack": 2.65, "4 Pack": 3.45, "5 Pack": 4.2, "6 Pack": 4.9, "8 Pack": 6.3, "9 Pack": 7, "10 Pack": 7.7, "12 Pack": 9, "15 Pack": 11},
+		"pack sizes": {"2 Pack": 1.7, "3 Pack": 2.3, "4 Pack": 2.9, "5 Pack": 3.4, "6 Pack": 3.9, "8 Pack": 4.7, "9 Pack": 5.1, "10 Pack": 5.5, "12 Pack": 6.2, "15 Pack": 7.2},
 		"tv bundles": {"With Wall Mount": 1.08, "With HDMI Cable": 1.03, "With Sound Bar": 1.35, "With Streaming Remote": 1.05, "With Surge Protector": 1.06, "With Screen Cleaner": 1.03, "With TV Stand": 1.25, "With Antenna": 1.08, "With LED Backlight": 1.06, "With Two Year Warranty": 1.12},
 		"mount loads": {"Holds 55 lbs": 0.9, "Holds 66 lbs": 0.95, "Holds 77 lbs": 1, "Holds 88 lbs": 1.05, "Holds 99 lbs": 1.1, "Holds 110 lbs": 1.15, "Holds 121 lbs": 1.2, "Holds 132 lbs": 1.25, "Holds 143 lbs": 1.3, "Holds 165 lbs": 1.4},
 		"camera kits": {"2 Pack": 1.8, "3 Pack": 2.6, "4 Pack": 3.3, "5 Pack": 4, "6 Pack": 4.7, "8 Pack": 6.1, "With 64GB Card": 1.15, "With 128GB Card": 1.25, "With Wall Bracket": 1.1, "With Extra Power Cable": 1.1},
@@ -270,7 +270,7 @@
 				},
 				{
 					"path": ["Accessories", "Screen Cleaners"],
-					"icon": "spray-can", "price": [6.99, 19.99], "options": "pack sizes",
+					"icon": "spray-can", "price": [4.99, 12.99], "options": "pack sizes",
 					"names": ["Screen Cleaner Spray", "Screen Cleaning Kit", "Lens and Screen Wipes", "Touchscreen Mist Cleaner", "Tablet and Phone Cleaner"],
 					"details": [
 						["Pocket Size", "Travel Friendly", "Home and Office", "Family Size", "With Microfiber Cloth"],
@@ -1577,7 +1577,7 @@
 				},
 				{
 					"path": ["Television & Video", "HDMI Cables"],
-					"icon": "hdmi-port", "price": [7.99, 39.99], "options": "cable lengths",
+					"icon": "hdmi-port", "price": [6.99, 24.99], "options": "cable lengths",
 					"names": ["HDMI Cable", "4K HDMI Cable", "8K HDMI Cable", "Braided HDMI Cable", "High Speed HDMI Cable"],
 					"details": [
 						["Gold Plated Ends", "Flexible Cord", "Slim Design", "Right Angle Plug", "Ultra High Speed"],
@@ -1936,7 +1936,7 @@
 			"shelves": [
 				{
 					"path": ["Health Care", "Sleep & Snoring", "Snore Reducing Aids"],
-					"icon": "moon", "price": [9.99, 59.99], "options": "pack sizes",
+					"icon": "moon", "price": [6.99, 24.99], "options": "pack sizes",
 					"names": ["Anti Snoring Nose Vents", "Anti Snore Mouth Guard", "Anti Snoring Chin Strap", "Nasal Strips", "Anti Snoring Device"],
 					"details": [
 						["Starter Kit", "Everyday Use", "Extra Hold", "Travel Kit", "Complete Kit"],
@@ -2020,7 +2020,7 @@
 				},
 				{
 					"path": ["Household Supplies", "Indoor Insect & Pest Control", "Ultrasonic Repellers"],
-					"icon": "bug-off", "price": [12.99, 49.99], "options": "pack sizes",
+					"icon": "bug-off", "price": [8.99, 24.99], "options": "pack sizes",
 					"names": ["Ultrasonic Pest Repeller", "Plug In Mouse Repellent", "Ultrasonic Rodent Repeller", "Electronic Bug Repeller", "Indoor Pest Control Plug"],
 					"details": [
 						["Covers 800 sq ft", "Covers 1200 sq ft", "Covers 1600 sq ft", "Covers 2000 sq ft"],
@@ -2146,7 +2146,7 @@
 				},
 				{
 					"path": ["Household Supplies", "Paper & Plastic", "Paper Towels & Toilet Paper"],
-					"icon": "scroll", "price": [9.99, 44.99], "options": "roll counts",
+					"icon": "scroll", "price": [9.99, 29.99], "options": "roll counts",
 					"names": ["Paper Towels", "Toilet Paper", "Bamboo Toilet Paper", "Recycled Paper Towels", "Quilted Toilet Paper"],
 					"details": [
 						["1 Ply", "2 Ply", "3 Ply", "Jumbo Size", "Mega Size"],
@@ -2188,7 +2188,7 @@
 				},
 				{
 					"path": ["Oral Care", "Toothpaste"],
-					"icon": "toothbrush", "price": [3.99, 19.99], "options": "pack sizes",
+					"icon": "toothbrush", "price": [2.99, 9.99], "options": "pack sizes",
 					"names": ["Whitening Toothpaste", "Sensitive Teeth Toothpaste", "Gum Care Toothpaste", "Charcoal Toothpaste", "Kids Toothpaste"],
 					"details": [
 						["3.5 oz", "4 oz", "5 oz", "6 oz"],
@@ -2258,7 +2258,7 @@
 				},
 				{
 					"path": ["Personal Care", "Sunscreen"],
-					"icon": "sun", "price": [7.99, 34.99], "options": "pack sizes",
+					"icon": "sun", "price": [6.99, 18.99], "options": "pack sizes",
 					"names": ["Sunscreen Lotion", "Mineral Sunscreen", "Face Sunscreen", "Sport Sunscreen", "Kids Sunscreen"],
 					"details": [
 						["1.7 oz", "3 oz", "5 oz", "8 oz", "12 oz"],
@@ -3230,7 +3230,7 @@
 				},
 				{
 					"path": ["Office & School Supplies", "Paper", "Sticky Notes"],
-					"icon": "sticky-note", "price": [4.99, 24.99], "options": "pack sizes",
+					"icon": "sticky-note", "price": [1.99, 6.99], "options": "pack sizes",
 					"names": ["Sticky Notes", "Lined Sticky Notes", "Transparent Sticky Notes", "Pop Up Sticky Notes", "Pastel Sticky Notes"],
 					"details": [
 						["2 x 2 in", "3 x 3 in", "3 x 5 in", "4 x 4 in", "4 x 6 in"],
@@ -3272,7 +3272,7 @@
 				},
 				{
 					"path": ["Office & School Supplies", "Paper", "Copy Paper"],
-					"icon": "files", "price": [8.99, 59.99], "options": "ream counts",
+					"icon": "files", "price": [7.99, 19.99], "options": "ream counts",
 					"names": ["Copy Paper", "Printer Paper", "Multipurpose Paper", "Recycled Copy Paper", "Bright White Printer Paper"],
 					"details": [
 						["20 lb", "22 lb", "24 lb", "28 lb", "32 lb"],
@@ -3328,7 +3328,7 @@
 				},
 				{
 					"path": ["Office & School Supplies", "Labels, Indexes & Stamps", "Labels & Stickers", "Labels"],
-					"icon": "sticker", "price": [5.99, 29.99], "options": "pack sizes",
+					"icon": "sticker", "price": [3.99, 14.99], "options": "pack sizes",
 					"names": ["Address Labels", "Shipping Labels", "Name Labels", "File Folder Labels", "Jar Labels"],
 					"details": [
 						["100 Labels", "300 Labels", "500 Labels", "1000 Labels", "2000 Labels"],
@@ -3384,7 +3384,7 @@
 				},
 				{
 					"path": ["Office & School Supplies", "Tape & Shipping", "Packing Tape"],
-					"icon": "package", "price": [5.99, 29.99], "options": "pack sizes",
+					"icon": "package", "price": [2.99, 8.99], "options": "pack sizes",
 					"names": ["Packing Tape", "Packing Tape with Dispenser", "Heavy Duty Shipping Tape", "Clear Packing Tape", "Quiet Packing Tape"],
 					"details": [
 						["50 Yards", "60 Yards", "80 Yards", "100 Yards", "120 Yards"],
@@ -3688,7 +3688,7 @@
 				},
 				{
 					"path": ["Gardening & Lawn Care", "Plants, Seeds & Bulbs", "Vegetable Seeds"],
-					"icon": "sprout", "price": [6.99, 29.99], "options": "pack sizes",
+					"icon": "sprout", "price": [4.99, 17.99], "options": "pack sizes",
 					"names": ["Vegetable Seeds", "Heirloom Vegetable Seeds", "Herb Garden Seeds", "Tomato and Pepper Seeds", "Salad Greens Seeds"],
 					"details": [
 						["5 Varieties", "10 Varieties", "15 Varieties", "20 Varieties", "30 Varieties"],
@@ -3702,7 +3702,7 @@
 				},
 				{
 					"path": ["Gardening & Lawn Care", "Watering Equipment", "Sprinklers"],
-					"icon": "droplets", "price": [9.99, 54.99], "options": "pack sizes",
+					"icon": "droplets", "price": [8.99, 29.99], "options": "pack sizes",
 					"names": ["Lawn Sprinkler", "Oscillating Sprinkler", "Garden Sprinkler", "Rotating Sprinkler", "Impact Sprinkler"],
 					"details": [
 						["Covers 1000 sq ft", "Covers 2000 sq ft", "Covers 3000 sq ft", "Covers 3600 sq ft", "Covers 4500 sq ft"],
@@ -3716,7 +3716,7 @@
 				},
 				{
 					"path": ["Gardening & Lawn Care", "Plant Food"],
-					"icon": "leaf", "price": [7.99, 39.99], "options": "pack sizes",
+					"icon": "leaf", "price": [5.99, 22.99], "options": "pack sizes",
 					"names": ["Plant Food", "Houseplant Fertilizer", "Lawn Fertilizer", "Tomato Plant Food", "All Purpose Garden Fertilizer"],
 					"details": [
 						["1 lb", "2 lb", "3 lb", "4 lb", "8 lb"],
@@ -3814,7 +3814,7 @@
 				},
 				{
 					"path": ["Pest Control", "Repellents", "Ultrasonic Repellers"],
-					"icon": "squirrel", "price": [15.99, 59.99], "options": "pack sizes",
+					"icon": "squirrel", "price": [12.99, 34.99], "options": "pack sizes",
 					"names": ["Yard Animal Repeller", "Ultrasonic Animal Repeller", "Deer and Rabbit Repeller", "Outdoor Pest Repeller", "Garden Animal Repeller"],
 					"details": [
 						["Battery Powered", "USB Rechargeable", "Solar Powered", "With Flashing Light", "With Motion Sensor"],
@@ -5410,7 +5410,7 @@
 				},
 				{
 					"path": ["Safety & Security", "Home Security", "Door & Window Alarms"],
-					"icon": "siren", "price": [11.99, 59.99], "options": "pack sizes",
+					"icon": "siren", "price": [6.99, 24.99], "options": "pack sizes",
 					"names": ["Door Alarm", "Window Alarm", "Door and Window Alarm", "Wireless Door Alarm", "Kids Safety Door Alarm"],
 					"details": [
 						["100 dB", "120 dB", "130 dB", "With Keypad", "With Remote"],
@@ -5438,7 +5438,7 @@
 				},
 				{
 					"path": ["Safety & Security", "Smoke Detectors"],
-					"icon": "siren", "price": [12.99, 69.99], "options": "pack sizes",
+					"icon": "siren", "price": [11.99, 39.99], "options": "pack sizes",
 					"names": ["Smoke Detector", "Smoke and Carbon Monoxide Detector", "Carbon Monoxide Detector", "Wireless Smoke Detector", "Photoelectric Smoke Alarm"],
 					"details": [
 						["Battery Powered", "10 Year Battery", "Hardwired", "Voice Alerts", "App Alerts"],
@@ -5774,7 +5774,7 @@
 				},
 				{
 					"path": ["Electrical", "Extension Cords"],
-					"icon": "cable", "price": [7.99, 49.99], "options": "cable lengths",
+					"icon": "cable", "price": [6.99, 34.99], "options": "cable lengths",
 					"names": ["Extension Cord", "Outdoor Extension Cord", "Heavy Duty Extension Cord", "Flat Plug Extension Cord", "Garage Extension Cord"],
 					"details": [
 						["16 Gauge", "14 Gauge", "12 Gauge", "10 Gauge"],
@@ -5788,7 +5788,7 @@
 				},
 				{
 					"path": ["Paint & Wall Supplies", "Paint Rollers"],
-					"icon": "paint-roller", "price": [7.99, 39.99], "options": "pack sizes",
+					"icon": "paint-roller", "price": [3.99, 14.99], "options": "pack sizes",
 					"names": ["Paint Roller Kit", "Paint Roller Set", "Microfiber Paint Roller", "Foam Paint Roller", "Wall Paint Roller"],
 					"details": [
 						["4 inch", "6 inch", "9 inch", "12 inch", "18 inch"],

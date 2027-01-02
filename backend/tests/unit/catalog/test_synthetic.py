@@ -283,6 +283,13 @@ def test_a_better_kind_never_costs_less(store: list[CatalogRow]) -> None:
             assert all(max(cheap) <= min(dear) for cheap, dear in pairwise(sold)), shelf.path
 
 
+def test_the_biggest_pack_of_small_things_costs_less_than_300_dollars() -> None:
+    """A shelf's range is the price of one. Ten nose vents for $308 would look like a mistake."""
+    biggest = max(load_vocab().options["pack sizes"].values())
+    packs = {shelf.path: shelf.price[1] for _, shelf in _shelves() if shelf.options == "pack sizes"}
+    assert {path: one * biggest for path, one in packs.items() if one * biggest >= 300} == {}
+
+
 def _crumbs(category: Category, path: tuple[str, ...]) -> str:
     return BREADCRUMB_JOIN.join([category.name, *path])
 
