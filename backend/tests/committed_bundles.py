@@ -36,6 +36,16 @@ class CommittedBundle:
         raw = (self.origin / "manifest" / pointer.manifest_hash).read_bytes()
         return IndexManifest.model_validate_json(raw)
 
+    @property
+    def named_chunks(self) -> set[str]:
+        """Every piece a browser needs for this version."""
+        return {chunk.hash for file in self.manifest.files for chunk in file.chunks}
+
+    @property
+    def stored_chunks(self) -> set[str]:
+        """Every piece in the folder, needed or not."""
+        return {path.name for path in (self.origin / "chunk").iterdir()}
+
     def get_chunk(self, chunk_hash: str) -> bytes:
         own = self.origin / "chunk" / chunk_hash
         path = own if self.updates is None or own.exists() else self.updates / "chunk" / chunk_hash

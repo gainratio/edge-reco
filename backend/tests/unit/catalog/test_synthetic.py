@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Final
 
 import pytest
+from tests.color_words import without_colors
 
 from edgereco.catalog.preprocessor import scraped_row_to_product
 from edgereco.catalog.synthetic import (
@@ -115,13 +116,6 @@ DENY_ANYWHERE: Final = (
 #: Real brands that are also ordinary words ("key ring", "crest of a wave"). These
 #: may appear in prose but never as a product's brand.
 DENY_AS_BRAND: Final = ("Ring", "Nest", "Crest", "Pilot", "Scotch", "Stanley", "Kong", "Lodge")
-#: A shopper who sees two listings that differ only in one of these sees one product twice.
-COLOR_WORDS: Final = (
-    *("Black", "White", "Gray", "Silver", "Graphite", "Charcoal", "Ivory", "Cream", "Beige"),
-    *("Tan", "Khaki", "Brown", "Espresso", "Cognac", "Bronze", "Copper", "Gold", "Yellow"),
-    *("Mustard", "Orange", "Terracotta", "Red", "Burgundy", "Pink", "Blush", "Rose", "Purple"),
-    *("Lavender", "Blue", "Navy", "Teal", "Turquoise", "Green", "Olive", "Sage", "Mint"),
-)
 #: Sizes of things to wear. They come as options of one product, never as products.
 CLOTHING_SIZES: Final = re.compile(
     r"(\d?X+-?)?(Small|Medium|Large)|(Wide|Narrow) Fit|(Plus|Tall|Petite) Sizes?|Big and Tall"
@@ -200,10 +194,9 @@ def test_every_shelf_has_words_for_its_share_of_a_million() -> None:
 
 
 def test_a_color_is_never_all_that_tells_two_products_apart() -> None:
-    color = re.compile(rf"\b({'|'.join(COLOR_WORDS)})\b", re.IGNORECASE)
     for _, shelf in _shelves():
         for words in (shelf.names, *shelf.details):
-            assert len({color.sub("", word) for word in words}) == len(words), shelf.path
+            assert len(set(map(without_colors, words))) == len(words), shelf.path
 
 
 def test_a_clothing_size_is_never_a_product() -> None:

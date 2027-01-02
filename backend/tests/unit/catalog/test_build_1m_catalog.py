@@ -66,20 +66,14 @@ def test_every_build_counts_on_so_that_returning_visitors_accept_it(built: _Buil
 
 
 def test_the_store_holds_exactly_what_its_manifest_names(built: _Built) -> None:
-    bundle = CommittedBundle(built.targets.catalog)
-    chunks = {chunk.hash for file in bundle.manifest.files for chunk in file.chunks}
-    assert {path.name for path in (built.targets.catalog / "chunk").iterdir()} == chunks
+    store = CommittedBundle(built.targets.catalog)
+    assert store.stored_chunks == store.named_chunks
 
 
 def test_the_update_holds_exactly_the_chunks_the_store_lacks(built: _Built) -> None:
     store, update = CommittedBundle(built.targets.catalog), CommittedBundle(built.targets.delta)
-    chunks = [
-        {chunk.hash for file in bundle.manifest.files for chunk in file.chunks}
-        for bundle in (store, update)
-    ]
-    shipped = {path.name for path in (built.targets.delta / "chunk").iterdir()}
-    assert shipped == chunks[1] - chunks[0]
-    assert 1 <= len(shipped) <= 3
+    assert update.stored_chunks == update.named_chunks - store.named_chunks
+    assert 1 <= len(update.stored_chunks) <= 3
 
 
 def test_the_web_server_gets_every_picture_the_store_uses(built: _Built) -> None:
