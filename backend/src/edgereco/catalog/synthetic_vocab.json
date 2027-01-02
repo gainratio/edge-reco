@@ -328,7 +328,7 @@
 				{
 					"path": ["Accessories", "Chargers & Power Adapters", "Car Chargers"],
 					"icon": "plug-zap-2", "price": [9.99, 34.99], "options": "device colors",
-					"names": ["USB C Car Charger", "Fast Car Charger", "Dual Port Car Charger", "Metal Car Charger Adapter", "Retractable Car Charger"],
+					"names": ["Type C Car Charger", "Fast Car Charger", "Dual Port Car Charger", "Metal Car Charger Adapter", "Retractable Car Charger"],
 					"details": [
 						["30W", "45W", "60W", "90W", "120W"],
 						["Voltage Display", "Flush Fit", "With 3 ft Cable", "Soft Blue LED", "Quick Charge"]
@@ -384,7 +384,7 @@
 				{
 					"path": ["Accessories", "Smartwatch Accessories", "Smartwatch Chargers"],
 					"icon": "watch", "price": [8.99, 34.99], "options": "device colors",
-					"names": ["Smartwatch Charger", "Magnetic Watch Charger", "Portable Watch Charger", "USB C Watch Charger", "Watch Charging Stand"],
+					"names": ["Smartwatch Charger", "Magnetic Watch Charger", "Portable Watch Charger", "Type C Watch Charger", "Watch Charging Stand"],
 					"details": [
 						["3.3 ft Cable", "6 ft Cable", "Fast Charging", "2 Pack", "Aluminum Body"],
 						["Compact", "Strong Magnet", "Travel Friendly", "Nightstand Mode", "Overcharge Protection"]
@@ -5403,7 +5403,7 @@
 				{
 					"path": ["Cycling", "Bike Helmets"],
 					"icon": "hard-hat", "price": [19.99, 99.99], "options": "sport colors",
-					"names": ["Bike Helmet", "Road Bike Helmet", "Urban Bike Helmet", "Mountain Bike Helmet", "Commuter Bike Helmet"],
+					"names": ["Bike Helmet", "Road Bike Helmet", "Urban Bike Helmet", "Trail Bike Helmet", "Commuter Bike Helmet"],
 					"details": [
 						["10 Vents", "14 Vents", "18 Vents", "22 Vents", "25 Vents"],
 						["With Rear Light", "Detachable Visor", "Lightweight", "Dial Adjust", "Magnetic Buckle"]
