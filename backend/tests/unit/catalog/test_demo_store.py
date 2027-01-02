@@ -127,6 +127,7 @@ def test_every_other_shard_holds_six_neighbouring_shelves(staged: _Staged) -> No
     for number in range(1, 61):
         rows = staged.select("SELECT category, tags FROM products ORDER BY rowid", number)
         assert list(dict.fromkeys(rows)) == shelves[6 * number - 6 : 6 * number]
+        assert len({category for category, _ in rows}) == 1
 
 
 def test_only_the_first_shard_spends_bytes_on_descriptions(staged: _Staged) -> None:

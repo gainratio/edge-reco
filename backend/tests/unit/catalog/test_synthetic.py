@@ -122,6 +122,60 @@ CLOTHING_SIZES: Final = re.compile(
 )
 #: The old dataset's id shape: a 10-character ASIN starting "B0".
 ASIN: Final = re.compile(r"\bB0[0-9A-Z]{8}\b")
+#: What people type into the search box of a store. Each must be in some product's name.
+EVERYDAY_THINGS: Final = (
+    "sofa",
+    "couch",
+    "mattress",
+    "bed frame",
+    "dining table",
+    "coffee table",
+    "nightstand",
+    "tv stand",
+    "bookshelf",
+    "floor lamp",
+    "mirror",
+    "wall clock",
+    "picture frame",
+    "rug",
+    "curtains",
+    "pots and pans",
+    "mixing bowls",
+    "cutting board",
+    "microwave",
+    "mixer",
+    "toaster",
+    "trash can",
+    "mop",
+    "broom",
+    "bath mat",
+    "laundry basket",
+    "steam iron",
+    "polo shirt",
+    "dress shirt",
+    "pants",
+    "jeans",
+    "skirt",
+    "scarf",
+    "gloves",
+    "bathrobe",
+    "high heels",
+    "flip flops",
+    "handbag",
+    "travel umbrella",
+    "perfume",
+    "lipstick",
+    "deodorant",
+    "hand soap",
+    "baby wipes",
+    "baby bottles",
+    "filing cabinet",
+    "shovel",
+    "rake",
+    "mountain bike",
+    "skateboard",
+    "tennis racket",
+)
 #: Products the relevance golden set's `negative` segment asserts are NOT in the store.
 ABSENT_PRODUCTS: Final = ("treadmill", "ukulele", "trampoline", "toboggan")
 
@@ -229,11 +283,21 @@ def test_every_shelf_is_stocked_evenly(store: list[CatalogRow]) -> None:
     assert max(stocked.values()) - min(stocked.values()) <= 1
 
 
-def test_the_sample_has_as_many_products_from_every_department(store: list[CatalogRow]) -> None:
-    departments = Counter(row.breadcrumbs.split(BREADCRUMB_JOIN)[0] for row in store[:5040])
+def test_the_sample_has_twelve_products_from_every_shelf(store: list[CatalogRow]) -> None:
+    stocked = Counter(row.breadcrumbs for row in store[720:SAMPLE_PRODUCTS])
     assert SAMPLE_PRODUCTS == 5040
-    assert len(departments) == 12
-    assert set(departments.values()) == {420}
+    assert len(stocked) == 360
+    assert set(stocked.values()) == {12}
+
+
+def test_the_store_has_twelve_departments(store: list[CatalogRow]) -> None:
+    assert len({row.breadcrumbs.split(BREADCRUMB_JOIN)[0] for row in store}) == 12
+
+
+@pytest.mark.parametrize("thing", EVERYDAY_THINGS)
+def test_the_store_sells_what_people_look_for(thing: str) -> None:
+    names = (f" {name.casefold()} " for _, shelf in _shelves() for name in shelf.names)
+    assert any(f" {thing} " in name for name in names)
 
 
 def test_shape_matches_the_build_pipeline(sample: str) -> None:

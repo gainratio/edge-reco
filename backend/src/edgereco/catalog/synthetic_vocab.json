@@ -26,7 +26,6 @@
 		"metal finishes": {"Matte Black": 1, "Brushed Nickel": 1, "Polished Chrome": 1, "Oil Rubbed Bronze": 1, "Satin Brass": 1, "Antique Brass": 1, "Gunmetal": 1, "Pewter": 1, "Copper": 1, "White": 1},
 		"frame colors": {"Black": 1, "White": 1, "Gray": 1, "Bronze": 1, "Silver": 1, "Cream": 1, "Walnut": 1, "Brown": 1, "Rose Gold": 1, "Navy": 1},
 		"cable lengths": {"1 ft": 0.8, "3 ft": 0.9, "6 ft": 1.1, "10 ft": 1.3, "15 ft": 1.6, "25 ft": 2.1, "35 ft": 2.6, "50 ft": 3.2, "75 ft": 4.3, "100 ft": 5.4},
-		"strap lengths": {"10 ft": 0.8, "12 ft": 0.85, "15 ft": 0.9, "16 ft": 0.95, "20 ft": 1, "25 ft": 1.15, "30 ft": 1.3, "33 ft": 1.35, "40 ft": 1.6, "50 ft": 1.9},
 		"wood finishes": {"Walnut": 1, "Natural Oak": 1, "Espresso": 1, "White": 1, "Black": 1, "Gray Wash": 1, "Cherry": 1, "Rustic Brown": 1, "Maple": 1, "Mahogany": 1},
 		"bag counts": {"20 Count": 0.5, "30 Count": 0.6, "40 Count": 0.7, "50 Count": 0.8, "60 Count": 0.9, "80 Count": 1.1, "100 Count": 1.3, "120 Count": 1.5, "150 Count": 1.9, "200 Count": 2.4},
 		"lens strengths": {"+0.75 Strength": 1, "+1.00 Strength": 1, "+1.25 Strength": 1, "+1.50 Strength": 1, "+1.75 Strength": 1, "+2.00 Strength": 1, "+2.25 Strength": 1, "+2.50 Strength": 1, "+3.00 Strength": 1, "+3.50 Strength": 1},
@@ -73,7 +72,9 @@
 		"vehicle fits": {"Fits Compact Cars": 0.9, "Fits Sedans": 1, "Fits Large Sedans": 1.05, "Fits Coupes": 0.95, "Fits Hatchbacks": 0.95, "Fits Wagons": 1.05, "Fits Small SUVs": 1.1, "Fits Large SUVs": 1.25, "Fits Vans": 1.3, "Fits Trucks": 1.35},
 		"headlight sizes": {"H1": 1, "H3": 1, "H4": 1.05, "H7": 1, "H8": 1, "H10": 1, "H11": 1.05, "9005": 1, "9006": 1, "9012": 1.05},
 		"bottle sizes": {"4 oz": 0.5, "8 oz": 0.7, "12 oz": 0.85, "16 oz": 1, "18 oz": 1.1, "20 oz": 1.2, "24 oz": 1.35, "32 oz": 1.6, "64 oz": 2.6, "1 Gallon": 4.2},
-		"oil grades": {"0W-16": 1.1, "0W-20": 1.05, "0W-40": 1.1, "5W-20": 1, "5W-30": 1, "5W-40": 1.05, "10W-30": 1, "10W-40": 1, "15W-40": 1.05, "20W-50": 1.05}
+		"oil grades": {"0W-16": 1.1, "0W-20": 1.05, "0W-40": 1.1, "5W-20": 1, "5W-30": 1, "5W-40": 1.05, "10W-30": 1, "10W-40": 1, "15W-40": 1.05, "20W-50": 1.05},
+		"lip shades": {"Nude Rose": 1, "Soft Pink": 1, "Berry": 1, "Classic Red": 1, "Coral": 1, "Mauve": 1, "Plum": 1, "Peach": 1, "Warm Brown": 1, "Cherry": 1},
+		"perfume notes": {"Rose": 1, "Jasmine": 1, "Vanilla": 1, "Amber": 1, "Sandalwood": 1, "Citrus": 1, "Cedar": 1, "White Musk": 1, "Peony": 1, "Sea Salt": 1}
 	},
 	"categories": [
 		{
@@ -213,76 +214,6 @@
 					]
 				},
 				{
-					"path": ["Accessories", "Photo & Video Accessories", "Phone Lens Kits"],
-					"icon": "aperture", "price": [12.99, 49.99], "options": "device colors",
-					"names": ["Phone Camera Lens Kit", "Macro Phone Lens", "Wide Angle Phone Lens", "Telephoto Phone Lens", "Fisheye Phone Lens"],
-					"details": [
-						["Clip On", "Universal Clip", "Aluminum Barrel", "Coated Glass", "4K Clarity"],
-						["With Travel Case", "With Lens Caps", "With Cleaning Cloth", "Pocket Size", "Scratch Resistant"]
-					],
-					"features": [
-						"SEE MORE: Adds a view your phone camera does not have on its own.",
-						"CLIPS ON: Slides over the phone in seconds and comes off as fast.",
-						"SHARP GLASS: Coated glass keeps the edges of the picture clean."
-					]
-				},
-				{
-					"path": ["Accessories", "Styluses"],
-					"icon": "pen-tool", "price": [9.99, 49.99], "options": "device colors",
-					"names": ["Active Stylus Pen", "Tablet Stylus Pen", "Rechargeable Stylus Pen", "Fine Point Stylus Pen", "Digital Drawing Pen"],
-					"details": [
-						["1.5mm Tip", "10H Battery", "Magnetic Attach", "Palm Rejection", "Tilt Sensitive"],
-						["Fast Charging", "With Extra Tips", "With Carry Case", "Touch Screen Ready", "Smooth Writing"]
-					],
-					"features": [
-						"WRITES LIKE A PEN: The fine tip lands where you aim it.",
-						"REST YOUR HAND: Draw and take notes without stray marks from your palm.",
-						"LASTS ALL DAY: A short charge covers a day of classes or meetings."
-					]
-				},
-				{
-					"path": ["Accessories", "Maintenance, Upkeep & Repairs", "Repair Kits"],
-					"icon": "wrench", "price": [9.99, 34.99], "options": "gear colors",
-					"names": ["Phone Repair Tool Kit", "Phone Screen Repair Kit", "Phone Opening Tool Kit", "Precision Repair Kit", "Electronics Repair Kit"],
-					"details": [
-						["24 Pieces", "38 Pieces", "50 Pieces", "80 Pieces", "120 Pieces"],
-						["Magnetic Mat", "Anti Static Tweezers", "Zip Case", "Suction Cups", "Step by Step Guide"]
-					],
-					"features": [
-						"FIX IT YOURSELF: The right bits and picks to open a phone without marking it.",
-						"KEEPS TRACK: A magnetic surface holds tiny screws in order.",
-						"STORES NEATLY: Every tool has its own slot in the case."
-					]
-				},
-				{
-					"path": ["Accessories", "Mobile Game Controllers"],
-					"icon": "gamepad-2", "price": [24.99, 89.99], "options": "device colors",
-					"names": ["Phone Game Controller", "Mobile Gaming Grip", "Bluetooth Phone Gamepad", "Stretch Phone Controller", "Telescopic Phone Gamepad"],
-					"details": [
-						["Low Latency", "Turbo Mode", "Dual Vibration", "Programmable Buttons", "Hall Effect Sticks"],
-						["USB C Connection", "20H Battery", "Fits Most Phones", "Foldable", "Back Buttons"]
-					],
-					"features": [
-						"REAL BUTTONS: Sticks and triggers beat tapping on glass.",
-						"FITS YOUR PHONE: The cradle stretches to hold small and large phones.",
-						"QUICK RESPONSE: Presses reach the game without a lag you can feel."
-					]
-				},
-				{
-					"path": ["Accessories", "Screen Cleaners"],
-					"icon": "spray-can", "price": [4.99, 12.99], "options": "pack sizes",
-					"names": ["Screen Cleaner Spray", "Screen Cleaning Kit", "Lens and Screen Wipes", "Touchscreen Mist Cleaner", "Tablet and Phone Cleaner"],
-					"details": [
-						["Pocket Size", "Travel Friendly", "Home and Office", "Family Size", "With Microfiber Cloth"],
-						["Streak Free", "Alcohol Free", "Odor Free", "Quick Dry", "Safe on Coatings"]
-					],
-					"features": [
-						"NO STREAKS: Lifts fingerprints and leaves the glass clear.",
-						"GENTLE FORMULA: Safe on the coatings used on phones, tablets and glasses.",
-						"ALWAYS WITH YOU: Small enough for a desk drawer or a purse."
-					]
-				},
-				{
 					"path": ["Cases, Holsters & Sleeves", "Basic Cases"],
 					"icon": "smartphone", "price": [8.99, 29.99], "options": "phone sizes",
 					"names": ["Clear Phone Case", "Shockproof Phone Case", "Slim Silicone Phone Case", "Rugged Phone Case", "Magnetic Phone Case"],
@@ -294,20 +225,6 @@
 						"DROP PROTECTION: Cushioned corners take the hit when the phone slips out of your hand.",
 						"EXACT CUTOUTS: The cover leaves every button, port and speaker easy to reach.",
 						"EASY TO HOLD: Textured sides give your fingers something to grip."
-					]
-				},
-				{
-					"path": ["Cell Phones"],
-					"icon": "smartphone-nfc", "price": [99.99, 499.99], "options": "device colors",
-					"names": ["Unlocked Smartphone", "5G Smartphone", "Dual SIM Smartphone", "Rugged Smartphone", "Unlocked Cell Phone"],
-					"details": [
-						["64GB Storage", "128GB Storage", "256GB Storage", "512GB Storage"],
-						["6.1 inch Display", "6.5 inch Display", "6.7 inch Display", "50MP Camera", "5000mAh Battery"]
-					],
-					"features": [
-						"UNLOCKED: Bring your own SIM card and use the smartphone with the carrier you like.",
-						"ALL-DAY BATTERY: One charge covers calls, maps and video from morning to night.",
-						"SHARP CAMERA: Bright, clear photos in daylight and indoors."
 					]
 				},
 				{
@@ -325,59 +242,31 @@
 					]
 				},
 				{
-					"path": ["Cases, Holsters & Sleeves", "Waterproof Phone Pouches"],
-					"icon": "waves", "price": [7.99, 24.99], "options": "sport colors",
-					"names": ["Waterproof Phone Pouch", "Floating Phone Pouch", "Underwater Phone Case", "Beach Phone Pouch", "Dry Bag Phone Holder"],
+					"path": ["Cell Phones"],
+					"icon": "smartphone-nfc", "price": [99.99, 499.99], "options": "device colors",
+					"names": ["Unlocked Smartphone", "5G Smartphone", "Dual SIM Smartphone", "Rugged Smartphone", "Unlocked Cell Phone"],
 					"details": [
-						["Snap and Lock", "Double Seal", "Clear Both Sides", "IPX8 Rated", "2 Pack"],
-						["With Neck Lanyard", "With Armband", "Extra Wide", "Touch Friendly Window", "Fits Phones up to 7 inches"]
+						["64GB Storage", "128GB Storage", "256GB Storage", "512GB Storage"],
+						["6.1 inch Display", "6.5 inch Display", "6.7 inch Display", "50MP Camera", "5000mAh Battery"]
 					],
 					"features": [
-						"KEEPS WATER OUT: A double seal protects the phone at the pool, the beach or on a boat.",
-						"TAKE PHOTOS: The clear window lets you shoot and swipe without opening it.",
-						"HANDS FREE: Wear it around your neck while you swim or paddle."
+						"UNLOCKED: Bring your own SIM card and use the smartphone with the carrier you like.",
+						"ALL-DAY BATTERY: One charge covers calls, maps and video from morning to night.",
+						"SHARP CAMERA: Bright, clear photos in daylight and indoors."
 					]
 				},
 				{
-					"path": ["Cases, Holsters & Sleeves", "Belt Clips & Holsters"],
-					"icon": "briefcase", "price": [11.99, 34.99], "options": "leather colors",
-					"names": ["Phone Belt Holster", "Leather Phone Holster", "Belt Clip Phone Pouch", "Vertical Phone Holster", "Nylon Phone Belt Case"],
+					"path": ["Accessories", "Styluses"],
+					"icon": "pen-tool", "price": [9.99, 49.99], "options": "device colors",
+					"names": ["Active Stylus Pen", "Tablet Stylus Pen", "Rechargeable Stylus Pen", "Fine Point Stylus Pen", "Digital Drawing Pen"],
 					"details": [
-						["Belt Loop", "Metal Clip", "360 Degree Clip", "Magnetic Closure", "Double Stitched"],
-						["Fits Phones with Cases", "Extra Large", "Card Slot", "Reinforced Seams", "Soft Lining"]
+						["1.5mm Tip", "10H Battery", "Magnetic Attach", "Palm Rejection", "Tilt Sensitive"],
+						["Fast Charging", "With Extra Tips", "With Carry Case", "Touch Screen Ready", "Smooth Writing"]
 					],
 					"features": [
-						"PHONE AT YOUR SIDE: Clips to a belt and keeps your pockets free.",
-						"EASY TO REACH: The flap opens with one hand.",
-						"MADE FOR WORK: Heavy stitching stands up to job sites and long days."
-					]
-				},
-				{
-					"path": ["Cases, Holsters & Sleeves", "Battery Cases"],
-					"icon": "battery-full", "price": [29.99, 79.99], "options": "device colors",
-					"names": ["Battery Phone Case", "Charging Phone Case", "Extended Battery Case", "Slim Battery Case", "Rugged Battery Case"],
-					"details": [
-						["5000mAh", "6000mAh", "7000mAh", "8000mAh", "10000mAh"],
-						["Fits 6.1 inch Phones", "Fits 6.7 inch Phones", "Raised Edges", "Pass Through Charging", "LED Battery Lights"]
-					],
-					"features": [
-						"POWER THAT COMES ALONG: The case charges the phone in your pocket.",
-						"PROTECTS TOO: Raised edges keep the screen off the table.",
-						"ONE CABLE: Charges the case and the phone together."
-					]
-				},
-				{
-					"path": ["Accessories", "Smartwatch Accessories", "Smartwatch Bands"],
-					"icon": "watch", "price": [7.99, 29.99], "options": "device colors",
-					"names": ["Sport Watch Band", "Braided Watch Band", "Leather Watch Band", "Stainless Steel Watch Band", "Nylon Loop Watch Band"],
-					"details": [
-						["38/40/41mm", "42/44/45mm", "49mm", "20mm Quick Release", "22mm Quick Release"],
-						["Breathable", "Sweat Resistant", "Adjustable Clasp", "Quick Swap Pins", "Slim Fit"]
-					],
-					"features": [
-						"QUICK SWAP: The replacement band clicks in and out of the watch without tools.",
-						"GOOD FIT: Extra adjustment holes keep the band snug on small and large wrists.",
-						"EASY TO CLEAN: Wipe the band down after a workout and it is ready again."
+						"WRITES LIKE A PEN: The fine tip lands where you aim it.",
+						"REST YOUR HAND: Draw and take notes without stray marks from your palm.",
+						"LASTS ALL DAY: A short charge covers a day of classes or meetings."
 					]
 				},
 				{
@@ -392,62 +281,6 @@
 						"CLEAR CALLS: The microphone picks up your voice and leaves out the road.",
 						"WEAR IT ALL SHIFT: Light enough to forget you have it on.",
 						"EASY BUTTONS: Answer, mute and hang up without touching the phone."
-					]
-				},
-				{
-					"path": ["Accessories", "Phone Straps & Lanyards"],
-					"icon": "link", "price": [5.99, 19.99], "options": "fashion colors",
-					"names": ["Phone Lanyard", "Crossbody Phone Strap", "Phone Wrist Strap", "Beaded Phone Strap", "Adjustable Phone Lanyard"],
-					"details": [
-						["With Tether Tab", "Lightweight", "Quick Release Clip", "Metal Hardware", "2 Pack"],
-						["Fits Most Cases", "Adjustable Length", "Anti Theft Clip", "Handmade Look", "Everyday Carry"]
-					],
-					"features": [
-						"NEVER DROP IT: The strap keeps the phone close when your hands are full.",
-						"WORKS WITH YOUR CASE: The thin tab slides under almost any case.",
-						"COMFORTABLE: Smooth cord sits easily on the neck or wrist."
-					]
-				},
-				{
-					"path": ["Accessories", "Armbands"],
-					"icon": "biceps-flexed", "price": [9.99, 24.99], "options": "sport colors",
-					"names": ["Running Phone Armband", "Workout Phone Armband", "Rotating Phone Armband", "Sports Phone Holder", "Running Phone Belt"],
-					"details": [
-						["Breathable Strap", "Key Pocket", "Reflective Strip", "Touch Friendly Window", "With Extension Strap"],
-						["Sweat Resistant", "Fits 6.1 inch Phones", "Fits 6.7 inch Phones", "Fits Most Phones", "No Bounce"]
-					],
-					"features": [
-						"STAYS PUT: A wide strap keeps the phone still from the first mile to the last.",
-						"SEE THE SCREEN: Skip songs and check your pace without taking it out.",
-						"HIDES A KEY: A small pocket holds a house key or a card."
-					]
-				},
-				{
-					"path": ["Accessories", "Signal Boosters"],
-					"icon": "signal", "price": [99.99, 449.99], "options": "device colors",
-					"names": ["Cell Phone Signal Booster", "Home Signal Booster", "Vehicle Signal Booster", "RV Cell Booster", "Office Signal Booster"],
-					"details": [
-						["4G and 5G", "Dual Antenna", "Multi User", "All Carriers", "Up to 70 dB Gain"],
-						["Easy Setup", "With Antenna Kit", "LCD Display", "Metal Housing", "Auto Gain Control"]
-					],
-					"features": [
-						"FEWER DROPPED CALLS: Picks up a weak signal and makes it strong enough to use.",
-						"WORKS FOR EVERYONE: Helps every phone in range at the same time.",
-						"SET AND FORGET: Adjusts itself after the first setup."
-					]
-				},
-				{
-					"path": ["Accessories", "Smartwatch Accessories", "Smartwatch Chargers"],
-					"icon": "watch", "price": [8.99, 34.99], "options": "device colors",
-					"names": ["Smartwatch Charger", "Magnetic Watch Charger", "Portable Watch Charger", "USB C Watch Charger", "Watch Charging Stand"],
-					"details": [
-						["3.3 ft Cable", "6 ft Cable", "Fast Charging", "2 Pack", "Aluminum Body"],
-						["Compact", "Strong Magnet", "Travel Friendly", "Nightstand Mode", "Overcharge Protection"]
-					],
-					"features": [
-						"SNAPS IN PLACE: The magnet lines the watch up and holds it there.",
-						"KEEP A SPARE: Leave one at work and one at home.",
-						"GENTLE OVERNIGHT: Stops when the watch is full."
 					]
 				},
 				{
@@ -535,6 +368,34 @@
 					]
 				},
 				{
+					"path": ["Accessories", "Smartwatch Accessories", "Smartwatch Bands"],
+					"icon": "watch", "price": [7.99, 29.99], "options": "device colors",
+					"names": ["Sport Watch Band", "Braided Watch Band", "Leather Watch Band", "Stainless Steel Watch Band", "Nylon Loop Watch Band"],
+					"details": [
+						["38/40/41mm", "42/44/45mm", "49mm", "20mm Quick Release", "22mm Quick Release"],
+						["Breathable", "Sweat Resistant", "Adjustable Clasp", "Quick Swap Pins", "Slim Fit"]
+					],
+					"features": [
+						"QUICK SWAP: The replacement band clicks in and out of the watch without tools.",
+						"GOOD FIT: Extra adjustment holes keep the band snug on small and large wrists.",
+						"EASY TO CLEAN: Wipe the band down after a workout and it is ready again."
+					]
+				},
+				{
+					"path": ["Accessories", "Smartwatch Accessories", "Smartwatch Chargers"],
+					"icon": "watch", "price": [8.99, 34.99], "options": "device colors",
+					"names": ["Smartwatch Charger", "Magnetic Watch Charger", "Portable Watch Charger", "USB C Watch Charger", "Watch Charging Stand"],
+					"details": [
+						["3.3 ft Cable", "6 ft Cable", "Fast Charging", "2 Pack", "Aluminum Body"],
+						["Compact", "Strong Magnet", "Travel Friendly", "Nightstand Mode", "Overcharge Protection"]
+					],
+					"features": [
+						"SNAPS IN PLACE: The magnet lines the watch up and holds it there.",
+						"KEEP A SPARE: Leave one at work and one at home.",
+						"GENTLE OVERNIGHT: Stops when the watch is full."
+					]
+				},
+				{
 					"path": ["Accessories", "Car Accessories", "Car Cradles & Mounts"],
 					"icon": "car-front", "price": [9.99, 34.99], "options": "device colors",
 					"names": ["Car Phone Mount", "Dashboard Phone Holder", "Air Vent Phone Mount", "Magnetic Phone Car Mount", "Cup Holder Phone Mount"],
@@ -563,20 +424,6 @@
 					]
 				},
 				{
-					"path": ["Accessories", "Phone Grips"],
-					"icon": "hand-grab", "price": [5.99, 19.99], "options": "device colors",
-					"names": ["Phone Grip", "Collapsible Phone Grip", "Magnetic Phone Grip", "Phone Grip Strap", "Kickstand Phone Grip"],
-					"details": [
-						["Strong Adhesive", "Slim Profile", "Removable", "Swappable Top", "2 Pack"],
-						["Wireless Charging Friendly", "Glossy Finish", "Soft Touch Finish", "Comfort Fit", "One Hand Use"]
-					],
-					"features": [
-						"HOLD ON: Gives two fingers a place to rest so the phone does not slip.",
-						"FOLDS AWAY: Lies nearly flat when you do not need it.",
-						"MOVES WITH YOU: Peels off and sticks again on a new case."
-					]
-				},
-				{
 					"path": ["Accessories", "Photo & Video Accessories", "Selfie Sticks & Tripods"],
 					"icon": "camera", "price": [14.99, 49.99], "options": "device colors",
 					"names": ["Selfie Stick Tripod", "Phone Tripod Stand", "Bluetooth Selfie Stick", "Extendable Phone Tripod", "Travel Phone Tripod"],
@@ -588,20 +435,6 @@
 						"GET EVERYONE IN: The long arm fits the whole group into the picture.",
 						"SHOOT FROM AFAR: Press the small remote instead of running back and forth.",
 						"PACKS DOWN: Folds to about the length of a hand."
-					]
-				},
-				{
-					"path": ["Accessories", "Phone Coolers"],
-					"icon": "fan", "price": [15.99, 49.99], "options": "device colors",
-					"names": ["Phone Cooler", "Magnetic Phone Cooling Fan", "Gaming Phone Cooling Fan", "Clip On Phone Fan", "Phone Radiator Fan"],
-					"details": [
-						["Quiet Fan", "Two Speeds", "RGB Lights", "Temperature Display", "Semiconductor Cooling"],
-						["USB C Powered", "Fits Most Phones", "Lightweight", "Fast Cooldown", "Foldable Clip"]
-					],
-					"features": [
-						"KEEPS GAMES SMOOTH: A cooler phone does not slow down in the middle of a match.",
-						"SNAPS ON: Attaches to the back in a second.",
-						"HARD TO HEAR: The fan stays quieter than the game."
 					]
 				},
 				{
@@ -783,6 +616,20 @@
 					]
 				},
 				{
+					"path": ["Shirts & Tops", "Dress Shirts & Polos"],
+					"icon": "shirt", "price": [16.99, 64.99], "options": "fashion colors",
+					"names": ["Men's Dress Shirt", "Men's Polo Shirt", "Men's Flannel Shirt", "Men's Button Down Shirt", "Women's Blouse", "Women's Button Down Shirt"],
+					"details": [
+						["Cotton Blend", "Stretch Fabric", "Soft Cotton", "Organic Cotton", "Pima Cotton"],
+						["Classic Fit", "Slim Fit", "Relaxed Fit", "Wrinkle Resistant", "Tagless Collar"]
+					],
+					"features": [
+						"LOOKS SHARP: Holds its shape from the first meeting to dinner.",
+						"SOFT ALL DAY: Fabric that does not scratch at the neck.",
+						"EASY CARE: Goes in the wash and needs little ironing."
+					]
+				},
+				{
 					"path": ["Hoodies & Sweatshirts", "Active Sweatshirts"],
 					"icon": "shirt", "price": [19.99, 59.99], "options": "fashion colors",
 					"names": ["Men's Fleece Hoodie", "Men's Pullover Sweatshirt", "Men's Zip Up Hoodie", "Women's Fleece Hoodie", "Women's Oversized Sweatshirt", "Women's Half Zip Pullover"],
@@ -794,20 +641,6 @@
 						"WARM WITHOUT BULK: Brushed fleece inside holds heat and stays soft.",
 						"MADE TO MOVE: The sweatshirt stretches at the shoulders for a run or a long drive.",
 						"WASHES WELL: Keeps its color and shape in the machine."
-					]
-				},
-				{
-					"path": ["Women", "Clothing", "Dresses", "Casual Dresses"],
-					"icon": "shirt", "price": [19.99, 59.99], "options": "fashion colors",
-					"names": ["Women's Summer Dress", "Women's Cotton Summer Dress", "Women's Maxi Dress", "Women's Wrap Dress", "Women's Midi Dress", "Women's T Shirt Dress"],
-					"details": [
-						["Short Sleeve", "Sleeveless", "With Pockets", "Adjustable Straps", "Tiered Skirt"],
-						["Lightweight", "Relaxed Fit", "Fully Lined", "Breathable Cotton", "Flowy"]
-					],
-					"features": [
-						"COOL ON HOT DAYS: Airy cotton moves with every breeze.",
-						"POCKETS THAT WORK: Room for a phone and keys.",
-						"DRESS IT UP OR DOWN: Wear it with sandals or a light jacket."
 					]
 				},
 				{
@@ -850,6 +683,90 @@
 						"GOOD FIT: Adjusts to most heads without a tight band.",
 						"SHADE OR WARMTH: Made for long days outside.",
 						"KEEPS ITS SHAPE: Fold it into a bag and it springs back."
+					]
+				},
+				{
+					"path": ["Women", "Clothing", "Dresses", "Casual Dresses"],
+					"icon": "shirt", "price": [19.99, 59.99], "options": "fashion colors",
+					"names": ["Women's Summer Dress", "Women's Cotton Summer Dress", "Women's Maxi Dress", "Women's Wrap Dress", "Women's Midi Dress", "Women's T Shirt Dress"],
+					"details": [
+						["Short Sleeve", "Sleeveless", "With Pockets", "Adjustable Straps", "Tiered Skirt"],
+						["Lightweight", "Relaxed Fit", "Fully Lined", "Breathable Cotton", "Flowy"]
+					],
+					"features": [
+						"COOL ON HOT DAYS: Airy cotton moves with every breeze.",
+						"POCKETS THAT WORK: Room for a phone and keys.",
+						"DRESS IT UP OR DOWN: Wear it with sandals or a light jacket."
+					]
+				},
+				{
+					"path": ["Women", "Clothing", "Skirts"],
+					"icon": "shirt", "price": [16.99, 54.99], "options": "fashion colors",
+					"names": ["Women's Midi Skirt", "Women's Pleated Skirt", "Women's Maxi Skirt", "Women's A Line Skirt", "Women's Pencil Skirt", "Women's Mini Skirt"],
+					"details": [
+						["Cotton Blend", "Stretch Knit", "Linen Blend", "Satin Finish", "Fully Lined"],
+						["With Pockets", "Elastic Waist", "Side Zip", "Wrinkle Resistant", "Machine Washable"]
+					],
+					"features": [
+						"EASY TO WEAR: Pull it on and go.",
+						"SITS WELL: Stays flat at the waist and does not ride up.",
+						"ALL SEASONS: Works with sandals in July and tights in January."
+					]
+				},
+				{
+					"path": ["Pants"],
+					"icon": "person-standing", "price": [17.99, 69.99], "options": "fashion colors",
+					"names": ["Men's Chino Pants", "Men's Cargo Pants", "Men's Joggers", "Women's Wide Leg Pants", "Women's Dress Pants", "Women's Joggers"],
+					"details": [
+						["Lightweight", "Cotton Blend", "Linen Blend", "Stretch Twill", "Fleece Lined"],
+						["Elastic Waist", "Deep Pockets", "Wrinkle Resistant", "Zip Pocket", "All Day Comfort"]
+					],
+					"features": [
+						"MOVES WITH YOU: Bends at the knee without pulling.",
+						"POCKETS THAT WORK: Deep enough to hold a phone while you sit.",
+						"HOLDS ITS SHAPE: Looks the same after a day at a desk."
+					]
+				},
+				{
+					"path": ["Jeans"],
+					"icon": "tag", "price": [24.99, 79.99], "options": "denim washes",
+					"names": ["Women's High Waisted Jeans", "Women's Skinny Jeans", "Women's Straight Leg Jeans", "Men's Straight Leg Jeans", "Men's Slim Fit Jeans", "Men's Relaxed Fit Jeans"],
+					"details": [
+						["Classic Five Pocket", "Zip Fly", "Button Fly", "Raw Hem", "Selvedge Hem"],
+						["Stretch Denim", "Comfort Waistband", "Soft Feel", "Fade Resistant", "Lightly Distressed"]
+					],
+					"features": [
+						"ROOM TO MOVE: A little stretch keeps the denim comfortable when you sit or bend.",
+						"KEEPS ITS FIT: Does not bag at the knees by evening.",
+						"BUILT TO LAST: Double stitching where jeans usually wear out."
+					]
+				},
+				{
+					"path": ["Accessories", "Scarves & Gloves"],
+					"icon": "snowflake", "price": [9.99, 39.99], "options": "fashion colors",
+					"names": ["Winter Scarf", "Women's Blanket Scarf", "Men's Knit Scarf", "Winter Gloves", "Touchscreen Gloves", "Scarf and Glove Set"],
+					"details": [
+						["Soft Acrylic", "Cable Knit", "Fleece Lined", "Wool Blend", "Cashmere Blend"],
+						["Extra Warm", "Lightweight", "Not Itchy", "Machine Washable", "Gift Box"]
+					],
+					"features": [
+						"KEEPS THE WIND OUT: Warm where a coat leaves a gap.",
+						"SOFT ON SKIN: Smooth against the neck and hands.",
+						"FOLDS SMALL: Fits in a coat pocket when the sun comes out."
+					]
+				},
+				{
+					"path": ["Luggage", "Rain Umbrellas"],
+					"icon": "umbrella", "price": [12.99, 49.99], "options": "fashion colors",
+					"names": ["Travel Umbrella", "Compact Umbrella", "Folding Umbrella", "Windproof Umbrella", "Golf Umbrella"],
+					"details": [
+						["Manual Open", "Push Button Open", "Open and Close Button", "Double Canopy", "Carbon Fiber Ribs"],
+						["Rubber Grip", "Quick Dry", "UV Protection", "Reflective Trim", "With Sleeve"]
+					],
+					"features": [
+						"STANDS UP TO WIND: Flips back instead of breaking.",
+						"OPENS FAST: One hand is enough at the car door.",
+						"DRIES QUICKLY: Shake it twice and it is ready to fold."
 					]
 				},
 				{
@@ -923,17 +840,17 @@
 					]
 				},
 				{
-					"path": ["Luggage", "Suitcases"],
-					"icon": "luggage", "price": [49.99, 249.99], "options": "fashion colors",
-					"names": ["Hardside Luggage", "Spinner Suitcase", "Softside Luggage", "Rolling Suitcase", "Travel Luggage"],
+					"path": ["Robes"],
+					"icon": "bath", "price": [24.99, 79.99], "options": "home colors",
+					"names": ["Women's Bathrobe", "Men's Bathrobe", "Women's Spa Robe", "Men's Hooded Robe", "Kids Bathrobe", "Hotel Style Robe"],
 					"details": [
-						["Carry On 20 inch", "Medium 24 inch", "Large 28 inch", "2 Piece Set", "3 Piece Set"],
-						["Lightweight", "Combination Lock", "Expandable", "Scratch Resistant", "Spinner Wheels"]
+						["Waffle Weave", "Soft Fleece", "Cotton Terry", "Plush Velour", "Sherpa Lined"],
+						["Deep Pockets", "Knee Length", "Ankle Length", "Extra Absorbent", "Machine Washable"]
 					],
 					"features": [
-						"GLIDES: Four wheels roll beside you through long terminals.",
-						"PACKS MORE: Straps and a divider keep clothes flat.",
-						"TOUGH CORNERS: Takes the bumps of baggage claim."
+						"STEP OUT WARM: Soaks up water the moment you leave the shower.",
+						"STAYS CLOSED: The belt holds where you tie it.",
+						"WASHES SOFT: Fluffier after the third wash than on day one."
 					]
 				},
 				{
@@ -981,7 +898,7 @@
 				{
 					"path": ["Shoes", "Sandals"],
 					"icon": "footprints", "price": [19.99, 69.99], "options": "leather colors",
-					"names": ["Women's Platform Sandals", "Women's Slide Sandals", "Men's Sport Sandals", "Men's Slide Sandals", "Women's Strappy Sandals"],
+					"names": ["Women's Platform Sandals", "Women's Slide Sandals", "Men's Sport Sandals", "Men's Slide Sandals", "Women's Strappy Sandals", "Women's Flip Flops", "Men's Flip Flops"],
 					"details": [
 						["Soft Footbed", "Adjustable Straps", "Arch Support", "Cork Sole", "Genuine Leather"],
 						["Lightweight", "Non Slip", "Open Toe", "Water Friendly", "All Day Comfort"]
@@ -995,10 +912,10 @@
 				{
 					"path": ["Shoes", "Dress Shoes"],
 					"icon": "footprints", "price": [39.99, 129.99], "options": "leather colors",
-					"names": ["Men's Oxford Dress Shoes", "Men's Leather Loafers", "Women's Pumps", "Women's Ballet Flats", "Men's Chelsea Boots"],
+					"names": ["Men's Oxford Dress Shoes", "Men's Leather Loafers", "Women's High Heels", "Women's Pumps", "Women's Ballet Flats", "Men's Chelsea Boots"],
 					"details": [
 						["Cushioned Insole", "Flexible Sole", "Non Slip", "Genuine Leather", "Hand Finished"],
-						["Padded Collar", "Almond Toe", "All Day Comfort", "Lightweight", "Scuff Resistant"]
+						["Soft Lining", "Almond Toe", "All Day Comfort", "Lightweight", "Scuff Resistant"]
 					],
 					"features": [
 						"POLISHED LOOK: Clean stitching suits a wedding, an interview or the office.",
@@ -1018,20 +935,6 @@
 						"WARM IN DEEP COLD: Insulation holds heat on long days in the snow.",
 						"SLUSH STAYS OUT: The lower shell is sealed against water.",
 						"FIRM FOOTING: Deep treads bite into packed snow."
-					]
-				},
-				{
-					"path": ["Jeans"],
-					"icon": "tag", "price": [24.99, 79.99], "options": "denim washes",
-					"names": ["Women's High Waisted Jeans", "Women's Skinny Jeans", "Women's Straight Leg Jeans", "Men's Straight Leg Jeans", "Men's Slim Fit Jeans", "Men's Relaxed Fit Jeans"],
-					"details": [
-						["Classic Five Pocket", "Zip Fly", "Button Fly", "Raw Hem", "Selvedge Hem"],
-						["Stretch Denim", "Comfort Waistband", "Soft Feel", "Fade Resistant", "Lightly Distressed"]
-					],
-					"features": [
-						"ROOM TO MOVE: A little stretch keeps the denim comfortable when you sit or bend.",
-						"KEEPS ITS FIT: Does not bag at the knees by evening.",
-						"BUILT TO LAST: Double stitching where jeans usually wear out."
 					]
 				},
 				{
@@ -1105,6 +1008,20 @@
 					]
 				},
 				{
+					"path": ["Luggage", "Suitcases"],
+					"icon": "luggage", "price": [49.99, 249.99], "options": "fashion colors",
+					"names": ["Hardside Luggage", "Spinner Suitcase", "Softside Luggage", "Rolling Suitcase", "Travel Luggage"],
+					"details": [
+						["Carry On 20 inch", "Medium 24 inch", "Large 28 inch", "2 Piece Set", "3 Piece Set"],
+						["Lightweight", "Combination Lock", "Expandable", "Scratch Resistant", "Spinner Wheels"]
+					],
+					"features": [
+						"GLIDES: Four wheels roll beside you through long terminals.",
+						"PACKS MORE: Straps and a divider keep clothes flat.",
+						"TOUGH CORNERS: Takes the bumps of baggage claim."
+					]
+				},
+				{
 					"path": ["Women", "Jewelry", "Necklaces", "Pendant Necklaces"],
 					"icon": "gem", "price": [12.99, 69.99], "options": "jewelry finishes",
 					"names": ["Pendant Necklace", "Initial Necklace", "Birthstone Necklace", "Heart Pendant Necklace", "Layered Necklace Set"],
@@ -1163,7 +1080,7 @@
 				{
 					"path": ["Handbags"],
 					"icon": "handbag", "price": [24.99, 99.99], "options": "leather colors",
-					"names": ["Crossbody Bag", "Leather Tote Bag", "Shoulder Bag", "Canvas Tote Bag", "Mini Backpack Purse"],
+					"names": ["Leather Handbag", "Crossbody Bag", "Leather Tote Bag", "Shoulder Bag", "Canvas Tote Bag", "Mini Backpack Purse"],
 					"details": [
 						["Zip Closure", "Inner Pockets", "Adjustable Strap", "Outside Pocket", "Metal Hardware"],
 						["Lightweight", "Water Resistant", "Everyday Carry", "Roomy", "Anti Theft Pocket"]
@@ -2299,6 +2216,62 @@
 					]
 				},
 				{
+					"path": ["Personal Care", "Deodorant"],
+					"icon": "shield-check", "price": [4.99, 14.99], "options": "skin scents",
+					"names": ["Deodorant", "Deodorant Stick", "Natural Deodorant", "Men's Deodorant", "Women's Deodorant"],
+					"details": [
+						["1.7 oz", "2.6 oz", "3 oz", "2 Pack", "3 Pack"],
+						["Aluminum Free", "No White Marks", "48 Hour Protection", "Sensitive Skin", "Vegan Formula"]
+					],
+					"features": [
+						"STAYS FRESH: Works from the first train to the last.",
+						"GOES ON CLEAR: No chalky marks on a black shirt.",
+						"GENTLE: Kind to skin right after shaving."
+					]
+				},
+				{
+					"path": ["Personal Care", "Hand Soap & Sanitizer"],
+					"icon": "soap-dispenser-droplet", "price": [4.99, 19.99], "options": "skin scents",
+					"names": ["Hand Soap", "Foaming Hand Soap", "Hand Soap Refill", "Hand Sanitizer", "Hand Sanitizer Gel"],
+					"details": [
+						["8 oz", "12 oz", "16 oz", "32 oz", "64 oz"],
+						["Moisturizing", "Aloe", "Plant Based", "Vitamin E", "Sensitive Skin"]
+					],
+					"features": [
+						"CLEAN WITHOUT THE STING: Leaves no dry patches between the fingers.",
+						"A LITTLE GOES FAR: One press is enough to do both hands.",
+						"LIGHT SCENT: Gone before you sit down to eat."
+					]
+				},
+				{
+					"path": ["Beauty", "Perfume"],
+					"icon": "flower", "price": [14.99, 79.99], "options": "perfume notes",
+					"names": ["Women's Perfume", "Men's Cologne", "Eau de Parfum", "Fragrance Body Mist", "Unisex Perfume"],
+					"details": [
+						["0.5 oz", "1 oz", "1.7 oz", "2.5 oz", "3.4 oz"],
+						["Long Lasting", "Alcohol Free", "Light Scent", "Gift Box", "Vegan Formula"]
+					],
+					"features": [
+						"LASTS THE DAY: One spray in the morning is still there at dinner.",
+						"BALANCED BLEND: Opens bright and settles warm.",
+						"LOOKS GOOD: A glass bottle worth leaving on the shelf."
+					]
+				},
+				{
+					"path": ["Beauty", "Makeup"],
+					"icon": "smile", "price": [5.99, 29.99], "options": "lip shades",
+					"names": ["Lipstick", "Matte Lipstick", "Liquid Lipstick", "Lip Gloss", "Tinted Lip Balm", "Cream Blush"],
+					"details": [
+						["Travel Size", "Full Size", "Set of 2", "Set of 3", "Set of 4"],
+						["Long Wear", "Vitamin E", "Shea Butter", "Fragrance Free", "Smudge Proof"]
+					],
+					"features": [
+						"COLOR THAT STAYS: Lasts through coffee and lunch.",
+						"FEELS LIGHT: Goes on smooth and does not dry out.",
+						"FITS A POCKET: Small enough to take along."
+					]
+				},
+				{
 					"path": ["Household Supplies", "Laundry Detergent"],
 					"icon": "washing-machine", "price": [8.99, 34.99], "options": "home scents",
 					"names": ["Laundry Detergent", "Laundry Detergent Pods", "Laundry Detergent Sheets", "Baby Laundry Detergent", "Fabric Softener"],
@@ -2352,6 +2325,34 @@
 						"DRY NIGHTS: Locks wetness away from the skin.",
 						"NO LEAKS: Snug at the legs and the waist.",
 						"SOFT: Gentle on a newborn's skin."
+					]
+				},
+				{
+					"path": ["Baby Care", "Baby Wipes"],
+					"icon": "baby", "price": [2.99, 6.99], "options": "pack sizes",
+					"names": ["Baby Wipes", "Sensitive Baby Wipes", "Water Baby Wipes", "Unscented Baby Wipes", "Hypoallergenic Baby Wipes"],
+					"details": [
+						["56 Count", "64 Count", "72 Count", "80 Count", "100 Count"],
+						["Plant Based", "Extra Thick", "With Aloe", "Flip Top Lid", "Travel Friendly"]
+					],
+					"features": [
+						"ONE IS ENOUGH: Thick enough that you do not reach for a second.",
+						"KIND TO SKIN: Mostly water and nothing that stings.",
+						"STAYS MOIST: The lid seals so that the last wipe is as wet as the first."
+					]
+				},
+				{
+					"path": ["Baby Care", "Bottles & Pacifiers"],
+					"icon": "milk", "price": [7.99, 34.99], "options": "nursery colors",
+					"names": ["Baby Bottles", "Anti Colic Baby Bottles", "Wide Neck Baby Bottles", "Baby Pacifiers", "Toddler Sippy Cups"],
+					"details": [
+						["2 Pack", "3 Pack", "4 Pack", "5 Pack", "6 Pack"],
+						["BPA Free", "Easy to Clean", "Dishwasher Safe", "Soft Silicone", "With Travel Case"]
+					],
+					"features": [
+						"GENTLE ON GUMS: Soft where it touches the mouth.",
+						"SIMPLE TO CLEAN: Few parts and no hidden corners.",
+						"SAFE MATERIALS: Free of BPA and made to be boiled."
 					]
 				}
 			]
@@ -2519,31 +2520,17 @@
 					]
 				},
 				{
-					"path": ["Kitchen & Dining", "Cutlery & Knife Accessories", "Chef's Knives"],
-					"icon": "utensils-crossed", "price": [14.99, 129.99], "options": "handle colors",
-					"names": ["Chef Knife", "Santoku Knife", "Kitchen Knife Set", "Paring Knife", "Bread Knife"],
+					"path": ["Kitchen & Dining", "Cookware", "Cookware Sets"],
+					"icon": "cooking-pot", "price": [39.99, 249.99], "options": "kitchen colors",
+					"names": ["Pots and Pans Set", "Nonstick Cookware Set", "Ceramic Cookware Set", "Induction Cookware Set", "Kitchen Cookware Set"],
 					"details": [
-						["Stainless Steel Blade", "High Carbon Steel", "German Steel", "Damascus Steel", "Japanese Steel"],
-						["Full Tang", "Ergonomic Handle", "With Blade Guard", "Gift Box", "Hand Sharpened"]
+						["5 Piece", "8 Piece", "10 Piece", "12 Piece", "15 Piece"],
+						["Glass Lids", "Oven Safe", "Stay Cool Handles", "Dishwasher Safe", "PFOA Free"]
 					],
 					"features": [
-						"SHARP FROM THE BOX: Slices a ripe tomato without pressing.",
-						"BALANCED: Sits in the hand without tipping.",
-						"HOLDS ITS EDGE: Goes weeks between sharpenings."
-					]
-				},
-				{
-					"path": ["Kitchen & Dining", "Small Appliances", "Toasters"],
-					"icon": "sandwich", "price": [19.99, 129.99], "options": "kitchen colors",
-					"names": ["Toaster", "2 Slice Toaster", "4 Slice Toaster", "Long Slot Toaster", "Retro Toaster"],
-					"details": [
-						["6 Browning Levels", "7 Browning Levels", "Defrost Setting", "Bagel Setting", "Touch Screen"],
-						["Extra Wide Slots", "Removable Crumb Tray", "Keep Warm", "Auto Shut Off", "High Lift Lever"]
-					],
-					"features": [
-						"EVEN EVERY TIME: Golden on both sides.",
-						"FITS THICK BREAD: Wide slots take bagels and homemade slices.",
-						"EASY TO EMPTY: The crumb tray slides out."
+						"EVERY SIZE YOU NEED: From one egg to soup that feeds eight.",
+						"HEATS EVENLY: No hot spot in the middle.",
+						"STACKS NEATLY: Nests together in one cabinet."
 					]
 				},
 				{
@@ -2561,17 +2548,17 @@
 					]
 				},
 				{
-					"path": ["Kitchen & Dining", "Dinnerware Sets"],
-					"icon": "utensils", "price": [29.99, 149.99], "options": "kitchen colors",
-					"names": ["Dinnerware Set", "Stoneware Dinnerware Set", "Porcelain Plate Set", "Dinner Plates and Bowls Set", "Everyday Dish Set"],
+					"path": ["Kitchen & Dining", "Mixing Bowls & Measuring Cups"],
+					"icon": "soup", "price": [11.99, 49.99], "options": "kitchen colors",
+					"names": ["Mixing Bowls", "Nesting Mixing Bowls", "Mixing Bowls with Lids", "Measuring Cups and Spoons", "Mixing Bowls and Measuring Cups"],
 					"details": [
-						["12 Pieces", "16 Pieces", "18 Pieces", "24 Pieces", "32 Pieces"],
-						["Microwave Safe", "Dishwasher Safe", "Chip Resistant", "Matte Glaze", "Speckled Glaze"]
+						["4 Piece", "6 Piece", "8 Piece", "10 Piece", "12 Piece"],
+						["Stackable", "Dishwasher Safe", "Clear Markings", "Rust Resistant", "Easy Pour Rim"]
 					],
 					"features": [
-						"EVERYDAY AND GUESTS: Plain enough for Tuesday and nice enough for company.",
-						"TOUGH: Stands up to the dishwasher and small hands.",
-						"STACKS: Takes little room in the cabinet."
+						"NESTS TOGETHER: The whole set takes the space of one.",
+						"EASY TO READ: Marks that do not wash off.",
+						"MADE TO BE USED: Does not chip or stain."
 					]
 				},
 				{
@@ -2589,6 +2576,62 @@
 					]
 				},
 				{
+					"path": ["Kitchen & Dining", "Cutting Boards"],
+					"icon": "slice", "price": [12.99, 59.99], "options": "wood finishes",
+					"names": ["Cutting Board", "Kitchen Cutting Board", "Chopping Board", "Carving Board", "Serving Board"],
+					"details": [
+						["8 x 12 in", "10 x 14 in", "12 x 16 in", "14 x 20 in", "16 x 24 in"],
+						["Juice Groove", "Side Handles", "Non Slip Feet", "Reversible", "Knife Friendly"]
+					],
+					"features": [
+						"KIND TO KNIVES: Gives a little so that blades stay sharp.",
+						"KEEPS THE COUNTER DRY: The edge stops juice from running off.",
+						"DOUBLES AS A TRAY: Pretty enough to serve cheese and bread."
+					]
+				},
+				{
+					"path": ["Kitchen & Dining", "Cutlery & Knife Accessories", "Chef's Knives"],
+					"icon": "utensils-crossed", "price": [14.99, 129.99], "options": "handle colors",
+					"names": ["Chef Knife", "Santoku Knife", "Kitchen Knife Set", "Paring Knife", "Bread Knife"],
+					"details": [
+						["Stainless Steel Blade", "High Carbon Steel", "German Steel", "Damascus Steel", "Japanese Steel"],
+						["Full Tang", "Ergonomic Handle", "With Blade Guard", "Gift Box", "Hand Sharpened"]
+					],
+					"features": [
+						"SHARP FROM THE BOX: Slices a ripe tomato without pressing.",
+						"BALANCED: Sits in the hand without tipping.",
+						"HOLDS ITS EDGE: Goes weeks between sharpenings."
+					]
+				},
+				{
+					"path": ["Kitchen & Dining", "Dinnerware Sets"],
+					"icon": "utensils", "price": [29.99, 149.99], "options": "kitchen colors",
+					"names": ["Dinnerware Set", "Stoneware Dinnerware Set", "Porcelain Plate Set", "Dinner Plates and Bowls Set", "Everyday Dish Set"],
+					"details": [
+						["12 Pieces", "16 Pieces", "18 Pieces", "24 Pieces", "32 Pieces"],
+						["Microwave Safe", "Dishwasher Safe", "Chip Resistant", "Matte Glaze", "Speckled Glaze"]
+					],
+					"features": [
+						"EVERYDAY AND GUESTS: Plain enough for Tuesday and nice enough for company.",
+						"TOUGH: Stands up to the dishwasher and small hands.",
+						"STACKS: Takes little room in the cabinet."
+					]
+				},
+				{
+					"path": ["Kitchen & Dining", "Drinking Glasses"],
+					"icon": "glass-water", "price": [14.99, 69.99], "options": "glass tints",
+					"names": ["Drinking Glasses", "Wine Glasses", "Glass Coffee Mugs", "Stemless Wine Glasses", "Highball Glasses"],
+					"details": [
+						["Set of 2", "Set of 4", "Set of 6", "Set of 8", "Set of 12"],
+						["Dishwasher Safe", "Ribbed Glass", "Thin Rim", "Gift Box", "Shatter Resistant"]
+					],
+					"features": [
+						"FEELS GOOD IN THE HAND: Weighty at the base and thin at the lip.",
+						"CLEAR: No cloudiness after the dishwasher.",
+						"GOOD GIFT: Packed to arrive in one piece."
+					]
+				},
+				{
 					"path": ["Kitchen & Dining", "Storage & Organization", "Food Storage", "Food Storage Containers"],
 					"icon": "salad", "price": [12.99, 59.99], "options": "kitchen colors",
 					"names": ["Food Storage Containers with Lids", "Glass Food Storage Containers", "Meal Prep Containers", "Airtight Food Containers", "Pantry Storage Containers"],
@@ -2603,73 +2646,31 @@
 					]
 				},
 				{
-					"path": ["Bedding", "Sheets & Pillowcases", "Sheet & Pillowcase Sets"],
-					"icon": "bed-double", "price": [19.99, 129.99], "options": "bed sizes",
-					"names": ["Bed Sheet Set", "Cotton Sheet Set", "Cooling Sheet Set", "Microfiber Sheet Set", "Linen Blend Sheet Set"],
+					"path": ["Kitchen & Dining", "Travel & To-Go Drinkware", "Insulated Tumblers"],
+					"icon": "cup-soda", "price": [12.99, 44.99], "options": "fashion colors",
+					"names": ["Insulated Tumbler", "Insulated Travel Mug", "Tumbler with Handle and Straw", "Stainless Steel Tumbler", "Insulated Coffee Mug"],
 					"details": [
-						["3 Piece", "4 Piece", "6 Piece", "Deep Pocket", "Extra Deep Pocket"],
-						["Extra Soft", "Wrinkle Resistant", "Breathable", "Pilling Resistant", "Hotel Style"]
+						["12 oz", "16 oz", "20 oz", "30 oz", "40 oz"],
+						["Leakproof Lid", "Fits Cup Holders", "Keeps Cold 24 Hours", "Sweat Free", "Dishwasher Safe"]
 					],
 					"features": [
-						"SLEEP COOL: Breathes so you do not wake up warm.",
-						"STAYS ON THE BED: Deep pockets hug thick mattresses.",
-						"SOFTER EVERY WASH: Gets better with time."
+						"COLD ALL DAY: Ice from breakfast is still there at dinner.",
+						"NO SPILLS: The lid seals tight in a bag.",
+						"FITS THE CAR: Sized for a cup holder."
 					]
 				},
 				{
-					"path": ["Bedding", "Comforter Sets"],
-					"icon": "bed-double", "price": [34.99, 149.99], "options": "bed sizes",
-					"names": ["Comforter Set", "Down Alternative Comforter", "Duvet Cover Set", "Quilt Set", "Bed in a Bag Set"],
+					"path": ["Storage & Organization", "Trash Cans"],
+					"icon": "trash", "price": [19.99, 119.99], "options": "device colors",
+					"names": ["Trash Can", "Kitchen Trash Can", "Step Trash Can", "Motion Sensor Trash Can", "Trash and Recycling Can"],
 					"details": [
-						["2 Piece", "3 Piece", "5 Piece", "7 Piece", "8 Piece"],
-						["All Season", "Extra Warm", "Reversible", "Machine Washable", "Lightweight"]
+						["8 Gallon", "10 Gallon", "13 Gallon", "16 Gallon", "21 Gallon"],
+						["Soft Close Lid", "Fingerprint Proof", "Odor Control", "Removable Bucket", "Slim Design"]
 					],
 					"features": [
-						"ALL SEASON WARMTH: Light in summer and enough in winter.",
-						"FLUFFY: Fill stays even and does not bunch.",
-						"EASY CARE: Machine wash and tumble dry."
-					]
-				},
-				{
-					"path": ["Bedding", "Pillows", "Bed Pillows"],
-					"icon": "bed-single", "price": [17.99, 89.99], "options": "pillow sizes",
-					"names": ["Bed Pillows", "Memory Foam Pillow", "Cooling Pillow", "Side Sleeper Pillow", "Down Alternative Pillow"],
-					"details": [
-						["Single", "2 Pack", "4 Pack", "Adjustable Loft", "With Cooling Cover"],
-						["Soft", "Medium Firm", "Firm", "Washable Cover", "Hypoallergenic"]
-					],
-					"features": [
-						"WAKE UP WITHOUT A STIFF NECK: Keeps your head level with your back.",
-						"HOLDS ITS LOFT: Does not go flat by morning.",
-						"FRESH: The cover zips off and goes in the wash."
-					]
-				},
-				{
-					"path": ["Storage & Organization", "Storage Bins"],
-					"icon": "boxes", "price": [14.99, 69.99], "options": "home colors",
-					"names": ["Storage Bins with Lids", "Fabric Storage Cubes", "Under Bed Storage Bags", "Closet Storage Boxes", "Storage Baskets"],
-					"details": [
-						["2 Pack", "3 Pack", "4 Pack", "6 Pack", "8 Pack"],
-						["Foldable", "Clear Window", "Reinforced Handles", "Stackable", "Label Holder"]
-					],
-					"features": [
-						"A PLACE FOR EVERYTHING: Toys, blankets and winter clothes out of sight.",
-						"EASY TO PULL OUT: Strong handles on both ends.",
-						"FOLDS FLAT: Put the bins away when they are empty."
-					]
-				},
-				{
-					"path": ["Furniture", "Bookshelves"],
-					"icon": "shelving-unit", "price": [39.99, 249.99], "options": "wood finishes",
-					"names": ["Bookshelf", "5 Tier Bookshelf", "Corner Shelf", "Ladder Shelf", "Cube Storage Organizer"],
-					"details": [
-						["24 inch Wide", "30 inch Wide", "36 inch Wide", "42 inch Wide", "48 inch Wide"],
-						["Easy Assembly", "Metal Frame", "Anti Tip Strap", "Adjustable Shelves", "Holds 200 lb"]
-					],
-					"features": [
-						"HOLDS MORE THAN BOOKS: Plants, photos and baskets look right on it too.",
-						"STANDS FIRM: A wall strap keeps it from tipping.",
-						"QUICK TO BUILD: Tools and numbered parts in the box."
+						"KEEPS SMELLS IN: The lid closes tight and without a bang.",
+						"WIPES CLEAN: Fingerprints do not show.",
+						"HIDES THE BAG: Standard bags stay under the rim."
 					]
 				},
 				{
@@ -2715,48 +2716,6 @@
 					]
 				},
 				{
-					"path": ["Kitchen & Dining", "Drinking Glasses"],
-					"icon": "glass-water", "price": [14.99, 69.99], "options": "glass tints",
-					"names": ["Drinking Glasses", "Wine Glasses", "Glass Coffee Mugs", "Stemless Wine Glasses", "Highball Glasses"],
-					"details": [
-						["Set of 2", "Set of 4", "Set of 6", "Set of 8", "Set of 12"],
-						["Dishwasher Safe", "Ribbed Glass", "Thin Rim", "Gift Box", "Shatter Resistant"]
-					],
-					"features": [
-						"FEELS GOOD IN THE HAND: Weighty at the base and thin at the lip.",
-						"CLEAR: No cloudiness after the dishwasher.",
-						"GOOD GIFT: Packed to arrive in one piece."
-					]
-				},
-				{
-					"path": ["Kitchen & Dining", "Travel & To-Go Drinkware", "Insulated Tumblers"],
-					"icon": "cup-soda", "price": [12.99, 44.99], "options": "fashion colors",
-					"names": ["Insulated Tumbler", "Insulated Travel Mug", "Tumbler with Handle and Straw", "Stainless Steel Tumbler", "Insulated Coffee Mug"],
-					"details": [
-						["12 oz", "16 oz", "20 oz", "30 oz", "40 oz"],
-						["Leakproof Lid", "Fits Cup Holders", "Keeps Cold 24 Hours", "Sweat Free", "Dishwasher Safe"]
-					],
-					"features": [
-						"COLD ALL DAY: Ice from breakfast is still there at dinner.",
-						"NO SPILLS: The lid seals tight in a bag.",
-						"FITS THE CAR: Sized for a cup holder."
-					]
-				},
-				{
-					"path": ["Home Décor Products", "Candles & Holders", "Candles", "Jar Candles"],
-					"icon": "flame", "price": [9.99, 39.99], "options": "home scents",
-					"names": ["Scented Candle", "Soy Candle", "Jar Candle", "Three Wick Candle", "Aromatherapy Candle"],
-					"details": [
-						["6 oz", "8 oz", "11 oz", "14 oz", "20 oz"],
-						["Cotton Wick", "Wood Wick", "40 Hour Burn", "With Lid", "Gift Box"]
-					],
-					"features": [
-						"FILLS THE ROOM: A scent you notice when you walk in.",
-						"BURNS EVENLY: No tunnel and very little soot.",
-						"KEEP THE JAR: Holds pens or brushes after the candle is gone."
-					]
-				},
-				{
 					"path": ["Kitchen & Dining", "Small Appliances", "Electric Kettles"],
 					"icon": "coffee", "price": [19.99, 99.99], "options": "kitchen colors",
 					"names": ["Electric Kettle", "Gooseneck Electric Kettle", "Glass Electric Kettle", "Electric Tea Kettle", "Double Wall Electric Kettle"],
@@ -2771,6 +2730,34 @@
 					]
 				},
 				{
+					"path": ["Kitchen & Dining", "Small Appliances", "Toasters"],
+					"icon": "sandwich", "price": [19.99, 129.99], "options": "kitchen colors",
+					"names": ["Toaster", "2 Slice Toaster", "4 Slice Toaster", "Long Slot Toaster", "Retro Toaster"],
+					"details": [
+						["6 Browning Levels", "7 Browning Levels", "Defrost Setting", "Bagel Setting", "Touch Screen"],
+						["Extra Wide Slots", "Removable Crumb Tray", "Keep Warm", "Auto Shut Off", "High Lift Lever"]
+					],
+					"features": [
+						"EVEN EVERY TIME: Golden on both sides.",
+						"FITS THICK BREAD: Wide slots take bagels and homemade slices.",
+						"EASY TO EMPTY: The crumb tray slides out."
+					]
+				},
+				{
+					"path": ["Kitchen & Dining", "Small Appliances", "Microwave Ovens"],
+					"icon": "microwave", "price": [59.99, 249.99], "options": "kitchen colors",
+					"names": ["Microwave Oven", "Countertop Microwave", "Digital Microwave", "Retro Microwave", "Microwave with Grill"],
+					"details": [
+						["0.7 Cubic Feet", "0.9 Cubic Feet", "1.1 Cubic Feet", "1.3 Cubic Feet", "1.6 Cubic Feet"],
+						["Child Lock", "Defrost Setting", "Quiet Mode", "Removable Turntable", "Easy to Clean"]
+					],
+					"features": [
+						"HOT IN MINUTES: Dinner is ready before the table is set.",
+						"HEATS EVENLY: The turntable keeps the middle from staying cold.",
+						"ONE TOUCH: Popcorn and leftovers have their own buttons."
+					]
+				},
+				{
 					"path": ["Kitchen & Dining", "Small Appliances", "Blenders"],
 					"icon": "blender", "price": [24.99, 199.99], "options": "kitchen colors",
 					"names": ["Blender", "Personal Blender", "High Speed Blender", "Smoothie Blender", "Countertop Blender"],
@@ -2782,6 +2769,20 @@
 						"SMOOTH, NOT CHUNKY: Breaks down ice, seeds and frozen fruit.",
 						"DRINK FROM THE CUP: Blend, twist on the lid and go.",
 						"CLEANS ITSELF: Add water and a drop of soap and run it."
+					]
+				},
+				{
+					"path": ["Kitchen & Dining", "Small Appliances", "Mixers"],
+					"icon": "chef-hat", "price": [69.99, 349.99], "options": "kitchen colors",
+					"names": ["Stand Mixer", "Electric Stand Mixer", "Tilt Head Stand Mixer", "Kitchen Stand Mixer", "Bowl Lift Stand Mixer"],
+					"details": [
+						["4 Quart", "5 Quart", "6 Quart", "7 Quart", "8 Quart"],
+						["With Dough Hook", "With Splash Guard", "6 Speeds", "10 Speeds", "Quiet Motor"]
+					],
+					"features": [
+						"KNEADS THE DOUGH: Saves your arms on pizza night.",
+						"MIXES TO THE BOTTOM: No dry flour left in the bowl.",
+						"STAYS PUT: Rubber feet hold it still at top speed."
 					]
 				},
 				{
@@ -2841,6 +2842,48 @@
 					]
 				},
 				{
+					"path": ["Bedding", "Sheets & Pillowcases", "Sheet & Pillowcase Sets"],
+					"icon": "bed-double", "price": [19.99, 129.99], "options": "bed sizes",
+					"names": ["Bed Sheet Set", "Cotton Sheet Set", "Cooling Sheet Set", "Microfiber Sheet Set", "Linen Blend Sheet Set"],
+					"details": [
+						["3 Piece", "4 Piece", "6 Piece", "Deep Pocket", "Extra Deep Pocket"],
+						["Extra Soft", "Wrinkle Resistant", "Breathable", "Pilling Resistant", "Hotel Style"]
+					],
+					"features": [
+						"SLEEP COOL: Breathes so you do not wake up warm.",
+						"STAYS ON THE BED: Deep pockets hug thick mattresses.",
+						"SOFTER EVERY WASH: Gets better with time."
+					]
+				},
+				{
+					"path": ["Bedding", "Comforter Sets"],
+					"icon": "bed-double", "price": [34.99, 149.99], "options": "bed sizes",
+					"names": ["Comforter Set", "Down Alternative Comforter", "Duvet Cover Set", "Quilt Set", "Bed in a Bag Set"],
+					"details": [
+						["2 Piece", "3 Piece", "5 Piece", "7 Piece", "8 Piece"],
+						["All Season", "Extra Warm", "Reversible", "Machine Washable", "Lightweight"]
+					],
+					"features": [
+						"ALL SEASON WARMTH: Light in summer and enough in winter.",
+						"FLUFFY: Fill stays even and does not bunch.",
+						"EASY CARE: Machine wash and tumble dry."
+					]
+				},
+				{
+					"path": ["Bedding", "Pillows", "Bed Pillows"],
+					"icon": "bed-single", "price": [17.99, 89.99], "options": "pillow sizes",
+					"names": ["Bed Pillows", "Memory Foam Pillow", "Cooling Pillow", "Side Sleeper Pillow", "Down Alternative Pillow"],
+					"details": [
+						["Single", "2 Pack", "4 Pack", "Adjustable Loft", "With Cooling Cover"],
+						["Soft", "Medium Firm", "Firm", "Washable Cover", "Hypoallergenic"]
+					],
+					"features": [
+						"WAKE UP WITHOUT A STIFF NECK: Keeps your head level with your back.",
+						"HOLDS ITS LOFT: Does not go flat by morning.",
+						"FRESH: The cover zips off and goes in the wash."
+					]
+				},
+				{
 					"path": ["Bedding", "Throw Blankets"],
 					"icon": "layers", "price": [14.99, 69.99], "options": "home colors",
 					"names": ["Throw Blanket", "Fleece Throw Blanket", "Weighted Blanket", "Sherpa Throw Blanket", "Knit Throw Blanket"],
@@ -2855,31 +2898,171 @@
 					]
 				},
 				{
-					"path": ["Bath", "Towels", "Bath Towels"],
-					"icon": "towel-rack", "price": [16.99, 69.99], "options": "home colors",
-					"names": ["Bath Towel Set", "Cotton Bath Towels", "Quick Dry Towels", "Waffle Bath Towels", "Luxury Bath Towels"],
+					"path": ["Furniture", "Mattresses"],
+					"icon": "bed", "price": [129.99, 699.99], "options": "bed sizes",
+					"names": ["Memory Foam Mattress", "Hybrid Mattress", "Cooling Gel Mattress", "Innerspring Mattress", "Mattress in a Box"],
 					"details": [
-						["2 Pack", "4 Pack", "6 Piece Set", "8 Piece Set", "12 Piece Set"],
-						["500 GSM", "600 GSM", "Extra Absorbent", "Ring Spun Cotton", "Hanging Loop"]
+						["6 inch", "8 inch", "10 inch", "12 inch", "14 inch"],
+						["Plush", "Medium Firm", "Firm", "Breathable Cover", "Motion Isolation"]
 					],
 					"features": [
-						"THIRSTY: Dries you off in one pass.",
-						"STAYS SOFT: Keeps its loft after the dryer.",
-						"LESS LINT: Woven tight so it sheds less."
+						"WAKE UP RESTED: Holds up your hips and shoulders and lets the rest sink.",
+						"SLEEPS COOL: Air moves through it all night.",
+						"EASY TO SET UP: Arrives rolled in a box and opens in minutes."
 					]
 				},
 				{
-					"path": ["Bath", "Shower Curtains"],
-					"icon": "shower-head", "price": [11.99, 39.99], "options": "home colors",
-					"names": ["Shower Curtain", "Fabric Shower Curtain", "Waffle Weave Shower Curtain", "Shower Curtain Liner", "Hotel Shower Curtain"],
+					"path": ["Furniture", "Bed Frames"],
+					"icon": "bed-double", "price": [89.99, 449.99], "options": "bed sizes",
+					"names": ["Metal Bed Frame", "Platform Bed Frame", "Wooden Bed Frame", "Upholstered Bed Frame", "Bed Frame with Headboard"],
 					"details": [
-						["72 x 72 in", "72 x 75 in", "72 x 78 in", "72 x 84 in", "84 x 84 in"],
-						["Water Resistant", "Weighted Hem", "With 12 Hooks", "Machine Washable", "Mildew Resistant"]
+						["7 inch High", "10 inch High", "12 inch High", "14 inch High", "18 inch High"],
+						["No Box Spring Needed", "Under Bed Storage", "Easy Assembly", "Squeak Free", "Strong Slats"]
 					],
 					"features": [
-						"KEEPS WATER IN: Hangs straight and does not blow toward you.",
-						"EASY CHANGE: A fresh look without paint.",
-						"WASH IT: Comes clean in the machine."
+						"NO SQUEAKS: Padded joints keep quiet when you turn over.",
+						"STRONG: Extra legs in the middle carry the weight.",
+						"QUICK TO BUILD: Two people and a short half hour."
+					]
+				},
+				{
+					"path": ["Furniture", "Sofas & Couches"],
+					"icon": "sofa", "price": [199.99, 999.99], "options": "home colors",
+					"names": ["Sectional Sofa", "Sleeper Sofa", "Loveseat Sofa", "3 Seat Sofa", "Futon Couch", "Convertible Couch"],
+					"details": [
+						["Microfiber", "Linen Fabric", "Corduroy", "Velvet", "Faux Leather"],
+						["Easy Assembly", "Deep Seats", "Removable Cushions", "Storage Under Seat", "Solid Wood Legs"]
+					],
+					"features": [
+						"ROOM TO STRETCH OUT: Long enough to nap on.",
+						"BUILT TO LAST: A hardwood frame that does not creak.",
+						"EASY TO LIVE WITH: Covers wipe clean after movie night."
+					]
+				},
+				{
+					"path": ["Furniture", "Tables & TV Stands"],
+					"icon": "table-2", "price": [39.99, 249.99], "options": "wood finishes",
+					"names": ["Coffee Table", "End Table", "Nightstand", "TV Stand", "Dining Table", "Console Table"],
+					"details": [
+						["Space Saving", "Metal Legs", "Solid Wood Legs", "With Drawer", "With Two Drawers"],
+						["Easy Assembly", "Scratch Resistant", "Rounded Corners", "Water Resistant", "Farmhouse Style"]
+					],
+					"features": [
+						"STURDY: Does not wobble when you set down a cup.",
+						"EASY TO CLEAN: Spills wipe off without a mark.",
+						"FITS IN: Plain lines that go with what you have."
+					]
+				},
+				{
+					"path": ["Furniture", "Bookshelves"],
+					"icon": "shelving-unit", "price": [39.99, 249.99], "options": "wood finishes",
+					"names": ["Bookshelf", "5 Tier Bookshelf", "Corner Shelf", "Ladder Shelf", "Cube Storage Organizer"],
+					"details": [
+						["24 inch Wide", "30 inch Wide", "36 inch Wide", "42 inch Wide", "48 inch Wide"],
+						["Easy Assembly", "Metal Frame", "Anti Tip Strap", "Adjustable Shelves", "Holds 200 lb"]
+					],
+					"features": [
+						"HOLDS MORE THAN BOOKS: Plants, photos and baskets look right on it too.",
+						"STANDS FIRM: A wall strap keeps it from tipping.",
+						"QUICK TO BUILD: Tools and numbered parts in the box."
+					]
+				},
+				{
+					"path": ["Lighting", "Table & Floor Lamps"],
+					"icon": "lamp", "price": [19.99, 119.99], "options": "metal finishes",
+					"names": ["Table Lamp", "Floor Lamp", "Bedside Lamp", "Reading Floor Lamp", "Living Room Lamp"],
+					"details": [
+						["Linen Shade", "Glass Shade", "Three Brightness Levels", "With USB Port", "With Remote"],
+						["Dimmable", "Warm Light", "Energy Saving", "Sturdy Base", "Bulb Included"]
+					],
+					"features": [
+						"SOFT LIGHT: Easy on the eyes when the big lights are off.",
+						"STANDS FIRM: A heavy base that a cat cannot tip.",
+						"SAVES POWER: Works with LED bulbs."
+					]
+				},
+				{
+					"path": ["Home Décor Products", "Decorative Pillows, Inserts & Covers", "Throw Pillow Covers"],
+					"icon": "sofa", "price": [9.99, 34.99], "options": "home colors",
+					"names": ["Throw Pillow Covers", "Velvet Throw Pillow Covers", "Linen Pillow Covers", "Boho Throw Pillow Covers", "Outdoor Pillow Covers"],
+					"details": [
+						["16 x 16 in", "18 x 18 in", "20 x 20 in", "22 x 22 in", "24 x 24 in"],
+						["Set of 2", "Set of 4", "Hidden Zipper", "Machine Washable", "Textured Weave"]
+					],
+					"features": [
+						"NEW LOOK, SAME COUCH: Swap the covers with the seasons.",
+						"SOFT: Good to lean on.",
+						"HIDDEN ZIPPER: Nothing scratches and nothing shows."
+					]
+				},
+				{
+					"path": ["Storage & Organization", "Storage Bins"],
+					"icon": "boxes", "price": [14.99, 69.99], "options": "home colors",
+					"names": ["Storage Bins with Lids", "Fabric Storage Cubes", "Under Bed Storage Bags", "Closet Storage Boxes", "Storage Baskets"],
+					"details": [
+						["2 Pack", "3 Pack", "4 Pack", "6 Pack", "8 Pack"],
+						["Foldable", "Clear Window", "Reinforced Handles", "Stackable", "Label Holder"]
+					],
+					"features": [
+						"A PLACE FOR EVERYTHING: Toys, blankets and winter clothes out of sight.",
+						"EASY TO PULL OUT: Strong handles on both ends.",
+						"FOLDS FLAT: Put the bins away when they are empty."
+					]
+				},
+				{
+					"path": ["Home Décor Products", "Candles & Holders", "Candles", "Jar Candles"],
+					"icon": "flame", "price": [9.99, 39.99], "options": "home scents",
+					"names": ["Scented Candle", "Soy Candle", "Jar Candle", "Three Wick Candle", "Aromatherapy Candle"],
+					"details": [
+						["6 oz", "8 oz", "11 oz", "14 oz", "20 oz"],
+						["Cotton Wick", "Wood Wick", "40 Hour Burn", "With Lid", "Gift Box"]
+					],
+					"features": [
+						"FILLS THE ROOM: A scent you notice when you walk in.",
+						"BURNS EVENLY: No tunnel and very little soot.",
+						"KEEP THE JAR: Holds pens or brushes after the candle is gone."
+					]
+				},
+				{
+					"path": ["Home Décor Products", "Picture Frames"],
+					"icon": "image", "price": [9.99, 59.99], "options": "wood finishes",
+					"names": ["Picture Frame", "Photo Frame", "Gallery Wall Frame", "Floating Picture Frame", "Family Photo Frame"],
+					"details": [
+						["4 x 6 in", "5 x 7 in", "8 x 10 in", "11 x 14 in", "16 x 20 in"],
+						["With Mat", "Real Glass", "Tabletop or Wall", "Set of 2", "Set of 3"]
+					],
+					"features": [
+						"SHOWS IT WELL: Clear glass with no green tint.",
+						"HANGS EITHER WAY: Hooks on the long side and the short side.",
+						"CHANGES EASILY: Swap the picture in less than a minute."
+					]
+				},
+				{
+					"path": ["Home Décor Products", "Mirrors"],
+					"icon": "mirror-round", "price": [19.99, 149.99], "options": "frame colors",
+					"names": ["Wall Mirror", "Full Length Mirror", "Round Mirror", "Arched Mirror", "Bathroom Mirror"],
+					"details": [
+						["Thin Frame", "Wide Frame", "Beveled Edge", "Shatterproof Glass", "With LED Light"],
+						["Easy to Hang", "Hardware Included", "Rust Resistant", "Distortion Free", "Space Saving"]
+					],
+					"features": [
+						"TRUE PICTURE: Flat glass that does not stretch you.",
+						"OPENS UP A ROOM: Doubles the light from one window.",
+						"SAFE ON THE WALL: Comes with hooks that hold."
+					]
+				},
+				{
+					"path": ["Home Décor Products", "Clocks"],
+					"icon": "clock", "price": [12.99, 69.99], "options": "frame colors",
+					"names": ["Wall Clock", "Large Wall Clock", "Kitchen Clock", "Alarm Clock", "Digital Alarm Clock"],
+					"details": [
+						["Large Numbers", "Silent Movement", "With Date", "With Temperature", "Auto Set Time"],
+						["Battery Operated", "Easy to Read", "Lightweight", "Modern Design", "Farmhouse Style"]
+					],
+					"features": [
+						"KEEPS TIME: Loses less than a second a day.",
+						"QUIET: No ticking to keep you awake.",
+						"READS AT A GLANCE: Clear numbers from across the room."
 					]
 				},
 				{
@@ -2911,17 +3094,87 @@
 					]
 				},
 				{
-					"path": ["Home Décor Products", "Decorative Pillows, Inserts & Covers", "Throw Pillow Covers"],
-					"icon": "sofa", "price": [9.99, 34.99], "options": "home colors",
-					"names": ["Throw Pillow Covers", "Velvet Throw Pillow Covers", "Linen Pillow Covers", "Boho Throw Pillow Covers", "Outdoor Pillow Covers"],
+					"path": ["Bath", "Towels", "Bath Towels"],
+					"icon": "towel-rack", "price": [16.99, 69.99], "options": "home colors",
+					"names": ["Bath Towel Set", "Cotton Bath Towels", "Quick Dry Towels", "Waffle Bath Towels", "Luxury Bath Towels"],
 					"details": [
-						["16 x 16 in", "18 x 18 in", "20 x 20 in", "22 x 22 in", "24 x 24 in"],
-						["Set of 2", "Set of 4", "Hidden Zipper", "Machine Washable", "Textured Weave"]
+						["2 Pack", "4 Pack", "6 Piece Set", "8 Piece Set", "12 Piece Set"],
+						["500 GSM", "600 GSM", "Extra Absorbent", "Ring Spun Cotton", "Hanging Loop"]
 					],
 					"features": [
-						"NEW LOOK, SAME COUCH: Swap the covers with the seasons.",
-						"SOFT: Good to lean on.",
-						"HIDDEN ZIPPER: Nothing scratches and nothing shows."
+						"THIRSTY: Dries you off in one pass.",
+						"STAYS SOFT: Keeps its loft after the dryer.",
+						"LESS LINT: Woven tight so it sheds less."
+					]
+				},
+				{
+					"path": ["Bath", "Shower Curtains"],
+					"icon": "shower-head", "price": [11.99, 39.99], "options": "home colors",
+					"names": ["Shower Curtain", "Fabric Shower Curtain", "Waffle Weave Shower Curtain", "Shower Curtain Liner", "Hotel Shower Curtain"],
+					"details": [
+						["72 x 72 in", "72 x 75 in", "72 x 78 in", "72 x 84 in", "84 x 84 in"],
+						["Water Resistant", "Weighted Hem", "With 12 Hooks", "Machine Washable", "Mildew Resistant"]
+					],
+					"features": [
+						"KEEPS WATER IN: Hangs straight and does not blow toward you.",
+						"EASY CHANGE: A fresh look without paint.",
+						"WASH IT: Comes clean in the machine."
+					]
+				},
+				{
+					"path": ["Bath", "Bath Mats"],
+					"icon": "bath", "price": [11.99, 39.99], "options": "home colors",
+					"names": ["Bath Mat", "Memory Foam Bath Mat", "Chenille Bath Mat", "Bathroom Rug", "Shower Mat"],
+					"details": [
+						["16 x 24 in", "17 x 24 in", "20 x 32 in", "24 x 36 in", "24 x 60 in"],
+						["Non Slip Backing", "Extra Absorbent", "Quick Dry", "Machine Washable", "Extra Soft"]
+					],
+					"features": [
+						"WARM FEET: No cold tiles after the shower.",
+						"STAYS PUT: The back grips a wet floor.",
+						"DRIES FAST: Ready when the next person steps out."
+					]
+				},
+				{
+					"path": ["Storage & Organization", "Laundry Baskets & Hampers"],
+					"icon": "shopping-basket", "price": [12.99, 59.99], "options": "home colors",
+					"names": ["Laundry Basket", "Laundry Hamper", "Collapsible Laundry Basket", "Laundry Hamper with Lid", "Rolling Laundry Hamper"],
+					"details": [
+						["45 Liter", "60 Liter", "75 Liter", "100 Liter", "120 Liter"],
+						["Sturdy Handles", "Breathable Sides", "Removable Bag", "Water Resistant", "Space Saving"]
+					],
+					"features": [
+						"CARRIES A FULL LOAD: Handles that do not cut into your fingers.",
+						"LETS AIR IN: Damp towels do not turn musty.",
+						"TUCKS AWAY: Fits behind the door."
+					]
+				},
+				{
+					"path": ["Laundry Care", "Irons & Steamers"],
+					"icon": "shirt", "price": [17.99, 89.99], "options": "device colors",
+					"names": ["Steam Iron", "Ceramic Steam Iron", "Garment Steamer", "Handheld Clothes Steamer", "Travel Steam Iron"],
+					"details": [
+						["1000W", "1200W", "1500W", "1700W", "1800W"],
+						["Auto Shut Off", "Fast Heat Up", "Anti Drip", "8 ft Cord", "Even Steam"]
+					],
+					"features": [
+						"SMOOTH IN ONE PASS: Steam gets into the cloth and lets go of the creases.",
+						"READY FAST: Hot in under a minute.",
+						"SWITCHES ITSELF OFF: One less thing to worry about on the way to work."
+					]
+				},
+				{
+					"path": ["Vacuums & Floor Care", "Mops & Brooms"],
+					"icon": "mop", "price": [14.99, 69.99], "options": "device colors",
+					"names": ["Spin Mop and Bucket", "Spray Mop", "Microfiber Mop", "Broom and Dustpan Set", "Push Broom"],
+					"details": [
+						["48 inch Handle", "52 inch Handle", "56 inch Handle", "60 inch Handle", "Telescopic Handle"],
+						["Lightweight", "Hardwood and Tile", "Washable Head", "Hanging Loop", "Reaches Corners"]
+					],
+					"features": [
+						"PICKS IT UP: Grabs crumbs and hair in one pass.",
+						"SAVES YOUR BACK: Long enough to stand up straight.",
+						"EASY TO STORE: Hangs on one hook."
 					]
 				}
 			]
@@ -3313,17 +3566,17 @@
 					]
 				},
 				{
-					"path": ["Office Electronics", "Laminators"],
-					"icon": "layers-2", "price": [19.99, 99.99], "options": "device colors",
-					"names": ["Laminator", "Laminator Machine", "Thermal Laminator", "Laminator with Pouches", "Personal Laminator"],
+					"path": ["Office Electronics", "Calculators", "Desktop Calculators"],
+					"icon": "calculator", "price": [6.99, 34.99], "options": "device colors",
+					"names": ["Desk Calculator", "Basic Calculator", "Scientific Calculator", "Printing Calculator", "Big Button Calculator"],
 					"details": [
-						["9 inch", "10 inch", "12 inch", "13 inch"],
-						["Fast Warm Up", "Jam Release", "With 20 Pouches", "With Paper Trimmer", "Two Heat Settings"]
+						["8 Digit", "10 Digit", "12 Digit", "14 Digit"],
+						["Solar and Battery", "Large Display", "Tilted Screen", "Non Slip Feet", "Quiet Keys"]
 					],
 					"features": [
-						"MAKES IT LAST: Menus, badges and kids' art that survive spills.",
-						"NO BUBBLES: Even heat from edge to edge.",
-						"WARMS UP FAST: Ready in a few minutes."
+						"BIG NUMBERS: Read the total from where you sit.",
+						"TWO POWER SOURCES: Solar by day and a battery at night.",
+						"SOLID KEYS: A clear click with every press."
 					]
 				},
 				{
@@ -3411,17 +3664,17 @@
 					]
 				},
 				{
-					"path": ["Office Electronics", "Calculators", "Desktop Calculators"],
-					"icon": "calculator", "price": [6.99, 34.99], "options": "device colors",
-					"names": ["Desk Calculator", "Basic Calculator", "Scientific Calculator", "Printing Calculator", "Big Button Calculator"],
+					"path": ["Office Furniture & Lighting", "Filing Cabinets"],
+					"icon": "archive", "price": [59.99, 249.99], "options": "device colors",
+					"names": ["Filing Cabinet", "Rolling Filing Cabinet", "Locking Filing Cabinet", "Vertical Filing Cabinet", "Lateral Filing Cabinet"],
 					"details": [
-						["8 Digit", "10 Digit", "12 Digit", "14 Digit"],
-						["Solar and Battery", "Large Display", "Tilted Screen", "Non Slip Feet", "Quiet Keys"]
+						["2 Drawers", "3 Drawers", "4 Drawers", "5 Drawers"],
+						["Letter Size", "Legal and Letter Size", "Anti Tip Design", "Smooth Drawers", "Comes Assembled"]
 					],
 					"features": [
-						"BIG NUMBERS: Read the total from where you sit.",
-						"TWO POWER SOURCES: Solar by day and a battery at night.",
-						"SOLID KEYS: A clear click with every press."
+						"KEEPS PAPERS SAFE: Everything in one place and out of sight.",
+						"GLIDES: Drawers open all the way without sticking.",
+						"STEADY: Only one drawer opens at a time so it cannot tip."
 					]
 				},
 				{
@@ -3939,6 +4192,20 @@
 					]
 				},
 				{
+					"path": ["Gardening & Lawn Care", "Hand Tools", "Shovels & Rakes"],
+					"icon": "shovel", "price": [14.99, 59.99], "options": "gear colors",
+					"names": ["Garden Shovel", "Garden Rake", "Leaf Rake", "Snow Shovel", "Garden Hoe"],
+					"details": [
+						["Wood Handle", "D Handle", "Steel Handle", "Fiberglass Handle", "Telescopic Handle"],
+						["Rust Resistant", "Lightweight", "Reinforced Neck", "Cushion Grip", "Hanging Hole"]
+					],
+					"features": [
+						"MADE TO WORK: A strong head that does not bend.",
+						"EASY ON YOUR BACK: Long enough to work standing up.",
+						"HOLDS TOGETHER: The head does not come loose."
+					]
+				},
+				{
 					"path": ["Outdoor Power Equipment", "Lawn Mowers"],
 					"icon": "tractor", "price": [89.99, 499.99], "options": "gear colors",
 					"names": ["Electric Lawn Mower", "Cordless Lawn Mower", "Push Lawn Mower", "Self Propelled Lawn Mower", "Reel Lawn Mower"],
@@ -3995,20 +4262,6 @@
 					]
 				},
 				{
-					"path": ["Outdoor Heating", "Fire Pits"],
-					"icon": "flame-kindling", "price": [49.99, 349.99], "options": "fire pit sizes",
-					"names": ["Fire Pit", "Smokeless Fire Pit", "Wood Burning Fire Pit", "Fire Pit Table", "Outdoor Fire Bowl"],
-					"details": [
-						["With Poker", "With Cover", "With Spark Screen", "With Grill Grate", "With Stand"],
-						["Heavy Steel", "Rust Resistant", "Easy Cleanup", "Portable", "Steady Base"]
-					],
-					"features": [
-						"STAY OUT LATER: Warmth for a circle of chairs.",
-						"LESS SMOKE: Air moves up the sides and burns cleaner.",
-						"EASY CLEANUP: Tip out the ash and put it away."
-					]
-				},
-				{
 					"path": ["Grills & Outdoor Cooking", "Grills"],
 					"icon": "flame", "price": [59.99, 599.99], "options": "gear colors",
 					"names": ["Charcoal Grill", "Gas Grill", "Portable BBQ Grill", "Pellet Grill", "BBQ Grill"],
@@ -4023,31 +4276,17 @@
 					]
 				},
 				{
-					"path": ["Grills & Outdoor Cooking", "Grill Covers"],
-					"icon": "cloud-rain", "price": [14.99, 59.99], "options": "gear colors",
-					"names": ["Grill Cover", "Waterproof Grill Cover", "Heavy Duty BBQ Cover", "Gas Grill Cover", "Smoker Cover"],
+					"path": ["Outdoor Heating", "Fire Pits"],
+					"icon": "flame-kindling", "price": [49.99, 349.99], "options": "fire pit sizes",
+					"names": ["Fire Pit", "Smokeless Fire Pit", "Wood Burning Fire Pit", "Fire Pit Table", "Outdoor Fire Bowl"],
 					"details": [
-						["30 inch", "48 inch", "58 inch", "64 inch", "72 inch"],
-						["Fade Resistant", "With Straps", "Air Vents", "Rip Resistant", "With Handles"]
+						["With Poker", "With Cover", "With Spark Screen", "With Grill Grate", "With Stand"],
+						["Heavy Steel", "Rust Resistant", "Easy Cleanup", "Portable", "Steady Base"]
 					],
 					"features": [
-						"KEEPS IT DRY: Rain runs off and rust stays away.",
-						"STAYS ON: Straps hold in a storm.",
-						"EASY ON AND OFF: Handles where you need them."
-					]
-				},
-				{
-					"path": ["Backyard Birding", "Bird Feeders"],
-					"icon": "bird", "price": [12.99, 69.99], "options": "garden colors",
-					"names": ["Bird Feeder", "Squirrel Proof Bird Feeder", "Wild Bird Feeder", "Tube Bird Feeder", "Hanging Bird Feeder"],
-					"details": [
-						["1 lb Capacity", "2 lb Capacity", "3 lb Capacity", "4 lb Capacity", "6 lb Capacity"],
-						["Easy Fill", "Metal Mesh", "Easy to Clean", "Rain Cover", "With Hanger"]
-					],
-					"features": [
-						"A SHOW AT BREAKFAST: Brings songbirds close to the window.",
-						"SEED STAYS DRY: A wide roof sheds the rain.",
-						"EASY TO FILL: The top lifts off."
+						"STAY OUT LATER: Warmth for a circle of chairs.",
+						"LESS SMOKE: Air moves up the sides and burns cleaner.",
+						"EASY CLEANUP: Tip out the ash and put it away."
 					]
 				},
 				{
@@ -4062,6 +4301,20 @@
 						"TURNS MAY INTO JULY: Heat you feel across the table.",
 						"SHUTS ITSELF OFF: Stops if it gets knocked.",
 						"ROLLS AWAY: Wheels take it back to the shed."
+					]
+				},
+				{
+					"path": ["Backyard Birding", "Bird Feeders"],
+					"icon": "bird", "price": [12.99, 69.99], "options": "garden colors",
+					"names": ["Bird Feeder", "Squirrel Proof Bird Feeder", "Wild Bird Feeder", "Tube Bird Feeder", "Hanging Bird Feeder"],
+					"details": [
+						["1 lb Capacity", "2 lb Capacity", "3 lb Capacity", "4 lb Capacity", "6 lb Capacity"],
+						["Easy Fill", "Metal Mesh", "Easy to Clean", "Rain Cover", "With Hanger"]
+					],
+					"features": [
+						"A SHOW AT BREAKFAST: Brings songbirds close to the window.",
+						"SEED STAYS DRY: A wide roof sheds the rain.",
+						"EASY TO FILL: The top lifts off."
 					]
 				}
 			]
@@ -4938,17 +5191,17 @@
 					]
 				},
 				{
-					"path": ["Exercise & Fitness", "Foam Rollers"],
-					"icon": "cylinder", "price": [9.99, 49.99], "options": "sport colors",
-					"names": ["Foam Roller", "High Density Foam Roller", "Textured Foam Roller", "Vibrating Foam Roller", "Muscle Roller Stick"],
+					"path": ["Exercise & Fitness", "Jump Ropes"],
+					"icon": "lasso", "price": [6.99, 34.99], "options": "sport colors",
+					"names": ["Jump Rope", "Speed Jump Rope", "Weighted Jump Rope", "Fitness Jump Rope", "Boxing Jump Rope"],
 					"details": [
-						["12 inch", "13 inch", "18 inch", "24 inch", "36 inch"],
-						["Firm", "Medium Firm", "Lightweight", "With Carry Bag", "With Exercise Guide"]
+						["9 ft", "10 ft", "With Counter", "With Spare Cable", "2 Pack"],
+						["Ball Bearings", "Foam Handles", "Adjustable", "Tangle Free", "With Carry Bag"]
 					],
 					"features": [
-						"WORKS OUT KNOTS: Legs feel new after ten minutes.",
-						"KEEPS ITS SHAPE: Firm after years of rolling.",
-						"LIGHT: Goes to the gym and back."
+						"TEN MINUTES, FULL WORKOUT: Cardio with no machine.",
+						"SPINS SMOOTHLY: No twisting at the handles.",
+						"FITS YOU: Cut or slide it to your height."
 					]
 				},
 				{
@@ -4994,17 +5247,17 @@
 					]
 				},
 				{
-					"path": ["Exercise & Fitness", "Jump Ropes"],
-					"icon": "lasso", "price": [6.99, 34.99], "options": "sport colors",
-					"names": ["Jump Rope", "Speed Jump Rope", "Weighted Jump Rope", "Fitness Jump Rope", "Boxing Jump Rope"],
+					"path": ["Hunting & Fishing", "Fishing", "Fishing Rods"],
+					"icon": "fishing-rod", "price": [24.99, 149.99], "options": "gear colors",
+					"names": ["Fishing Rod and Reel Combo", "Spinning Rod", "Telescopic Fishing Rod", "Beginner Fishing Rod", "Travel Fishing Rod"],
 					"details": [
-						["9 ft", "10 ft", "With Counter", "With Spare Cable", "2 Pack"],
-						["Ball Bearings", "Foam Handles", "Adjustable", "Tangle Free", "With Carry Bag"]
+						["5 ft", "6 ft", "6.5 ft", "7 ft", "8 ft"],
+						["Medium Action", "With Tackle Kit", "With Carry Case", "Freshwater", "Saltwater"]
 					],
 					"features": [
-						"TEN MINUTES, FULL WORKOUT: Cardio with no machine.",
-						"SPINS SMOOTHLY: No twisting at the handles.",
-						"FITS YOU: Cut or slide it to your height."
+						"READY TO CAST: Rod, reel and line in one box.",
+						"FEEL THE BITE: Light tip and a strong back.",
+						"BREAKS DOWN: Fits in a car trunk."
 					]
 				},
 				{
@@ -5022,20 +5275,6 @@
 					]
 				},
 				{
-					"path": ["Hunting & Fishing", "Fishing", "Fishing Rods"],
-					"icon": "fishing-rod", "price": [24.99, 149.99], "options": "gear colors",
-					"names": ["Fishing Rod and Reel Combo", "Spinning Rod", "Telescopic Fishing Rod", "Beginner Fishing Rod", "Travel Fishing Rod"],
-					"details": [
-						["5 ft", "6 ft", "6.5 ft", "7 ft", "8 ft"],
-						["Medium Action", "With Tackle Kit", "With Carry Case", "Freshwater", "Saltwater"]
-					],
-					"features": [
-						"READY TO CAST: Rod, reel and line in one box.",
-						"FEEL THE BITE: Light tip and a strong back.",
-						"BREAKS DOWN: Fits in a car trunk."
-					]
-				},
-				{
 					"path": ["Sports", "Racquet Sports", "Pickleball Paddles"],
 					"icon": "trophy", "price": [24.99, 149.99], "options": "sport colors",
 					"names": ["Pickleball Paddle", "Beginner Pickleball Paddle", "Carbon Fiber Pickleball Paddle", "Fiberglass Pickleball Paddle", "Tournament Pickleball Paddle"],
@@ -5047,6 +5286,20 @@
 						"PLAY TODAY: Everything for a first game.",
 						"SOFT TOUCH: A core that gives control at the net.",
 						"COMFORTABLE: A grip that does not blister."
+					]
+				},
+				{
+					"path": ["Sports", "Racquet Sports", "Tennis Rackets"],
+					"icon": "trophy", "price": [24.99, 129.99], "options": "sport colors",
+					"names": ["Tennis Racket", "Beginner Tennis Racket", "Junior Tennis Racket", "Lightweight Tennis Racket", "Carbon Fiber Tennis Racket"],
+					"details": [
+						["1 Racket", "1 Racket with Case", "2 Rackets", "2 Rackets and 3 Balls", "2 Rackets and 6 Balls"],
+						["Cushion Grip", "Oversize Head", "Pre Strung", "Shock Absorbing", "With Carry Bag"]
+					],
+					"features": [
+						"FORGIVING: A big sweet spot helps when you miss the middle.",
+						"EASY ON THE ARM: Soaks up the shock before it reaches your elbow.",
+						"READY TO PLAY: Strung and gripped in the box."
 					]
 				},
 				{
@@ -5134,6 +5387,20 @@
 					]
 				},
 				{
+					"path": ["Cycling", "Bikes"],
+					"icon": "bike", "price": [129.99, 699.99], "options": "sport colors",
+					"names": ["Mountain Bike", "Road Bike", "Hybrid Bike", "Kids Bike", "Folding Bike", "Cruiser Bike"],
+					"details": [
+						["Single Speed", "3 Speed", "7 Speed", "18 Speed", "21 Speed"],
+						["Disc Brakes", "Front Suspension", "Lightweight Frame", "Adjustable Seat", "With Kickstand"]
+					],
+					"features": [
+						"ROLLS EASILY: Tires that take on streets and gravel paths.",
+						"FITS YOU: The seat moves up and down without a tool.",
+						"MOSTLY BUILT: Comes almost together with the tools to finish it."
+					]
+				},
+				{
 					"path": ["Cycling", "Bike Helmets"],
 					"icon": "hard-hat", "price": [19.99, 99.99], "options": "sport colors",
 					"names": ["Bike Helmet", "Road Bike Helmet", "Urban Bike Helmet", "Mountain Bike Helmet", "Commuter Bike Helmet"],
@@ -5145,20 +5412,6 @@
 						"FITS LIKE IT SHOULD: Turn the dial and it stops moving.",
 						"COOL HEAD: Vents that work on climbs.",
 						"BE SEEN: A light at the back for dark streets."
-					]
-				},
-				{
-					"path": ["Cycling", "Bike Lights"],
-					"icon": "lightbulb", "price": [11.99, 69.99], "options": "gear colors",
-					"names": ["Bike Light Set", "Rechargeable Bike Light", "Bike Headlight", "Mountain Bike Light", "LED Bike Light"],
-					"details": [
-						["200 Lumens", "400 Lumens", "800 Lumens", "1000 Lumens", "1600 Lumens"],
-						["USB C Rechargeable", "Waterproof", "Tool Free Mount", "Six Modes", "Side Visibility"]
-					],
-					"features": [
-						"SEE THE ROAD: Bright far ahead and wide up close.",
-						"DRIVERS SEE YOU: A flash they notice.",
-						"NO TOOLS: On and off in a second."
 					]
 				},
 				{
@@ -5176,17 +5429,17 @@
 					]
 				},
 				{
-					"path": ["Outdoor Recreation", "Camping & Hiking", "Headlamps"],
-					"icon": "flashlight", "price": [11.99, 59.99], "options": "gear colors",
-					"names": ["Headlamp", "Rechargeable Headlamp", "LED Headlamp", "Running Headlamp", "Camping Headlamp"],
+					"path": ["Skateboards & Scooters"],
+					"icon": "scooter", "price": [34.99, 149.99], "options": "sport colors",
+					"names": ["Skateboard", "Beginner Skateboard", "Longboard Skateboard", "Kick Scooter", "Folding Scooter"],
 					"details": [
-						["200 Lumens", "400 Lumens", "600 Lumens", "1000 Lumens", "1200 Lumens"],
-						["2 Pack", "Red Light Mode", "Motion Sensor", "Waterproof", "Tilting Head"]
+						["Holds 110 lb", "Holds 165 lb", "Holds 220 lb", "Holds 264 lb", "Holds 330 lb"],
+						["Smooth Wheels", "Fast Bearings", "Non Slip Deck", "Lightweight", "Light Up Wheels"]
 					],
 					"features": [
-						"HANDS FREE: Light where you look.",
-						"LASTS THE NIGHT: Goes for hours on low.",
-						"COMFORTABLE: Light enough to forget."
+						"SMOOTH RIDE: Soft wheels that roll over cracks.",
+						"READY TO GO: Comes put together.",
+						"EASY TO CARRY: Light enough to take on a bus."
 					]
 				},
 				{
@@ -5605,48 +5858,6 @@
 					]
 				},
 				{
-					"path": ["Hardware", "Cabinet Knobs & Pulls"],
-					"icon": "archive", "price": [8.99, 59.99], "options": "metal finishes",
-					"names": ["Cabinet Knobs", "Cabinet Handles", "Drawer Pulls", "Kitchen Cabinet Handles", "Dresser Knobs"],
-					"details": [
-						["5 Pieces", "10 Pieces", "15 Pieces", "25 Pieces", "30 Pieces"],
-						["Solid Metal", "With Screws", "Modern Style", "Farmhouse Style", "Smooth Edges"]
-					],
-					"features": [
-						"A NEW KITCHEN IN AN AFTERNOON: Change the handles and the room looks new.",
-						"FEELS SOLID: Real weight in your hand.",
-						"GOES ON EASILY: Two screw lengths in the bag."
-					]
-				},
-				{
-					"path": ["Kitchen & Bath Fixtures", "Kitchen Faucets"],
-					"icon": "faucet", "price": [39.99, 249.99], "options": "metal finishes",
-					"names": ["Kitchen Faucet", "Pull Down Kitchen Faucet", "Single Handle Kitchen Faucet", "Touchless Kitchen Faucet", "Kitchen Sink Faucet with Sprayer"],
-					"details": [
-						["15 inch", "16 inch", "18 inch", "20 inch", "22 inch"],
-						["Swivel Spout", "Two Spray Modes", "Easy Install", "Drip Free", "Lead Free"]
-					],
-					"features": [
-						"FILLS A TALL POT: High enough for the big one.",
-						"SPRAY OR STREAM: One press with a wet hand.",
-						"WIPES CLEAN: Spots do not stay."
-					]
-				},
-				{
-					"path": ["Power & Hand Tools", "Power Tools", "Drills", "Cordless Drills"],
-					"icon": "drill", "price": [39.99, 199.99], "options": "gear colors",
-					"names": ["Cordless Drill", "Cordless Drill Set", "Cordless Drill Driver", "Brushless Cordless Drill", "Compact Cordless Drill"],
-					"details": [
-						["12V", "18V", "20V", "20V with Bit Set", "20V with 2 Batteries"],
-						["LED Work Light", "Two Speeds", "Fast Charger", "With Carry Bag", "Keyless Chuck"]
-					],
-					"features": [
-						"STRONG ENOUGH: Goes through studs and light masonry.",
-						"LIGHT OVERHEAD: Easy to hold up for a long job.",
-						"READY WHEN YOU ARE: The battery keeps its charge."
-					]
-				},
-				{
 					"path": ["Power & Hand Tools", "Hand Tools", "Hammers"],
 					"icon": "hammer", "price": [9.99, 44.99], "options": "tool grips",
 					"names": ["Claw Hammer", "Framing Hammer", "Ball Peen Hammer", "Rubber Mallet", "Steel Hammer"],
@@ -5658,62 +5869,6 @@
 						"HITS WHERE YOU AIM: Weight that swings true.",
 						"EASY ON THE ARM: The shaft soaks up the shock.",
 						"WILL NOT SLIP: Grips well in a sweaty hand."
-					]
-				},
-				{
-					"path": ["Power & Hand Tools", "Hand Tools", "Utility Knives"],
-					"icon": "pocket-knife", "price": [6.99, 29.99], "options": "gear colors",
-					"names": ["Utility Knife", "Box Cutter", "Folding Utility Knife", "Retractable Box Cutter", "Heavy Duty Utility Knife"],
-					"details": [
-						["With 5 Blades", "With 10 Blades", "With 20 Blades", "2 Pack", "3 Pack"],
-						["Quick Change", "Belt Clip", "Safety Lock", "Metal Body", "Non Slip Handle"]
-					],
-					"features": [
-						"CUTS CLEAN: Boxes, carpet and drywall.",
-						"NEW BLADE IN SECONDS: No screwdriver needed.",
-						"CLOSES SAFELY: Locks open and locks shut."
-					]
-				},
-				{
-					"path": ["Power & Hand Tools", "Power Tools", "Circular Saws"],
-					"icon": "disc-3", "price": [49.99, 249.99], "options": "gear colors",
-					"names": ["Circular Saw", "Cordless Circular Saw", "Handheld Circular Saw", "Lightweight Circular Saw", "Brushless Circular Saw"],
-					"details": [
-						["4.5 inch Blade", "5.5 inch Blade", "6.5 inch Blade", "7.25 inch Blade"],
-						["With 2 Blades", "Laser Guide", "LED Light", "Dust Port", "Bevel Cuts"]
-					],
-					"features": [
-						"CLEAN CUTS: Plywood, boards and trim.",
-						"FOLLOW THE LINE: A guide that shows the way.",
-						"STOPS FAST: The blade brakes when you let go."
-					]
-				},
-				{
-					"path": ["Power & Hand Tools", "Power Tools", "Sanders"],
-					"icon": "disc", "price": [24.99, 149.99], "options": "gear colors",
-					"names": ["Orbital Sander", "Detail Sander", "Palm Sander", "Belt Sander", "Electric Sander"],
-					"details": [
-						["With 12 Sandpapers", "With 20 Sandpapers", "With 40 Sandpapers", "With 60 Sandpapers"],
-						["Dust Collector", "Variable Speed", "Low Vibration", "Soft Grip", "10 ft Cord"]
-					],
-					"features": [
-						"SMOOTH FINISH: No swirls left behind.",
-						"KEEPS DUST IN THE BOX: Empties with a tap.",
-						"LIGHT IN THE HAND: Sand a table without a break."
-					]
-				},
-				{
-					"path": ["Tool Storage", "Tool Bags"],
-					"icon": "tool-case", "price": [17.99, 89.99], "options": "gear colors",
-					"names": ["Tool Bag", "Tool Tote", "Tool Backpack", "Rolling Tool Bag", "Electrician Tool Bag"],
-					"details": [
-						["12 inch", "14 inch", "16 inch", "18 inch", "20 inch"],
-						["Waterproof Base", "Many Pockets", "Shoulder Strap", "Hard Bottom", "Wide Mouth"]
-					],
-					"features": [
-						"FIND IT FAST: Pockets inside and out.",
-						"STANDS UP: A hard base that shrugs off puddles.",
-						"CARRIES WEIGHT: Thick straps and strong seams."
 					]
 				},
 				{
@@ -5731,6 +5886,34 @@
 					]
 				},
 				{
+					"path": ["Power & Hand Tools", "Power Tools", "Drills", "Cordless Drills"],
+					"icon": "drill", "price": [39.99, 199.99], "options": "gear colors",
+					"names": ["Cordless Drill", "Cordless Drill Set", "Cordless Drill Driver", "Brushless Cordless Drill", "Compact Cordless Drill"],
+					"details": [
+						["12V", "18V", "20V", "20V with Bit Set", "20V with 2 Batteries"],
+						["LED Work Light", "Two Speeds", "Fast Charger", "With Carry Bag", "Keyless Chuck"]
+					],
+					"features": [
+						"STRONG ENOUGH: Goes through studs and light masonry.",
+						"LIGHT OVERHEAD: Easy to hold up for a long job.",
+						"READY WHEN YOU ARE: The battery keeps its charge."
+					]
+				},
+				{
+					"path": ["Power & Hand Tools", "Power Tools", "Circular Saws"],
+					"icon": "disc-3", "price": [49.99, 249.99], "options": "gear colors",
+					"names": ["Circular Saw", "Cordless Circular Saw", "Handheld Circular Saw", "Lightweight Circular Saw", "Brushless Circular Saw"],
+					"details": [
+						["4.5 inch Blade", "5.5 inch Blade", "6.5 inch Blade", "7.25 inch Blade"],
+						["With 2 Blades", "Laser Guide", "LED Light", "Dust Port", "Bevel Cuts"]
+					],
+					"features": [
+						"CLEAN CUTS: Plywood, boards and trim.",
+						"FOLLOW THE LINE: A guide that shows the way.",
+						"STOPS FAST: The blade brakes when you let go."
+					]
+				},
+				{
 					"path": ["Electrical", "Power Strips & Surge Protectors"],
 					"icon": "plug", "price": [12.99, 59.99], "options": "device colors",
 					"names": ["Power Strip", "Surge Protector Power Strip", "Flat Plug Power Strip", "Power Strip with USB Ports", "Wall Mount Power Strip"],
@@ -5742,34 +5925,6 @@
 						"ROOM FOR BIG PLUGS: Outlets set apart so nothing is blocked.",
 						"PROTECTS YOUR THINGS: Takes the surge so they do not.",
 						"LIES FLAT: Slides behind the sofa."
-					]
-				},
-				{
-					"path": ["Measuring & Layout Tools", "Laser Levels"],
-					"icon": "ruler-dimension-line", "price": [29.99, 249.99], "options": "gear colors",
-					"names": ["Laser Level", "Self Leveling Laser Level", "Bright Beam Laser Level", "Cross Line Laser Level", "Rotary Laser Level"],
-					"details": [
-						["50 ft Range", "65 ft Range", "100 ft Range", "165 ft Range", "200 ft Range"],
-						["Rechargeable", "With Tripod", "With Carry Case", "Magnetic Mount", "Water Resistant"]
-					],
-					"features": [
-						"STRAIGHT LINES, NO PENCIL: Tiles, shelves and frames.",
-						"LEVELS ITSELF: Set it down and wait a second.",
-						"EASY TO SEE: Bright even in a sunny room."
-					]
-				},
-				{
-					"path": ["Building Supplies", "Ladders"],
-					"icon": "waves-ladder", "price": [39.99, 249.99], "options": "load limits",
-					"names": ["Step Ladder", "Folding Ladder", "Telescoping Ladder", "Multi Position Ladder", "Aluminum Ladder"],
-					"details": [
-						["6 ft", "8 ft", "10 ft", "12 ft", "16 ft"],
-						["Non Slip Steps", "Wide Treads", "Locking Hinges", "Tool Tray", "Lightweight"]
-					],
-					"features": [
-						"STEADY: Feet that grip and a frame that does not sway.",
-						"REACHES THE GUTTER: Or the smoke alarm.",
-						"STORES FLAT: Slides behind a door."
 					]
 				},
 				{
@@ -5787,17 +5942,31 @@
 					]
 				},
 				{
-					"path": ["Paint & Wall Supplies", "Paint Rollers"],
-					"icon": "paint-roller", "price": [3.99, 14.99], "options": "pack sizes",
-					"names": ["Paint Roller Kit", "Paint Roller Set", "Microfiber Paint Roller", "Foam Paint Roller", "Wall Paint Roller"],
+					"path": ["Building Supplies", "Ladders"],
+					"icon": "waves-ladder", "price": [39.99, 249.99], "options": "load limits",
+					"names": ["Step Ladder", "Folding Ladder", "Telescoping Ladder", "Multi Position Ladder", "Aluminum Ladder"],
 					"details": [
-						["4 inch", "6 inch", "9 inch", "12 inch", "18 inch"],
-						["With Tray", "With Extension Pole", "Smooth Finish", "Low Splatter", "Washable"]
+						["6 ft", "8 ft", "10 ft", "12 ft", "16 ft"],
+						["Non Slip Steps", "Wide Treads", "Locking Hinges", "Tool Tray", "Lightweight"]
 					],
 					"features": [
-						"ONE COAT DAYS: Holds plenty and lays it even.",
-						"NO FUZZ LEFT BEHIND: A cover that does not shed.",
-						"RINSES OUT: Use it again in the next room."
+						"STEADY: Feet that grip and a frame that does not sway.",
+						"REACHES THE GUTTER: Or the smoke alarm.",
+						"STORES FLAT: Slides behind a door."
+					]
+				},
+				{
+					"path": ["Kitchen & Bath Fixtures", "Kitchen Faucets"],
+					"icon": "faucet", "price": [39.99, 249.99], "options": "metal finishes",
+					"names": ["Kitchen Faucet", "Pull Down Kitchen Faucet", "Single Handle Kitchen Faucet", "Touchless Kitchen Faucet", "Kitchen Sink Faucet with Sprayer"],
+					"details": [
+						["15 inch", "16 inch", "18 inch", "20 inch", "22 inch"],
+						["Swivel Spout", "Two Spray Modes", "Easy Install", "Drip Free", "Lead Free"]
+					],
+					"features": [
+						"FILLS A TALL POT: High enough for the big one.",
+						"SPRAY OR STREAM: One press with a wet hand.",
+						"WIPES CLEAN: Spots do not stay."
 					]
 				}
 			]
@@ -5979,34 +6148,6 @@
 					]
 				},
 				{
-					"path": ["Crafting", "Craft Supplies", "Polymer Clay"],
-					"icon": "shapes", "price": [8.99, 44.99], "options": "color mixes",
-					"names": ["Polymer Clay", "Polymer Clay Kit", "Oven Bake Clay", "Modeling Clay", "Sculpting Clay"],
-					"details": [
-						["12 Blocks", "24 Blocks", "32 Blocks", "50 Blocks"],
-						["Soft and Pliable", "With Tools", "Non Toxic", "With Molds", "No Mess"]
-					],
-					"features": [
-						"READY TO SHAPE: Soft right out of the pack.",
-						"COLORS STAY PUT: Mix them only when you want to.",
-						"WRAPPED ONE BY ONE: Does not dry out between days."
-					]
-				},
-				{
-					"path": ["Crafting", "Craft Supplies", "Resin Kits"],
-					"icon": "flask-conical", "price": [14.99, 79.99], "options": "color mixes",
-					"names": ["Epoxy Resin Kit", "Resin Starter Kit", "Beginner Resin Kit", "Resin Jewelry Making Kit", "Resin Casting Kit"],
-					"details": [
-						["8 oz", "16 oz", "32 oz", "64 oz", "1 Gallon"],
-						["With Molds", "With Mixing Cups", "Low Odor", "Bubble Free", "UV Resistant"]
-					],
-					"features": [
-						"SETS LIKE GLASS: Hard and glossy by morning.",
-						"EASY MIX: Equal parts and stir.",
-						"FULL KIT: Cups, sticks and gloves in the box."
-					]
-				},
-				{
 					"path": ["Crafting", "Candle Making Kits"],
 					"icon": "flame", "price": [19.99, 79.99], "options": "home scents",
 					"names": ["Candle Making Kit", "Soy Candle Making Kit", "Beginner Candle Making Kit", "Adult Candle Making Kit", "Candle Making Supplies"],
@@ -6032,6 +6173,34 @@
 						"RAINY DAYS SORTED: Hours away from screens.",
 						"SAFE FOR SMALL HANDS: Blunt tips and gentle glue.",
 						"PROUD TO SHOW: Projects that look good on the fridge."
+					]
+				},
+				{
+					"path": ["Crafting", "Paper & Paper Crafts", "Origami Paper"],
+					"icon": "origami", "price": [5.99, 19.99], "options": "color mixes",
+					"names": ["Origami Paper", "Double Sided Origami Paper", "Origami Paper Set", "Kids Origami Paper", "Patterned Origami Paper"],
+					"details": [
+						["60 Sheets", "100 Sheets", "200 Sheets", "300 Sheets", "500 Sheets"],
+						["3 x 3 in", "4 x 4 in", "6 x 6 in", "8 x 8 in", "With Folding Guide"]
+					],
+					"features": [
+						"CRISP FOLDS: Thin paper that holds a crease.",
+						"TRUE SQUARES: Cut exactly so cranes come out right.",
+						"SOMETHING TO START WITH: Good for a rainy day."
+					]
+				},
+				{
+					"path": ["Crafting", "Paper & Paper Crafts", "Decorative Tape & Stickers"],
+					"icon": "sticker", "price": [5.99, 24.99], "options": "color mixes",
+					"names": ["Washi Tape", "Washi Tape Set", "Scrapbook Stickers", "Journal Stickers", "Decorative Tape"],
+					"details": [
+						["10 Pieces", "24 Pieces", "48 Pieces", "100 Pieces"],
+						["Easy to Peel", "Writable", "No Residue", "Foil Accents", "With Storage Box"]
+					],
+					"features": [
+						"MAKES A PAGE YOURS: Journals, cards and gifts.",
+						"MOVES IF YOU MISS: Lift it and try again.",
+						"COLORS THAT MATCH: Mixed by someone with a good eye."
 					]
 				},
 				{
@@ -6105,34 +6274,6 @@
 					]
 				},
 				{
-					"path": ["Painting, Drawing & Art Supplies", "Drawing", "Drawing Pencils"],
-					"icon": "pencil-ruler", "price": [6.99, 34.99], "options": "case colors",
-					"names": ["Drawing Pencils", "Sketching Pencils", "Drawing Pencil Set", "Graphite Pencils", "Drawing Kit"],
-					"details": [
-						["12 Piece", "24 Piece", "33 Piece", "50 Piece"],
-						["With Eraser", "With Sketch Pad", "Soft to Hard Leads", "Presharpened", "With Blending Tools"]
-					],
-					"features": [
-						"LIGHT TO DARK: Every grade you need to shade.",
-						"STRONG LEADS: Sharpens to a point and keeps it.",
-						"ALL IN A ROLL: Zips up and travels."
-					]
-				},
-				{
-					"path": ["Crafting", "Paper & Paper Crafts", "Origami Paper"],
-					"icon": "origami", "price": [5.99, 19.99], "options": "color mixes",
-					"names": ["Origami Paper", "Double Sided Origami Paper", "Origami Paper Set", "Kids Origami Paper", "Patterned Origami Paper"],
-					"details": [
-						["60 Sheets", "100 Sheets", "200 Sheets", "300 Sheets", "500 Sheets"],
-						["3 x 3 in", "4 x 4 in", "6 x 6 in", "8 x 8 in", "With Folding Guide"]
-					],
-					"features": [
-						"CRISP FOLDS: Thin paper that holds a crease.",
-						"TRUE SQUARES: Cut exactly so cranes come out right.",
-						"SOMETHING TO START WITH: Good for a rainy day."
-					]
-				},
-				{
 					"path": ["Painting, Drawing & Art Supplies", "Painting", "Canvases"],
 					"icon": "image", "price": [9.99, 49.99], "options": "canvas sizes",
 					"names": ["Canvas Panels", "Stretched Canvas", "Blank Canvas", "Painting Canvas", "Art Canvas Boards"],
@@ -6144,20 +6285,6 @@
 						"START RIGHT AWAY: Already primed on the front.",
 						"STAYS FLAT: Will not bow when it dries.",
 						"TAKES ANY PAINT: Oil, acrylic or mixed."
-					]
-				},
-				{
-					"path": ["Painting, Drawing & Art Supplies", "Painting", "Easels"],
-					"icon": "presentation", "price": [19.99, 149.99], "options": "wood finishes",
-					"names": ["Art Easel", "Painting Easel", "Wooden Easel", "Display Easel", "Kids Art Easel"],
-					"details": [
-						["Holds 16 inch Canvas", "Holds 24 inch Canvas", "Holds 36 inch Canvas", "Holds 48 inch Canvas"],
-						["Adjustable Height", "Folds Flat", "With Storage Drawer", "Steady Legs", "With Paint Tray"]
-					],
-					"features": [
-						"DOES NOT WALK: Solid legs while you work.",
-						"YOUR HEIGHT: Sit or stand.",
-						"PUTS AWAY FLAT: Slides beside a closet."
 					]
 				},
 				{
@@ -6175,34 +6302,6 @@
 					]
 				},
 				{
-					"path": ["Crafting", "Paper & Paper Crafts", "Cardstock"],
-					"icon": "copy", "price": [7.99, 34.99], "options": "craft colors",
-					"names": ["Cardstock Paper", "Colored Cardstock", "Heavy Cardstock", "Glitter Cardstock", "Textured Cardstock"],
-					"details": [
-						["25 Sheets", "50 Sheets", "100 Sheets", "200 Sheets", "250 Sheets"],
-						["8.5 x 11 in", "12 x 12 in", "80 lb", "Acid Free", "Double Sided"]
-					],
-					"features": [
-						"STANDS UP: Thick enough for boxes and cards.",
-						"CUTS CLEAN: No fuzzy edges.",
-						"FEEDS WELL: Goes through a home printer."
-					]
-				},
-				{
-					"path": ["Crafting", "Paper & Paper Crafts", "Decorative Tape & Stickers"],
-					"icon": "sticker", "price": [5.99, 24.99], "options": "color mixes",
-					"names": ["Washi Tape", "Washi Tape Set", "Scrapbook Stickers", "Journal Stickers", "Decorative Tape"],
-					"details": [
-						["10 Pieces", "24 Pieces", "48 Pieces", "100 Pieces"],
-						["Easy to Peel", "Writable", "No Residue", "Foil Accents", "With Storage Box"]
-					],
-					"features": [
-						"MAKES A PAGE YOURS: Journals, cards and gifts.",
-						"MOVES IF YOU MISS: Lift it and try again.",
-						"COLORS THAT MATCH: Mixed by someone with a good eye."
-					]
-				},
-				{
 					"path": ["Crafting", "Craft Supplies", "Hot Glue Guns"],
 					"icon": "pipette", "price": [9.99, 44.99], "options": "craft colors",
 					"names": ["Hot Glue Gun", "Mini Hot Glue Gun", "Cordless Hot Glue Gun", "Glue Gun Kit", "Craft Glue Gun"],
@@ -6214,20 +6313,6 @@
 						"READY IN A MINUTE: Plug in, wait and go.",
 						"NO MESS: Stops when you stop.",
 						"STANDS BY ITSELF: Keeps the hot end off the table."
-					]
-				},
-				{
-					"path": ["Sewing", "Sewing Notions & Supplies", "Sewing Kits"],
-					"icon": "scissors", "price": [7.99, 39.99], "options": "case colors",
-					"names": ["Sewing Kit", "Travel Sewing Kit", "Beginner Sewing Kit", "Sewing Supplies Kit", "Hand Sewing Kit"],
-					"details": [
-						["50 Pieces", "90 Pieces", "130 Pieces", "200 Pieces", "260 Pieces"],
-						["24 Thread Colors", "38 Thread Colors", "With Scissors", "With Tape Measure", "Easy Thread Needles"]
-					],
-					"features": [
-						"SAVES THE SHIRT: A button back on in five minutes.",
-						"ALL IN ONE PLACE: Thread, needles and pins.",
-						"SLIPS IN A BAG: Home, dorm or hotel."
 					]
 				},
 				{
@@ -6259,20 +6344,6 @@
 					]
 				},
 				{
-					"path": ["Sewing", "Sewing Machines"],
-					"icon": "spool", "price": [79.99, 399.99], "options": "device colors",
-					"names": ["Sewing Machine", "Beginner Sewing Machine", "Heavy Duty Sewing Machine", "Portable Sewing Machine", "Computerized Sewing Machine"],
-					"details": [
-						["12 Stitches", "38 Stitches", "60 Stitches", "100 Stitches", "200 Stitches"],
-						["With Foot Pedal", "LED Work Light", "Automatic Threader", "With Accessory Kit", "Extension Table"]
-					],
-					"features": [
-						"THREADS ITSELF: The fiddly part is done.",
-						"GOES THROUGH DENIM: Steady on thick seams.",
-						"EASY TO LEARN: Turn the dial to the stitch you want."
-					]
-				},
-				{
 					"path": ["Puzzles", "Jigsaw Puzzles"],
 					"icon": "puzzle", "price": [11.99, 39.99], "options": "art scenes",
 					"names": ["Jigsaw Puzzle", "Adult Jigsaw Puzzle", "Family Jigsaw Puzzle", "Large Piece Jigsaw Puzzle", "Wooden Jigsaw Puzzle"],
@@ -6284,6 +6355,48 @@
 						"PIECES THAT CLICK: You know when it is right.",
 						"EVERY PIECE DIFFERENT: No false fits.",
 						"NICE ENOUGH TO FRAME: Soft matte finish."
+					]
+				},
+				{
+					"path": ["Needlework", "Embroidery Kits"],
+					"icon": "flower-2", "price": [8.99, 39.99], "options": "stitch designs",
+					"names": ["Embroidery Kit", "Beginner Embroidery Kit", "Cross Stitch Kit", "Hand Embroidery Kit", "Embroidery Starter Kit"],
+					"details": [
+						["1 Pattern", "3 Patterns", "4 Patterns", "6 Patterns"],
+						["With Hoop", "Stamped Cloth", "With Thread", "Step by Step Guide", "With Scissors"]
+					],
+					"features": [
+						"START TONIGHT: Everything is in the bag.",
+						"FOLLOW THE LINES: The picture is printed on the cloth.",
+						"FINISH AND FRAME: The hoop becomes the frame."
+					]
+				},
+				{
+					"path": ["Sewing", "Sewing Notions & Supplies", "Sewing Kits"],
+					"icon": "scissors", "price": [7.99, 39.99], "options": "case colors",
+					"names": ["Sewing Kit", "Travel Sewing Kit", "Beginner Sewing Kit", "Sewing Supplies Kit", "Hand Sewing Kit"],
+					"details": [
+						["50 Pieces", "90 Pieces", "130 Pieces", "200 Pieces", "260 Pieces"],
+						["24 Thread Colors", "38 Thread Colors", "With Scissors", "With Tape Measure", "Easy Thread Needles"]
+					],
+					"features": [
+						"SAVES THE SHIRT: A button back on in five minutes.",
+						"ALL IN ONE PLACE: Thread, needles and pins.",
+						"SLIPS IN A BAG: Home, dorm or hotel."
+					]
+				},
+				{
+					"path": ["Sewing", "Sewing Machines"],
+					"icon": "spool", "price": [79.99, 399.99], "options": "device colors",
+					"names": ["Sewing Machine", "Beginner Sewing Machine", "Heavy Duty Sewing Machine", "Portable Sewing Machine", "Computerized Sewing Machine"],
+					"details": [
+						["12 Stitches", "38 Stitches", "60 Stitches", "100 Stitches", "200 Stitches"],
+						["With Foot Pedal", "LED Work Light", "Automatic Threader", "With Accessory Kit", "Extension Table"]
+					],
+					"features": [
+						"THREADS ITSELF: The fiddly part is done.",
+						"GOES THROUGH DENIM: Steady on thick seams.",
+						"EASY TO LEARN: Turn the dial to the stitch you want."
 					]
 				},
 				{
@@ -6315,20 +6428,6 @@
 					]
 				},
 				{
-					"path": ["Needlework", "Embroidery Kits"],
-					"icon": "flower-2", "price": [8.99, 39.99], "options": "stitch designs",
-					"names": ["Embroidery Kit", "Beginner Embroidery Kit", "Cross Stitch Kit", "Hand Embroidery Kit", "Embroidery Starter Kit"],
-					"details": [
-						["1 Pattern", "3 Patterns", "4 Patterns", "6 Patterns"],
-						["With Hoop", "Stamped Cloth", "With Thread", "Step by Step Guide", "With Scissors"]
-					],
-					"features": [
-						"START TONIGHT: Everything is in the bag.",
-						"FOLLOW THE LINES: The picture is printed on the cloth.",
-						"FINISH AND FRAME: The hoop becomes the frame."
-					]
-				},
-				{
 					"path": ["Knitting & Crochet", "Crochet Kits"],
 					"icon": "spool", "price": [12.99, 49.99], "options": "plush animals",
 					"names": ["Crochet Kit", "Beginner Crochet Kit", "Adult Crochet Kit", "Kids Crochet Kit", "Crochet Animal Kit"],
@@ -6354,20 +6453,6 @@
 						"STITCHES SLIDE: Smooth all the way to the tip.",
 						"QUIET: No clicking in front of the TV.",
 						"SIZES YOU CAN READ: Marked so they stay marked."
-					]
-				},
-				{
-					"path": ["Sewing", "Sewing Notions & Supplies", "Sewing Thread"],
-					"icon": "spool", "price": [6.99, 34.99], "options": "craft colors",
-					"names": ["Sewing Thread", "Polyester Sewing Thread", "Cotton Sewing Thread", "Heavy Duty Thread", "Embroidery Thread"],
-					"details": [
-						["1 Spool", "3 Spools", "6 Spools", "12 Spools", "24 Spools"],
-						["500 Yards", "1000 Yards", "Tangle Free", "Strong", "Machine or Hand"]
-					],
-					"features": [
-						"DOES NOT BREAK: Smooth through fast machines.",
-						"COLOR THAT HOLDS: Will not run in the wash.",
-						"CLEAN UNDER THE NEEDLE: Hardly any lint."
 					]
 				}
 			]
@@ -6563,48 +6648,6 @@
 					]
 				},
 				{
-					"path": ["Exterior Accessories", "Towing", "Tow Straps"],
-					"icon": "truck", "price": [12.99, 69.99], "options": "strap lengths",
-					"names": ["Tow Strap", "Heavy Duty Tow Strap", "Recovery Tow Strap", "Tow Rope", "Tow Strap with Hooks"],
-					"details": [
-						["Holds 10000 lb", "Holds 15000 lb", "Holds 20000 lb", "Holds 30000 lb"],
-						["With Storage Bag", "Reinforced Loops", "Reflective Stitching", "Weatherproof", "Easy to Store"]
-					],
-					"features": [
-						"OUT OF THE DITCH: Strong webbing with a little give.",
-						"LOOPS THAT HOLD: Sewn twice where it matters.",
-						"SMALL IN THE TRUNK: Rolls up and waits."
-					]
-				},
-				{
-					"path": ["Exterior Accessories", "Roof Cargo Bags"],
-					"icon": "luggage", "price": [39.99, 199.99], "options": "gear colors",
-					"names": ["Rooftop Cargo Carrier", "Roof Cargo Bag", "Car Roof Bag", "Waterproof Cargo Bag", "Soft Shell Cargo Carrier"],
-					"details": [
-						["10 Cubic Feet", "12 Cubic Feet", "15 Cubic Feet", "18 Cubic Feet", "21 Cubic Feet"],
-						["No Rack Needed", "With Protective Mat", "With Straps", "Heavy Duty Zipper", "With Storage Bag"]
-					],
-					"features": [
-						"ROOM FOR EVERYONE: The bags go up and the kids stretch out.",
-						"DRY AFTER A STORM: Covered zippers and sealed seams.",
-						"FOLDS SMALL: Put it in a closet until next summer."
-					]
-				},
-				{
-					"path": ["Exterior Accessories", "Bike Racks"],
-					"icon": "bike", "price": [49.99, 399.99], "options": "gear colors",
-					"names": ["Bike Rack", "Trunk Mount Bike Rack", "Hitch Bike Rack", "Car Bike Rack", "Folding Bike Rack"],
-					"details": [
-						["Holds 1 Bike", "Holds 2 Bikes", "Holds 3 Bikes", "Holds 4 Bikes"],
-						["Locks to Car", "Padded Arms", "Tilts Down", "Easy Assembly", "With Straps"]
-					],
-					"features": [
-						"BIKES THAT STAY PUT: No sway on the highway.",
-						"KIND TO PAINT: Soft pads where it touches.",
-						"EASY TO LOAD: No lifting over your head."
-					]
-				},
-				{
 					"path": ["Interior Accessories", "Seat Covers & Accessories", "Seat Covers"],
 					"icon": "armchair", "price": [24.99, 149.99], "options": "car colors",
 					"names": ["Car Seat Covers", "Front Seat Covers", "Full Set Seat Covers", "Truck Seat Covers", "SUV Seat Covers"],
@@ -6633,34 +6676,6 @@
 					]
 				},
 				{
-					"path": ["Replacement Parts", "Wipers & Parts", "Wiper Blades"],
-					"icon": "cloud-rain", "price": [11.99, 44.99], "options": "wiper lengths",
-					"names": ["Wiper Blades", "Windshield Wiper Blades", "Beam Wiper Blades", "Winter Wiper Blades", "All Season Wiper Blades"],
-					"details": [
-						["Single", "2 Pack", "3 Pack", "4 Pack"],
-						["Quiet Sweep", "Streak Free", "Easy Install", "Multi Adapter", "Rust Resistant Frame"]
-					],
-					"features": [
-						"CLEAR IN ONE PASS: No streaks and no chatter.",
-						"SNAPS ON: Two minutes in the parking lot.",
-						"WORKS IN THE COLD: Rubber that stays soft."
-					]
-				},
-				{
-					"path": ["Exterior Accessories", "Covers", "Car Covers"],
-					"icon": "car", "price": [29.99, 149.99], "options": "vehicle fits",
-					"names": ["Car Cover", "Waterproof Car Cover", "Outdoor Car Cover", "All Weather Car Cover", "Heavy Duty Car Cover"],
-					"details": [
-						["3 Layers", "5 Layers", "6 Layers", "10 Layers"],
-						["Windproof Straps", "Driver Door Zipper", "Soft Lining", "UV Protection", "With Storage Bag"]
-					],
-					"features": [
-						"KEEPS OFF SUN AND SAP: The paint stays new.",
-						"SOFT INSIDE: No scratches when the wind blows.",
-						"ON IN A MINUTE: Front and back are marked."
-					]
-				},
-				{
 					"path": ["Interior Accessories", "Windshield Sunshades"],
 					"icon": "sun", "price": [9.99, 39.99], "options": "vehicle fits",
 					"names": ["Windshield Sun Shade", "Car Sun Shade", "Foldable Windshield Shade", "Umbrella Windshield Shade", "Front Window Sun Shade", "Magnetic Windshield Shade"],
@@ -6672,20 +6687,6 @@
 						"A COOLER SEAT: You can touch the wheel in July.",
 						"SAVES THE DASH: No cracks and no fading.",
 						"UP IN SECONDS: Opens wide and stays."
-					]
-				},
-				{
-					"path": ["Replacement Parts", "Filters", "Cabin Air Filters"],
-					"icon": "wind-arrow-down", "price": [8.99, 39.99], "options": "vehicle fits",
-					"names": ["Cabin Air Filter", "Carbon Cabin Air Filter", "HEPA Cabin Air Filter", "Replacement Cabin Filter", "Car Air Conditioner Filter"],
-					"details": [
-						["Single", "2 Pack", "3 Pack", "4 Pack"],
-						["Traps Dust", "Traps Pollen", "Reduces Odor", "Easy Install", "Snug Fit"]
-					],
-					"features": [
-						"BREATHE EASIER: Dust stays in the filter.",
-						"TWO MINUTES: Behind the glove box and no tools.",
-						"FITS LIKE THE OLD ONE: Same size and a better job."
 					]
 				},
 				{
@@ -6773,6 +6774,34 @@
 					]
 				},
 				{
+					"path": ["Replacement Parts", "Wipers & Parts", "Wiper Blades"],
+					"icon": "cloud-rain", "price": [11.99, 44.99], "options": "wiper lengths",
+					"names": ["Wiper Blades", "Windshield Wiper Blades", "Beam Wiper Blades", "Winter Wiper Blades", "All Season Wiper Blades"],
+					"details": [
+						["Single", "2 Pack", "3 Pack", "4 Pack"],
+						["Quiet Sweep", "Streak Free", "Easy Install", "Multi Adapter", "Rust Resistant Frame"]
+					],
+					"features": [
+						"CLEAR IN ONE PASS: No streaks and no chatter.",
+						"SNAPS ON: Two minutes in the parking lot.",
+						"WORKS IN THE COLD: Rubber that stays soft."
+					]
+				},
+				{
+					"path": ["Exterior Accessories", "Covers", "Car Covers"],
+					"icon": "car", "price": [29.99, 149.99], "options": "vehicle fits",
+					"names": ["Car Cover", "Waterproof Car Cover", "Outdoor Car Cover", "All Weather Car Cover", "Heavy Duty Car Cover"],
+					"details": [
+						["3 Layers", "5 Layers", "6 Layers", "10 Layers"],
+						["Windproof Straps", "Driver Door Zipper", "Soft Lining", "UV Protection", "With Storage Bag"]
+					],
+					"features": [
+						"KEEPS OFF SUN AND SAP: The paint stays new.",
+						"SOFT INSIDE: No scratches when the wind blows.",
+						"ON IN A MINUTE: Front and back are marked."
+					]
+				},
+				{
 					"path": ["Lights & Lighting Accessories", "Headlight Bulbs"],
 					"icon": "lightbulb", "price": [14.99, 89.99], "options": "headlight sizes",
 					"names": ["Headlight Bulbs", "LED Headlight Bulbs", "Halogen Headlight Bulbs", "Fog Light Bulbs", "High Beam Bulbs", "Low Beam Bulbs"],
@@ -6815,17 +6844,17 @@
 					]
 				},
 				{
-					"path": ["Lights & Lighting Accessories", "LED Light Bars"],
-					"icon": "spotlight", "price": [19.99, 179.99], "options": "light tones",
-					"names": ["LED Light Bar", "Off Road Light Bar", "Curved LED Light Bar", "Slim LED Light Bar", "Truck Light Bar"],
+					"path": ["Exterior Accessories", "Bike Racks"],
+					"icon": "bike", "price": [49.99, 399.99], "options": "gear colors",
+					"names": ["Bike Rack", "Trunk Mount Bike Rack", "Hitch Bike Rack", "Car Bike Rack", "Folding Bike Rack"],
 					"details": [
-						["7 inch", "12 inch", "20 inch", "32 inch", "50 inch"],
-						["Waterproof", "With Wiring Kit", "Spot and Flood", "Dust Proof", "Easy Mount"]
+						["Holds 1 Bike", "Holds 2 Bikes", "Holds 3 Bikes", "Holds 4 Bikes"],
+						["Locks to Car", "Padded Arms", "Tilts Down", "Easy Assembly", "With Straps"]
 					],
 					"features": [
-						"DAYLIGHT ON THE TRAIL: See the turn before it comes.",
-						"SEALED TIGHT: Mud and rain stay out.",
-						"BOLTS ON: Brackets that fit most bumpers."
+						"BIKES THAT STAY PUT: No sway on the highway.",
+						"KIND TO PAINT: Soft pads where it touches.",
+						"EASY TO LOAD: No lifting over your head."
 					]
 				},
 				{
@@ -6840,6 +6869,20 @@
 						"SNUG, NOT TIGHT: Shaped like a head.",
 						"QUIET: Less wind at speed.",
 						"WASH THE INSIDE: The liner comes out."
+					]
+				},
+				{
+					"path": ["Motorcycle & Powersports", "Protective Gear", "Riding Gloves"],
+					"icon": "motorbike", "price": [17.99, 89.99], "options": "gear colors",
+					"names": ["Motorcycle Gloves", "Leather Motorcycle Gloves", "Summer Motorcycle Gloves", "Winter Motorcycle Gloves", "Touchscreen Motorcycle Gloves"],
+					"details": [
+						["Short Cuff", "Mid Cuff", "Long Cuff", "Gauntlet Cuff", "With Gel Padding"],
+						["Knuckle Protection", "Padded Palm", "Reflective Trim", "Wrist Strap", "Easy to Pull On"]
+					],
+					"features": [
+						"PROTECTS WHAT HITS FIRST: Hard shells over the knuckles.",
+						"GOOD FEEL: You know where the lever is.",
+						"MADE TO RIDE: Curved like a hand on a grip."
 					]
 				},
 				{
@@ -6871,20 +6914,6 @@
 					]
 				},
 				{
-					"path": ["Motorcycle & Powersports", "Protective Gear", "Riding Gloves"],
-					"icon": "motorbike", "price": [17.99, 89.99], "options": "gear colors",
-					"names": ["Motorcycle Gloves", "Leather Motorcycle Gloves", "Summer Motorcycle Gloves", "Winter Motorcycle Gloves", "Touchscreen Motorcycle Gloves"],
-					"details": [
-						["Short Cuff", "Mid Cuff", "Long Cuff", "Gauntlet Cuff", "With Gel Padding"],
-						["Knuckle Protection", "Padded Palm", "Reflective Trim", "Wrist Strap", "Easy to Pull On"]
-					],
-					"features": [
-						"PROTECTS WHAT HITS FIRST: Hard shells over the knuckles.",
-						"GOOD FEEL: You know where the lever is.",
-						"MADE TO RIDE: Curved like a hand on a grip."
-					]
-				},
-				{
 					"path": ["Tools & Equipment", "Jump Starters"],
 					"icon": "car-battery", "price": [49.99, 199.99], "options": "gear colors",
 					"names": ["Jump Starter", "Portable Jump Starter", "Car Battery Jump Starter", "Lithium Jump Starter", "Truck Jump Starter"],
@@ -6896,34 +6925,6 @@
 						"NO SECOND CAR NEEDED: Starts a dead battery in seconds.",
 						"HARD TO GET WRONG: It warns you if the clamps are backward.",
 						"CHARGES YOUR PHONE TOO: A battery for the whole trip."
-					]
-				},
-				{
-					"path": ["Tools & Equipment", "Tire Pressure Gauges"],
-					"icon": "circle-gauge", "price": [6.99, 39.99], "options": "gear colors",
-					"names": ["Tire Pressure Gauge", "Digital Tire Pressure Gauge", "Pen Tire Pressure Gauge", "Dial Tire Pressure Gauge", "Truck Tire Gauge"],
-					"details": [
-						["60 PSI", "100 PSI", "150 PSI", "200 PSI"],
-						["Glow in the Dark", "Easy to Read", "Bleed Valve", "Soft Grip", "With Carry Pouch"]
-					],
-					"features": [
-						"RIGHT EVERY TIME: The same reading twice.",
-						"READS AT NIGHT: No squinting by the curb.",
-						"SAVES GAS: A minute a month pays for itself."
-					]
-				},
-				{
-					"path": ["Tools & Equipment", "Battery Chargers"],
-					"icon": "battery-charging", "price": [24.99, 129.99], "options": "gear colors",
-					"names": ["Car Battery Charger", "Battery Maintainer", "Trickle Battery Charger", "Smart Battery Charger", "Motorcycle Battery Charger"],
-					"details": [
-						["1 Amp", "2 Amp", "5 Amp", "10 Amp", "15 Amp"],
-						["Auto Shut Off", "Spark Proof Clamps", "LED Display", "6V and 12V", "Weatherproof"]
-					],
-					"features": [
-						"READY IN SPRING: Keeps it full all winter.",
-						"LEAVE IT ON: Stops when the battery is full.",
-						"SAFE TO CONNECT: No sparks."
 					]
 				},
 				{
