@@ -5,10 +5,12 @@ from __future__ import annotations
 import sqlite3
 from contextlib import closing
 
+import numpy as np
 import pytest
 from tests.committed_bundle import materialize
 
 from edgereco.catalog.models import Product
+from edgereco.catalog.sharded_bundle import build_shard_sqlite
 from edgereco.reco.word_match import fts_tokens, is_whole_name, straight_apostrophes
 
 _CRATE = Product(
@@ -35,6 +37,27 @@ def test_should_split_text_exactly_as_the_keyword_index_does() -> None:
         split = {row: set(fts_tokens(text)) for row, text in db.execute(texts)}
     assert len(split) > 1000
     assert split == indexed
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Briselgale Men's Polo Shirt | Stretch Fabric",
+        "Salt & Pepper Mill, Set of 2 (Matte-Black)",
+        "Kink-Free Hose 5/8 in. x 50 ft",
+        "Women\u2019s Crème Brûlée T-Shirt",
+        "Vitamin B12 1,000 mcg | ½ oz",
+        "हिन्दी सीखें किताब | भाग २",
+        "Мой чайник | 한국어 | がま口",
+    ],
+)
+def test_should_split_a_name_as_sqlite_does(name: str) -> None:
+    row = (0, "S00-0", name, "", "", "", "[]", "", 9.99, 0.5, 0.5, "", b"")
+    with closing(sqlite3.connect(":memory:")) as db:
+        db.deserialize(build_shard_sqlite([row], np.eye(1, 384, dtype=np.float32)))
+        db.execute("CREATE VIRTUAL TABLE temp.words USING fts5vocab(main, products_fts, instance)")
+        indexed = [term for (term,) in db.execute("SELECT term FROM temp.words ORDER BY offset")]
+    assert fts_tokens(name) == indexed
 
 
 def test_should_read_the_apostrophe_a_phone_types_as_the_plain_one() -> None:

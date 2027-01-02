@@ -51,6 +51,8 @@ QUERIES = [
     "men's running shoes",
     "cotton t-shirt",
     "moisture wicking golf polo",
+    "wall clock",
+    "coffee table",
 ]
 
 

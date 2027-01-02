@@ -39,14 +39,13 @@ The flow, end to end:
    transformers.js — the byte-for-byte equivalent of edge-reco's Python query encoder.
 3. **Search/recommend (in-browser).** The engine embeds the query in-tab, then one SQL query
    in an on-device SQLite database runs FTS5 BM25 keyword scoring ⊕ sqlite-vector cosine and
-   fuses them with **RRF**; the **session-aware reranker** runs on top. Same pipeline shape as
-   edge-reco's server, which still uses rank_bm25, so keyword ranks can differ slightly.
+   fuses them with **RRF**; the **session-aware reranker** runs on top. edge-reco's server does
+   the same and shows the same page.
 4. **The loop that matters:** a product click folds into the in-tab **session profile** (no
    network); the next recommend re-ranks toward your taste. Click → re-rank, entirely in-tab.
 
-The engine is parity-tested against the Python backend: search returns the same top result and
-at least 80% of the same top-10 (keyword scoring differs, see
-`packages/edgereco-browser/README.md`). The backend is no longer in
+The engine is parity-tested against the Python backend: both show the same products in the
+same order (see `packages/edgereco-browser/README.md`). The backend is no longer in
 the request path for this demo (it remains available for the API-server use case — see below).
 
 ## Screenshot

@@ -4,16 +4,17 @@
 import type { Product } from "./domain";
 
 /**
- * Split text into words exactly as the keyword index does: SQLite FTS5
- * `unicode61 remove_diacritics 2 tokenchars "-'"` folds case and accents and
- * splits on anything that is not a letter, digit, '-' or "'".
+ * Split text into words as the keyword index does: SQLite FTS5
+ * `unicode61 remove_diacritics 2 tokenchars "-'"` folds case and the accents of
+ * Latin letters, and splits on anything that is not a letter, digit, '-' or "'".
  * relevanceExport.test.ts proves it against FTS5 over a whole catalogue.
  */
 export function ftsTokens(text: string): ReadonlyArray<string> {
 	return text
-		.normalize("NFD")
-		.replace(/\p{M}/gu, "")
 		.toLowerCase()
+		.normalize("NFD")
+		.replace(/([a-z])[\u0300-\u0331]+/gu, "$1")
+		.normalize("NFC")
 		.split(/[^\p{L}\p{N}'-]+/u)
 		.filter((token) => token.length > 0);
 }

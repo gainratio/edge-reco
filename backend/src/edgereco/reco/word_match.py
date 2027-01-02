@@ -1,6 +1,7 @@
-"""Is what a shopper typed a product's whole name? Names are compared as people write them.
+"""What counts as a word, and whether a shopper typed a product's whole name.
 
-Mirrored in the browser port (``frontend/packages/edgereco-browser/src/engine/wordMatch.ts``).
+Names are compared as people write them. Mirrored in the browser port
+(``frontend/packages/edgereco-browser/src/engine/wordMatch.ts``).
 """
 
 from __future__ import annotations
@@ -14,17 +15,18 @@ if TYPE_CHECKING:
     from edgereco.catalog.models import Product
 
 _WORD: Final = re.compile(r"(?:[^\W_]|['-])+")
+#: SQLite folds the accents of Latin letters. Any other mark, like a Hindi vowel sign, ends a word.
+_ACCENTED_LETTER: Final = re.compile("([a-z])[\u0300-\u0331]+")
 _APOSTROPHE_LOOK_ALIKE: Final = re.compile("[\u2018\u2019\u02bc\u00b4`]")
 
 
 def fts_tokens(text: str) -> list[str]:
-    """Split text into words exactly as the shipped keyword index (SQLite FTS5) does.
+    """Split text into words as the shipped keyword index (SQLite FTS5) does.
 
     It folds case and accents, and splits on anything but a letter, digit, hyphen or apostrophe.
     """
-    letters = unicodedata.normalize("NFD", text)
-    bare = "".join(c for c in letters if not unicodedata.category(c).startswith("M"))
-    return _WORD.findall(bare.lower())
+    apart = unicodedata.normalize("NFD", text.lower())
+    return _WORD.findall(unicodedata.normalize("NFC", _ACCENTED_LETTER.sub(r"\1", apart)))
 
 
 def straight_apostrophes(text: str) -> str:

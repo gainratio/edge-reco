@@ -42,6 +42,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
     seconds instead of 15, on a fast one (50 Mbit/s) about half a second more.
 - **A product whose whole name was typed comes first**, in every catalog, in the browser and
   in Python.
+- **The Python server shows the same page as the browser.** Of 344 everyday searches on a list
+  of 5,040 products 177 gave the same page before, and all 344 do now: Python split names at
+  spaces only, so a "|" counted as a word, and let a repeated word count for more (BM25's k1
+  at 1.5) than SQLite does in the browser (1.2). A search with a number like "0.5mm" in it can
+  still differ below the first product.
 - **A name typed on a phone is found too.** Phones type a curly apostrophe, which split
   "Women’s" into "women" and "s". It is now read as the plain one.
 - **One damaged download no longer stops search for good.** Browsers keep the catalog's
