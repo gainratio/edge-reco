@@ -50,7 +50,7 @@ describe("countBackendCalls", () => {
 	});
 
 	it("does NOT count same-origin /images/ local product assets", () => {
-		// Baked-in bundle images served same-origin (/images/<id>.svg) are static
+		// Baked-in bundle images served same-origin (/images/<name>.svg) are static
 		// assets, not backend calls — the honest "0 after sync" headline must hold.
 		const entries = [entry("http://localhost:4173/images/P1.svg", 150)];
 		expect(countBackendCalls(entries, OPTS)).toBe(0);

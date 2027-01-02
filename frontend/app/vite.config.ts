@@ -203,8 +203,8 @@ const pwa = process.env.VITEST
 						// Vite emits ORT wasm under /assets/, not /ort/, so the
 						// globPatterns **/*.wasm matched it and precached 22 MB.
 						"**/assets/ort-wasm-*",
-						// 720 product SVGs are not needed to boot. Precaching them made
-						// the SW install fetch 720 separate files; runtime cache them.
+						// The product pictures are not needed to boot. Precaching them made the
+						// SW install fetch hundreds of separate files; runtime cache them.
 						"**/images/**",
 						"_worker.js",
 						"_headers",

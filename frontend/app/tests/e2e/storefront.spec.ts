@@ -17,7 +17,7 @@ import { expect, test } from "@playwright/test";
  *
  * REAL vs STUBBED:
  *   - REAL: the sync engine (OPFS, signature + chunk verification, reassembly of
- *     the 720-product catalog), the BM25 ⊕ vector → RRF → session-rerank search
+ *     the shipped catalog), the BM25 ⊕ vector → RRF → session-rerank search
  *     engine, the multi-strategy recommend()/similar() surface, and the in-tab
  *     session profile / click→re-rank loop.
  *   - STUBBED: only the embedder TRANSPORT (a deterministic 384-d embedder via
@@ -25,7 +25,7 @@ import { expect, test } from "@playwright/test";
  *     on the ~25 MB transformers.js model download. The vector leg still runs
  *     against the real index.
  *   - Product images are now baked into the signed bundle as license-clean SVGs
- *     the app ships same-origin under /images/<id>.svg, so the cards render REAL
+ *     the app ships same-origin under /images/<name>.svg, so the cards render REAL
  *     images (not the gradient-tile fallback). No external image host is hit; the
  *     run stays offline + deterministic. The m.media-amazon.com abort below is a
  *     belt-and-braces guard that nothing regresses back to a remote image host.
@@ -82,7 +82,7 @@ test.beforeEach(async ({ page }) => {
 	}, EMBEDDING_DIM);
 
 	// Belt-and-braces: images are now baked into the bundle and served same-origin
-	// (/images/<id>.svg), so no external host should ever be hit. Abort any stray
+	// (/images/<name>.svg), so no external host should ever be hit. Abort any stray
 	// remote image request so a regression to a remote host fails loudly instead
 	// of silently going offline. (Not part of the engine under test.)
 	await page.route(/m\.media-amazon\.com/, (route) => route.abort());
@@ -101,7 +101,7 @@ test("storefront renders REAL product images, not gradient placeholders", async 
 	page,
 }) => {
 	// Regression guard for the shipped-placeholders bug: every card must render a
-	// same-origin /images/<id>.svg that ACTUALLY LOADS (naturalWidth > 0) — never
+	// same-origin /images/<name>.svg that ACTUALLY LOADS (naturalWidth > 0) — never
 	// the .pimg-tile gradient fallback. If the baked images or the local rewrite
 	// regress, this fails loudly instead of quietly serving placeholder tiles.
 	await launch(page);

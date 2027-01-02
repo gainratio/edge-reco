@@ -16,8 +16,8 @@ pins at cosine ~ 1.
 Run from backend/::
 
     .venv/bin/python3 scripts/gen_hybrid_fixture.py
-    (cd ../frontend && pnpm exec biome check --write \
-        packages/edgereco-browser/src/engine/__fixtures__/hybrid_parity.json)
+    (cd ../frontend/packages/edgereco-browser && pnpm exec biome check --write \
+        src/engine/__fixtures__/hybrid_parity.json)
 """
 
 from __future__ import annotations

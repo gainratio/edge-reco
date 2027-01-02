@@ -611,8 +611,7 @@ def _read_tree(
     an ORIGIN asset, not bundle payload: `syncIndex` reassembles and hash-verifies every
     file in the manifest on every sync, so signing ~16 MB of photos would make each
     visitor download and verify bytes no client ever reads back — the SPA loads
-    ``/images/<id>`` as ordinary static assets, lazily, from the same origin. Excluding
-    them keeps the bundle ~4.6 MB and the "one small signed file" promise intact.
+    ``/images/<name>`` as ordinary static assets, lazily, from the same origin.
     """
     for path in sorted((staging_dir / subdir).rglob("*")):
         _refuse_symlink(path, staging_dir)

@@ -5,7 +5,7 @@ const EDGE_ORIGIN = "https://cdn.example.com";
 
 describe("classifyResource", () => {
 	describe("image bucket", () => {
-		it("classifies a same-origin /images/<id>.svg local asset as image", () => {
+		it("classifies a same-origin /images/<name>.svg local asset as image", () => {
 			expect(
 				classifyResource("http://localhost:5173/images/NB-00001.svg", {
 					edgeOrigin: EDGE_ORIGIN,

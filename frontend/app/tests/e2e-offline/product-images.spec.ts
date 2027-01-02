@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
  * once, and a unit test can see none of them:
  *
  *   1. the published bundle points `image_url` at a root-relative card
- *      (`/images/<id>.svg`) — a third-party CDN url makes `ProductImage` render
+ *      (`/images/<name>.svg`) — a third-party CDN url makes `ProductImage` render
  *      the placeholder tile and never an `<img>` at all;
  *   2. that card is actually SERVED at that path by the static origin;
  *   3. production's `img-src 'self' data:` permits it — an off-origin url would
