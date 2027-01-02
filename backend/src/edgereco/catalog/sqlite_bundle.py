@@ -34,7 +34,9 @@ from edgereco.catalog.turboquant import populate_turboquant_shadow
 CATALOGUE_SQLITE_NAME: Final[str] = "catalogue.sqlite"
 _FLOAT32_BYTES: Final[int] = 4
 
-_SCHEMA_STATEMENTS: Final[tuple[str, ...]] = (
+type ProductRow = tuple[int, str, str, str, str, str, str, str, float, float, float, str, bytes]
+
+_TABLES: Final[tuple[str, ...]] = (
     """CREATE TABLE products(
         rowid INTEGER PRIMARY KEY,
         id TEXT NOT NULL UNIQUE,
@@ -50,9 +52,6 @@ _SCHEMA_STATEMENTS: Final[tuple[str, ...]] = (
         image_url TEXT NOT NULL DEFAULT '',
         embedding BLOB NOT NULL
     )""",
-    "CREATE INDEX idx_products_category_rowid ON products(category, rowid)",
-    "CREATE INDEX idx_products_popularity ON products(popularity_score DESC, rowid ASC)",
-    "CREATE INDEX idx_products_freshness ON products(freshness_score DESC, rowid ASC)",
     """CREATE VIRTUAL TABLE products_fts USING fts5(
         title, category, tags, brand,
         content = 'products', content_rowid = 'rowid',
@@ -65,6 +64,12 @@ _SCHEMA_STATEMENTS: Final[tuple[str, ...]] = (
         value ANY,
         PRIMARY KEY(tblname, colname, key)
     )""",
+)
+#: For paging through a department and for the popular and new rows. Search uses none of them.
+_BROWSE_INDEXES: Final[tuple[str, ...]] = (
+    "CREATE INDEX idx_products_category_rowid ON products(category, rowid)",
+    "CREATE INDEX idx_products_popularity ON products(popularity_score DESC, rowid ASC)",
+    "CREATE INDEX idx_products_freshness ON products(freshness_score DESC, rowid ASC)",
 )
 
 _INSERT_PRODUCT_SQL: Final[str] = (
@@ -207,30 +212,37 @@ def _product_row(
     row_bytes: int,
     *,
     compact: bool = False,
-) -> tuple[int, str, str, str, str, str, str, str, float, float, float, str, bytes]:
+) -> ProductRow:
     base = product or Product(id=product_id, title="", category="")
-    resolved = _compact_product(base) if compact else base
     start = row_idx * row_bytes
-    vector_blob = embeddings[start : start + row_bytes]
-    return (
+    return product_row(
         row_idx,
-        product_id,
-        resolved.title,
-        resolved.description,
-        resolved.category,
-        " ".join(resolved.tags),
-        json.dumps(resolved.tags, ensure_ascii=False, separators=(",", ":")),
-        resolved.brand,
-        float(resolved.price or 0.0),
-        float(resolved.popularity_score),
-        float(resolved.freshness_score),
-        resolved.image_url,
-        vector_blob,
+        _compact_product(base) if compact else base,
+        embeddings[start : start + row_bytes],
+    )
+
+
+def product_row(rowid: int, product: Product, embedding: bytes = b"") -> ProductRow:
+    """One row of ``products``. ``embedding`` stays empty where the file holds 2-bit vectors."""
+    return (
+        rowid,
+        product.id,
+        product.title,
+        product.description,
+        product.category,
+        " ".join(product.tags),
+        json.dumps(product.tags, ensure_ascii=False, separators=(",", ":")),
+        product.brand,
+        product.price or 0.0,
+        product.popularity_score,
+        product.freshness_score,
+        product.image_url,
+        embedding,
     )
 
 
 def _write_canonical_sqlite(
-    rows: list[tuple[int, str, str, str, str, str, str, str, float, float, float, str, bytes]],
+    rows: list[ProductRow],
     *,
     turbo_matrix: NDArray[np.float32] | None = None,
 ) -> bytes:
@@ -240,7 +252,7 @@ def _write_canonical_sqlite(
             conn.execute("PRAGMA page_size = 4096")
             conn.execute("PRAGMA journal_mode = DELETE")
             with conn:
-                for statement in _SCHEMA_STATEMENTS:
+                for statement in (*_TABLES, *_BROWSE_INDEXES):
                     conn.execute(statement)
                 conn.executemany(_INSERT_PRODUCT_SQL, rows)
                 conn.execute("INSERT INTO products_fts(products_fts) VALUES ('rebuild')")

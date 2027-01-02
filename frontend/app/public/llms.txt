@@ -22,7 +22,7 @@ Many search services charge for every search, so a busy day means a bigger bill.
 - There is no dashboard for moving products up by hand, and no A/B testing. A developer changes how results are ranked in a settings file.
 - Suggestions only know what a shopper did in this browser. They don't follow the shopper to another phone or computer.
 - In a private window, Safari doesn't let the store save its files. Search works there, but nothing is kept.
-- The demo has 1,000,000 listings made from 100,000 products, in 12 departments. The free tool makes one list of up to about 25,000 products. EdgeReco is not made for tens of millions.
+- The demo has 1,000,000 listings made from 100,000 products, in 12 departments. A store of your own holds about 700,000 products with short descriptions, or a million without. EdgeReco is not made for tens of millions.
 
 ## How it works, for engineers
 

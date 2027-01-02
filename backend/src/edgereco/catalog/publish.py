@@ -36,7 +36,7 @@ import os
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Final
+from typing import Final, NamedTuple
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from edgeproc.bundles.cas import FilesystemCacheStore
@@ -47,16 +47,18 @@ from edgeproc.bundles.signing import Ed25519Signer, Ed25519Verifier, SignatureEr
 from filelock import FileLock, Timeout
 from pydantic import BaseModel
 
-from edgereco.catalog.piece_limit import LimitedChunker
+from edgereco.catalog.browser_limits import LimitedChunker, refuse_too_large
 from edgereco.catalog.product_image import ImageMode, localize_catalog
 from edgereco.catalog.shard_words import SHARD_WORDS_NAME, build_shard_words
 from edgereco.catalog.sharded_bundle import IVF_CENTROIDS_NAME, SHARDS_SUBDIR, shard_relpath
+from edgereco.catalog.split_store import IndexedList, Rows, shard_files, shipped_ids, split
 from edgereco.catalog.sqlite_bundle import (
     CATALOGUE_SQLITE_NAME,
     build_catalogue_sqlite,
     can_stage_catalogue_sqlite,
 )
-from edgereco.reco.cooccurrence import CooccurrenceMatrix
+from edgereco.catalog.staged_list import read_indexed_list
+from edgereco.reco.cooccurrence import CooccurrenceMatrix, renamed
 from edgereco.reco.ranking_config import DEFAULT_RANKING_CONFIG, RankingConfig
 from edgereco.reco.score_receipt import (
     RANKING_RECEIPT_NAME,
@@ -81,6 +83,13 @@ _PHOTO_EXTENSIONS: Final[frozenset[str]] = frozenset({"jpg", "png", "webp"})
 _META_NAME: Final[str] = "catalog_meta.json"
 _RANKING_NAME: Final[str] = "ranking_config.json"
 _COOCCURRENCE_NAME: Final[str] = "cooccurrence.json"
+#: The small files that every store carries, whatever form its products have.
+_SETTINGS: Final[tuple[str, ...]] = (
+    _META_NAME,
+    _RANKING_NAME,
+    RANKING_RECEIPT_NAME,
+    _COOCCURRENCE_NAME,
+)
 
 #: Meta schema bumped to 2 once the bundle began carrying ``ranking_config.json`` +
 #: ``cooccurrence.json``. A pre-feature ``catalog_meta.json`` has no ``schema_version``
@@ -239,6 +248,112 @@ class CatalogMeta(BaseModel):
     ivf_shards: int | None = None
 
 
+class Release(NamedTuple):
+    """Where a store is published, under which name and number, and the key that signs it.
+
+    ``sequence`` defaults to one more than ``origin_dir`` serves now (``1`` on a fresh
+    origin). An explicit value must be in ``[1, 2**53-1]`` and strictly greater than
+    the served one, or the publish is refused before the origin is written. The served
+    ``latest`` is trusted only if this key signed it for ``catalog_id``.
+    """
+
+    origin_dir: Path
+    private_key_path: Path
+    catalog_id: str
+    version: str
+    embedding_model: str
+    sequence: int | None = None
+
+
+def publish_for_browsers(staging_dir: Path, release: Release) -> CatalogMeta:
+    """Publish the indexed list in ``staging_dir`` as files that a browser opens one at a time.
+
+    However long the list is, a visitor downloads its first file, and three more at most for a
+    search (``split_store``). A store that a browser wouldn't open is refused.
+    """
+    pictures = _localize_product_images(staging_dir, ImageMode.LOCAL)
+    listed = read_indexed_list(staging_dir)
+    parts = split(listed)
+    meta = _count(listed, release, ivf_shards=len(parts))
+    files = pictures | _settings(staging_dir, release, meta)
+    files |= _split_files(staging_dir, listed, parts)
+    refuse_too_large(files)
+    _sign_origin(files, release, _select_chunker(sqlite_only=True, ivf_shards=len(parts)))
+    return meta
+
+
+def publish_for_server(staging_dir: Path, release: Release) -> CatalogMeta:
+    """Publish the indexed list in ``staging_dir`` whole, as the optional Python server loads it."""
+    pictures = _localize_product_images(staging_dir, ImageMode.LOCAL)
+    meta = _count(read_indexed_list(staging_dir), release)
+    files = pictures | _settings(staging_dir, release, meta)
+    files["products.jsonl"] = _read_staged(staging_dir, "products.jsonl")
+    _read_tree(staging_dir, "vector", files)
+    _sign_origin(files, release, GearCDC())
+    return meta
+
+
+def _count(listed: IndexedList, release: Release, ivf_shards: int | None = None) -> CatalogMeta:
+    products, dimension = listed.vectors.shape
+    return CatalogMeta(
+        catalog_id=release.catalog_id,
+        version=release.version,
+        embedding_model=release.embedding_model,
+        embedding_dim=dimension,
+        embedding_count=products,
+        product_count=products,
+        schema_version=CURRENT_META_SCHEMA,
+        ivf_shards=ivf_shards,
+    )
+
+
+def _settings(staging_dir: Path, release: Release, meta: CatalogMeta) -> dict[str, bytes]:
+    """What both kinds of store carry besides the products and their pictures."""
+    _write_json_no_follow(staging_dir / _META_NAME, meta.model_dump_json(exclude_none=True))
+    _ensure_ranking_config(staging_dir)
+    _ensure_cooccurrence(staging_dir)
+    _write_ranking_receipt(staging_dir, release.private_key_path)
+    return {name: _read_staged(staging_dir, name) for name in _SETTINGS}
+
+
+def _split_files(staging_dir: Path, listed: IndexedList, parts: list[Rows]) -> dict[str, bytes]:
+    """The products in one file per part, and what names them by the ids they have there."""
+    bought = CooccurrenceMatrix.model_validate_json(_read_staged(staging_dir, _COOCCURRENCE_NAME))
+    shipped = renamed(bought, shipped_ids(listed.products, parts))
+    files = shard_files(listed, parts) | {_COOCCURRENCE_NAME: shipped.model_dump_json().encode()}
+    return _with_shard_words(files, len(parts))
+
+
+def _sign_origin(files: dict[str, bytes], release: Release, chunker: GearCDC) -> None:
+    """Sign ``files`` as the next version of the store that ``origin_dir`` serves.
+
+    One lock on ``origin_dir`` spans the read of the served ``latest`` through the write of
+    the new one, so concurrent publishers can neither sign the same sequence nor land an
+    older one last.
+    """
+    private_bytes = release.private_key_path.read_bytes()
+    public_key = Ed25519PrivateKey.from_private_bytes(private_bytes).public_key()
+    release.origin_dir.mkdir(parents=True, exist_ok=True)
+    with _publish_lock(release.origin_dir):
+        sequence = _require_increasing(
+            release.origin_dir,
+            release.sequence,
+            public_key=public_key.public_bytes_raw(),
+            catalog_id=release.catalog_id,
+        )
+        build_bundle(
+            files=files,
+            store=FilesystemCacheStore(release.origin_dir),
+            chunker=chunker,
+            signer=Ed25519Signer.from_private_bytes(private_bytes),
+            bundle_id=release.catalog_id,
+            version=release.version,
+            bind_identity=True,
+            channel=_CHANNEL,
+            sequence=sequence,
+        )
+
+
 def _select_chunker(*, sqlite_only: bool, ivf_shards: int | None) -> GearCDC:
     if ivf_shards is not None:
         return LimitedChunker(min_size=131072, avg_size=262144, max_size=1048576)
@@ -266,12 +381,7 @@ def publish_bundle(
 ) -> None:
     """Write ``catalog_meta.json`` then build the signed origin from the staging dir.
 
-    ``sequence`` defaults to one more than ``origin_dir`` serves now (``1`` on a fresh
-    origin). An explicit value must be in ``[1, 2**53-1]`` and strictly greater than
-    the served one, or the publish is refused before the origin is written. The served
-    ``latest`` is trusted only if this key signed it for ``catalog_id``. One lock on
-    ``origin_dir`` spans that read through the ``latest`` write, so concurrent
-    publishers can neither sign the same sequence nor land an older one last.
+    ``sequence`` works as described at :class:`Release`.
 
     ``require_feature_files`` republishes a CURRENT bundle: ``ranking_config.json`` and
     ``cooccurrence.json`` MUST already be staged (a retrain re-staging a synced bundle),
@@ -280,8 +390,6 @@ def publish_bundle(
     """
     if sequence is not None:
         _check_range(sequence)
-    private_bytes = private_key_path.read_bytes()
-    public_key = Ed25519PrivateKey.from_private_bytes(private_bytes).public_key()
     meta = CatalogMeta(
         catalog_id=catalog_id,
         version=version,
@@ -300,26 +408,8 @@ def publish_bundle(
         require_feature_files,
         sqlite_only=sqlite_only,
     )
-    chunker = _select_chunker(sqlite_only=sqlite_only, ivf_shards=ivf_shards)
-    origin_dir.mkdir(parents=True, exist_ok=True)
-    with _publish_lock(origin_dir):
-        sequence = _require_increasing(
-            origin_dir,
-            sequence,
-            public_key=public_key.public_bytes_raw(),
-            catalog_id=catalog_id,
-        )
-        build_bundle(
-            files=files,
-            store=FilesystemCacheStore(origin_dir),
-            chunker=chunker,
-            signer=Ed25519Signer.from_private_bytes(private_bytes),
-            bundle_id=catalog_id,
-            version=version,
-            bind_identity=True,
-            channel=_CHANNEL,
-            sequence=sequence,
-        )
+    release = Release(origin_dir, private_key_path, catalog_id, version, embedding_model, sequence)
+    _sign_origin(files, release, _select_chunker(sqlite_only=sqlite_only, ivf_shards=ivf_shards))
 
 
 def _stage_files(
@@ -430,8 +520,8 @@ def _ensure_cooccurrence(staging_dir: Path, *, require_present: bool = False) ->
     _write_json_no_follow(cooc_path, CooccurrenceMatrix().model_dump_json())
 
 
-def _localize_product_images(staging_dir: Path, image_mode: ImageMode) -> None:
-    """Bake a local card per product and point every ``image_url`` at it.
+def _localize_product_images(staging_dir: Path, image_mode: ImageMode) -> dict[str, bytes]:
+    """Point every product's ``image_url`` at a local card, and return the cards in use.
 
     In ``ImageMode.REMOTE`` this is a no-op: the catalog keeps its own CDN urls and the
     deployment is responsible for listing those hosts in ``img-src``.
@@ -462,16 +552,17 @@ def _localize_product_images(staging_dir: Path, image_mode: ImageMode) -> None:
     images_dir = staging_dir / "images"
     _refuse_symlink(images_dir, staging_dir)
     if image_mode is ImageMode.REMOTE:
-        return  # nothing to write: the catalog's own urls ARE the contract here
+        return {}  # nothing to write: the catalog's own urls ARE the contract here
     rewritten, cards = localize_catalog(
         products_path.read_text(encoding="utf-8"), _staged_photos(images_dir), image_mode
     )
     _write_json_no_follow(products_path, rewritten)
     if image_mode is ImageMode.LOCAL_NO_IMAGES:
-        return
+        return cards
     images_dir.mkdir(exist_ok=True)
     for relpath, svg in cards.items():
         _write_bytes_no_follow(staging_dir / relpath, svg)
+    return cards
 
 
 def _staged_photos(images_dir: Path) -> dict[str, str]:
@@ -552,6 +643,12 @@ def _refuse_symlink(path: Path, staging_dir: Path) -> None:
         )
 
 
+def _read_staged(staging_dir: Path, name: str) -> bytes:
+    path = staging_dir / name
+    _refuse_symlink(path, staging_dir)
+    return path.read_bytes()
+
+
 def _read_optional_shards(staging_dir: Path, files: dict[str, bytes]) -> None:
     centroids_path = staging_dir / IVF_CENTROIDS_NAME
     _refuse_symlink(centroids_path, staging_dir)
@@ -572,16 +669,8 @@ def _read_bundle_files(staging_dir: Path, *, sqlite_only: bool = False) -> dict[
     ``images/`` dir is optional: a staging dir without one (an older catalog, or a
     republish that predates baked-in cards) simply signs no image entries.
     """
-    files: dict[str, bytes] = {}
-    top_names = (
-        (_META_NAME, _RANKING_NAME, RANKING_RECEIPT_NAME, _COOCCURRENCE_NAME)
-        if sqlite_only
-        else ("products.jsonl", _META_NAME, _RANKING_NAME, RANKING_RECEIPT_NAME, _COOCCURRENCE_NAME)
-    )
-    for name in top_names:
-        path = staging_dir / name
-        _refuse_symlink(path, staging_dir)
-        files[name] = path.read_bytes()
+    top_names = _SETTINGS if sqlite_only else ("products.jsonl", *_SETTINGS)
+    files = {name: _read_staged(staging_dir, name) for name in top_names}
     sqlite_path = staging_dir / CATALOGUE_SQLITE_NAME
     _refuse_symlink(sqlite_path, staging_dir)
     if sqlite_path.is_file():

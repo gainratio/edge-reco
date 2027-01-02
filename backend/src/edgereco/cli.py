@@ -103,13 +103,10 @@ def bundle(
     embedding_model: Annotated[
         str, typer.Option(help="Embedding model id")
     ] = "sentence-transformers/all-MiniLM-L6-v2",
-    embedding_dim: Annotated[int, typer.Option(help="Embedding dimension")] = 384,
-    embedding_count: Annotated[
-        int | None, typer.Option(help="Counted if left out; refused if it is wrong.")
-    ] = None,
-    product_count: Annotated[
-        int | None, typer.Option(help="Counted if left out; refused if it is wrong.")
-    ] = None,
+    server: Annotated[
+        bool,
+        typer.Option("--server", help="Publish for the optional Python server, not for browsers."),
+    ] = False,
     sequence: Annotated[
         int | None,
         typer.Option(
@@ -125,33 +122,35 @@ def bundle(
         ),
     ] = None,
 ) -> None:
-    """Build a signed, content-addressed bundle (FAISS index + catalog) origin.
+    """Publish an indexed product list as a signed store that a browser opens.
+
+    The store is cut into files that open one at a time, so it opens fast however long the
+    list is. It holds about 700,000 products with short descriptions, or a million without.
 
     Key rotation: pin an edgeproc.keyring/v1 trust root listing the old and new keys
     (see docs/DEPLOY.md) rather than swapping public.key, and keep --sequence rising.
     """
-    from edgereco.catalog.piece_limit import ListTooLargeError
-    from edgereco.catalog.publish import SequenceNotIncreasingError, publish_bundle
-    from edgereco.catalog.staged_list import StagedListError, count_products
+    from edgereco.catalog.browser_limits import ListTooLargeError
+    from edgereco.catalog.publish import (
+        Release,
+        SequenceNotIncreasingError,
+        publish_for_browsers,
+        publish_for_server,
+    )
+    from edgereco.catalog.staged_list import StagedListError
 
+    publish = publish_for_server if server else publish_for_browsers
+    release = Release(origin_dir, private_key_path, catalog_id, version, embedding_model, sequence)
     try:
-        products = count_products(staging_dir, product_count, embedding_count)
-        publish_bundle(
-            staging_dir=staging_dir,
-            origin_dir=origin_dir,
-            private_key_path=private_key_path,
-            catalog_id=catalog_id,
-            version=version,
-            embedding_model=embedding_model,
-            embedding_dim=embedding_dim,
-            embedding_count=products,
-            product_count=products,
-            sequence=sequence,
-        )
+        store = publish(staging_dir, release)
     except (SequenceNotIncreasingError, StagedListError, ListTooLargeError) as exc:
         typer.echo(f"ERROR: {exc}", err=True)
         raise typer.Exit(1) from exc
-    typer.echo(f"Built bundle '{catalog_id}' {version} → {origin_dir}")
+    files = store.ivf_shards or 1
+    typer.echo(
+        f"Built bundle '{catalog_id}' {version} → {origin_dir}  "
+        f"({store.product_count:,} products in {files} file{'s' if files > 1 else ''})"
+    )
 
 
 # ---------------------------------------------------------------------------

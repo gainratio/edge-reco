@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import math
 from collections import defaultdict
+from collections.abc import Mapping
 
 from pydantic import BaseModel
 
@@ -85,6 +86,17 @@ def build_cooccurrence(
     norms = _norms(engagement)
     neighbors = {pid: _top_neighbors(pid, partners, norms, top_n) for pid, partners in dot.items()}
     return CooccurrenceMatrix(neighbors=neighbors)
+
+
+def renamed(matrix: CooccurrenceMatrix, ids: Mapping[str, str]) -> CooccurrenceMatrix:
+    """The same neighbours under the new ``ids``. A product without one is left out."""
+    return CooccurrenceMatrix(
+        neighbors={
+            ids[product]: [Neighbor(id=ids[n.id], score=n.score) for n in near if n.id in ids]
+            for product, near in matrix.neighbors.items()
+            if product in ids
+        }
+    )
 
 
 def _session_engagement(sessions: list[Session]) -> list[dict[str, float]]:

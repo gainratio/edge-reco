@@ -4,7 +4,7 @@ services:
     container_name: edgereco-origin
     working_dir: /catalog
     volumes:
-      - ../examples/catalog:/catalog:ro
+      - ../examples/catalog-starter:/catalog:ro
     command: ["python", "-m", "http.server", "8080"]
     healthcheck:
       # `/latest` is the bundle's version pointer (the flat `/manifest.json` is

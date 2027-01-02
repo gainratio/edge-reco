@@ -12,8 +12,8 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-import zstandard as zstd
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from tests.published import published
 
 from edgereco.catalog.publish import publish_bundle
 from edgereco.catalog.shard_words import SHARD_WORDS_NAME
@@ -54,6 +54,13 @@ def _shard(*products: tuple[str, str, str, str]) -> bytes:
     return build_shard_sqlite(rows, np.ones((len(rows), 384), dtype=np.float32))
 
 
+def _index_names(payload: bytes) -> set[str]:
+    with closing(sqlite3.connect(":memory:")) as conn:
+        conn.deserialize(payload)
+        named = conn.execute("SELECT name FROM sqlite_schema WHERE type = 'index' AND sql <> ''")
+        return {name for (name,) in named}
+
+
 def test_shard_relpath_and_id_routing() -> None:
     assert shard_relpath(0) == "shards/shard_00.sqlite"
     assert shard_relpath(63) == "shards/shard_63.sqlite"
@@ -68,6 +75,18 @@ def test_shard_relpath_and_id_routing() -> None:
     assert shard_for_product_id("S99-B001", 64) == 0
     assert shard_for_product_id("plain-id", 64) == 0
     assert shard_for_product_id("S07-B001", 1) == 0
+
+
+def test_only_the_shard_that_is_browsed_has_browse_indexes() -> None:
+    """A visitor pages through shard 0 by department, popularity and date. The others are only
+    searched. With a million products their indexes would take 64 MB of the 512 MB there are."""
+    rows, vectors = [_sample_row(0, "P1")], np.ones((1, 384), dtype=np.float32)
+    assert _index_names(build_shard_sqlite(rows, vectors)) == set()
+    assert _index_names(build_shard_sqlite(rows, vectors, global_counts={"": 1})) == {
+        "idx_products_category_rowid",
+        "idx_products_popularity",
+        "idx_products_freshness",
+    }
 
 
 def test_build_shard_sqlite_strips_embeddings_and_stores_global_counts() -> None:
@@ -110,19 +129,6 @@ def _stage(staging: Path, shards: Sequence[bytes]) -> None:
     (staging / "images" / "NB-00001.svg").write_bytes(b"<svg/>")
 
 
-def _published(origin: Path) -> dict[str, bytes]:
-    """Every file of the signed bundle at ``origin``, by path."""
-    latest = json.loads((origin / "latest").read_text(encoding="utf-8"))
-    manifest = json.loads((origin / "manifest" / latest["manifest_hash"]).read_bytes())
-    unpack = zstd.ZstdDecompressor().decompress
-    return {
-        entry["path"]: b"".join(
-            unpack((origin / "chunk" / chunk["hash"]).read_bytes()) for chunk in entry["chunks"]
-        )
-        for entry in manifest["files"]
-    }
-
-
 def _publish(tmp_path: Path, shards: Sequence[bytes], *, products: int) -> dict[str, bytes]:
     _stage(tmp_path / "staging", shards)
     key_path = tmp_path / "private.key"
@@ -141,7 +147,7 @@ def _publish(tmp_path: Path, shards: Sequence[bytes], *, products: int) -> dict[
         sqlite_only=True,
         ivf_shards=len(shards),
     )
-    return _published(tmp_path / "origin")
+    return published(tmp_path / "origin")
 
 
 def test_publish_bundle_sharded_sqlite_only(tmp_path: Path) -> None:

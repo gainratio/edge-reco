@@ -64,16 +64,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - The quality scores come from a separate list of 5,040 made-up products. Three pages gave
     them as if they were the demo store's.
   - The card on the first screen showed made-up products with a made-up speed of 15 ms.
+- **In a shop's own store, no product shows another product's picture and brand any more.**
+  From product 721 on, each one borrowed the picture of one of the first 720, with that
+  product's brand printed on it. Now it shows a picture of its shelf, which names no brand.
+- **Pictures of products that left the list no longer stay in a shop's store.** They piled up
+  with every new list. A browser opens a store of up to 1,024 files, so one day no shopper
+  could have opened it.
+- **In a store cut into a few files, a search finds every product by its meaning.** One pair of
+  hiking socks among 17,000 garden hoses, mugs and rain jackets did not come up for "something
+  warm for my feet". Up to about 50,000 products, a search now looks at all of them.
 - **A shop's own product list opens in the store.** Since #255 (15 November 2026) a store
   filled with the documented commands stopped with "wanted path ivf_centroids.f32 is not in
   the signed manifest": the engine asked every list for a file that only the demo's list
   has. Four more faults on the same road are fixed. `edgereco index` can write into the
   folder it reads from. `edgereco bundle` counts the products itself; without
-  `--embedding-count` it used to write a list that no browser could open. It also refuses a
-  wrong number, an index made from another list, and a list too big for a shopper's browser
-  (about 25,000 products). A line separator (U+2028) in a product name no longer stops
-  `index`. A browser test runs the guide in `docs/QUICKSTART.md` word for word and then
-  searches in the store it makes.
+  `--embedding-count` it used to write a list that no browser could open. It also refuses an
+  index made from another list, and a list too big for a shopper's browser. A line separator
+  (U+2028) in a product name no longer stops `index`. A browser test runs the guide in
+  `docs/QUICKSTART.md` word for word and then searches in the store it makes.
 - In a private Safari window the store still opens the whole list. The starter list of 504
   products opens there only when the whole one doesn't fit in memory.
 - **The site no longer says every demo product is invented.** The footer, README, NOTICE
@@ -95,6 +103,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   once the uplink was removed.
 
 ### Changed
+- **`edgereco bundle` cuts any product list into files that a browser opens one at a time.**
+  Until now it put the whole list in one file, which held about 25,000 products. Now a store
+  holds about 700,000 products with short descriptions, or a million without. Products that
+  mean similar things share a file, so a search finds them in the few files it opens. The
+  first visit downloads less too: 1.0 MB instead of 8.1 MB for 5,000 products. The options
+  `--product-count`, `--embedding-count` and `--embedding-dim` are gone, because the command
+  counts by itself.
+- **The optional API server needs a list published with `edgereco bundle --server`.** It
+  loads the list whole. `backend/deploy/docker-compose.yml` now serves the 504 products in
+  `examples/catalog-starter`; since #255 the server could not open the demo's big catalog.
+- `edgereco build-catalog` stops at a product number that is missing, used twice, or made of
+  other characters than letters, digits, `.`, `-` and `_`. Before, `index` or `bundle` stopped
+  there after the long wait. `edgereco index` needs about 12 KB less memory for each product.
 - **The publish lock file now stays in the origin after release.** filelock 3.29.5
   stopped deleting released lock files on Unix: deleting one lets a waiter hold the
   old file while a newcomer locks a new one at the same path, so two publishers could

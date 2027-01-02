@@ -32,9 +32,9 @@ const dirBytes = (dir: string): number =>
 		return sum + (entry.isDirectory() ? dirBytes(path) : statSync(path).size);
 	}, 0);
 
-/** The whole number that `pattern` catches in a text of ours: "99,280" or "25_000". */
+/** The whole number that `pattern` catches in a text of ours, such as "99,280". */
 const numberIn = (text: string, pattern: RegExp): number =>
-	Number(text.match(pattern)?.[1]?.replace(/[,_]/g, ""));
+	Number(text.match(pattern)?.[1]?.replaceAll(",", ""));
 
 const tile = (id: string) => {
 	const found = LANDING_METRICS.find((m) => m.id === id);
@@ -98,9 +98,13 @@ describe("landing-figures", () => {
 		expect(CATALOG_PRODUCTS).toBe(ours + amazons);
 	});
 
-	it("LIST_LIMIT is the number the publisher gives when a list is too big", () => {
-		const limit = repoFile("backend/src/edgereco/catalog/piece_limit.py");
-		expect(LIST_LIMIT).toBe(numberIn(limit, /USUAL_PRODUCTS.*= ([\d_]+)/));
+	it("LIST_LIMIT is what the publisher says when a list is too big, on every page", () => {
+		const limits = repoFile("backend/src/edgereco/catalog/browser_limits.py");
+		expect(LIST_LIMIT).toBe(limits.match(/WHAT_FITS.*= "(.*)"/)?.[1]);
+		for (const page of ["index.html", "public/llms.txt"]) {
+			const text = repoFile(`frontend/app/${page}`).replace(/\s+/g, " ");
+			expect(text, page).toContain(LIST_LIMIT);
+		}
 	});
 
 	// It once read "2.2 MB" for a list of 1.5 MB, and later this test let 86 MB pass for

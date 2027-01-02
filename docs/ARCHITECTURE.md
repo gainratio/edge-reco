@@ -27,7 +27,7 @@ The backend installs `edge-proc` and `edgeproc-core` from PyPI (`uv.lock` pins t
 ```mermaid
 flowchart TB
   subgraph publish["Publish side — Python, runs in CI"]
-    build["edgereco build-catalog → index → bundle<br>catalogue.sqlite (FTS5 + INT8 vectors) · ranking_config.json"]
+    build["edgereco build-catalog → index → bundle<br>SQLite files (FTS5 + 2-bit vectors) · ranking_config.json"]
     sign["Sign the latest pointer with Ed25519"]
   end
 
@@ -52,7 +52,7 @@ flowchart TB
   class browser,api local;
 ```
 
-The publisher signs the bundle once. The CDN/edge serves immutable chunks and a short-TTL `latest` pointer. Both runtimes verify it against a pinned ed25519 public key. The browser imports the authenticated prebuilt `catalogue.sqlite` database (FTS5 + quantized `INT8` `sqlite-vector` embeddings) into SQLite in a dedicated Worker and persists that database in OPFS, duplicating 0 products or vectors in JavaScript memory. No browser FAISS or packed in-memory vector fallback exists. After sync, the runtime is offline-capable.
+The publisher signs the bundle once. The CDN/edge serves immutable chunks and a short-TTL `latest` pointer. Both runtimes verify it against a pinned ed25519 public key. The browser opens the authenticated prebuilt SQLite files (FTS5 + 2-bit `sqlite-vector` embeddings) in dedicated Workers and keeps the first one in OPFS, duplicating 0 products or vectors in JavaScript memory. No browser FAISS or packed in-memory vector fallback exists. After sync, the runtime is offline-capable.
 
 ## Request lifecycle
 
@@ -82,7 +82,7 @@ sequenceDiagram
 
 A query goes through three stages, on whichever tier is running it:
 
-1. **Retrieve** — BM25 (keyword) plus the tier's vector adapter — FAISS in Python, SQLite + `sqlite-vector` in the browser — return top-k candidates over the same id space. Single-bundle mode scans up to 100,000 products directly (`INT8`, `FLOAT32`, or pre-quantized 2-bit `TurboQuant` in `vector0_products_embedding` with `zeroblob(0)` raw-vector stripping); for catalogs up to **1,000,000 products**, spherical k-means `IVF-TurboQuant` (`catalog/turboquant.py` + `ivfRouter.ts`) partitions the catalog into 64 compressed SQLite shards behind a 96 KiB `ivf_centroids.f32` router, and each query opens only a few of them, on demand (see [Which shards a search opens](#which-shards-a-search-opens)).
+1. **Retrieve** — BM25 (keyword) plus the tier's vector adapter — FAISS in Python, SQLite + `sqlite-vector` in the browser — return top-k candidates over the same id space. For the browser the catalog is cut into SQLite files, called shards, of at most 16,700 products with pre-quantized 2-bit `TurboQuant` vectors: one file for a small shop, 64 files of about 1.2 MB, compressed, for the demo's **1,000,000 products**. Each query opens only a few of them, on demand (see [Which shards a search opens](#which-shards-a-search-opens)).
 2. **Fuse** — Reciprocal Rank Fusion (`rrf_score(d) = Σ 1/(k + rank_i)`) merges the two lists without depending on raw scores.
 3. **Rerank** — the session-aware scorer applies the published formula.
 
@@ -125,6 +125,14 @@ decides. A word that is everywhere, such as "inch", changes little.
 - **Without it.** In a bundle published before the table existed, the search goes by meaning
   alone. The same goes for a table that is out of reach or arrives damaged: the search says
   so in the browser's console, and the next one that needs the table asks for it again.
+
+**How a list is cut into shards.** `edgereco bundle` keeps up to 16,700 products in one shard
+(`catalog/split_store.py`). It cuts a longer list across the direction in which its vectors
+differ most (the first principal component), and each part again until the parts fit. So
+products that mean similar things share a shard, also in a list without good categories. The
+home shard holds what the page shows before a search: the 60 most popular products of each
+department and the 60 newest. The demo's shards were made by spherical k-means
+(`catalog/turboquant.py`).
 
 Only the browser searches shards. The Python runtime searches one index of the whole catalog.
 
@@ -221,7 +229,7 @@ The personalized weights are **not hardcoded** — they ride in the signed bundl
 | `cli.py` | Typer entrypoints (`build-catalog`, `preprocess`, `index`, `bundle`, `serve`, `search`) |
 | `config.py` | Pydantic-settings: env-driven bundle URL / verify key / cache dir |
 
-Publish-side: `edgereco bundle` chunks the index dir under GearCDC, writes each chunk under its sha256, builds a manifest, signs a `/latest` pointer.
+Publish-side: `edgereco bundle` cuts the indexed list into shards, cuts all files into chunks under GearCDC, writes each chunk under its sha256, builds a manifest, signs a `/latest` pointer. It refuses a list that is too big for a browser (`catalog/browser_limits.py`). With `--server` it publishes the list whole, with its FAISS index, for `edgereco serve`.
 
 Serve-side (when running as API server): `edgereco serve` syncs the signed bundle (or reads a flat dir for tests), constructs the `ServiceContainer`, and exposes the FastAPI app. CORS allows the SPA's origin.
 
@@ -366,7 +374,7 @@ Everything in green happens on the shopper's own device. Your cloud is touched o
 publish a new catalog, never to answer a search.
 
 - **origin** serves a *signed, content-addressed bundle*: the prebuilt SQLite databases
-  (single `catalogue.sqlite` or 64 IVF shards holding the products, FTS5 index, and
+  (the shards, 64 for the demo, holding the products, FTS5 index, and
   quantized 384-d `sqlite-vector` embeddings), the table of which shard holds which words,
   and the ranking weights. *Content-addressed*
   means every piece is named by the hash of its own bytes, so it can be cached forever and
@@ -393,13 +401,13 @@ recommendation-specific embedding, search, ranking and session logic.
 
 ## Delivery and updates
 
-The whole engine ships as static files: the app code, plus the signed bundle holding a
-prebuilt 4 KiB page-aligned SQLite database (`catalogue.sqlite` with products, FTS5 and
+The whole engine ships as static files: the app code, plus the signed bundle holding
+prebuilt 4 KiB page-aligned SQLite databases (with products, FTS5 and
 `sqlite-vector` indices already populated and vacuumed), the ranking weights and the "also
 bought" map. The live demo serves all of it from Cloudflare Pages on its own origin; any
 static host works.
 
-Updates are a patch, not a re-download. Because `catalogue.sqlite` is built with a 4,096-byte
+Updates are a patch, not a re-download. Because each database is built with a 4,096-byte
 page size (`journal_mode = DELETE`, `VACUUM`) and chunked with Gear-CDC, a localized catalog
 edit modifies only the touched SQLite B-tree leaf pages while every surrounding chunk hash
 stays identical. A client compares the new manifest with what it already has in OPFS and

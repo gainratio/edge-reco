@@ -1,42 +1,49 @@
-"""Count the products in a staging folder, so that nobody has to type the number."""
+"""Read a product list and its index from a staging folder."""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Final
+
+import numpy as np
 
 from edgereco.catalog.loader import load_jsonl
+from edgereco.catalog.split_store import IndexedList
+from edgereco.embeddings.index import EMBEDDINGS_FILE, STATE_FILE
+from edgereco.safe_io import open_regular_file, read_regular_bytes
+
+#: Larger than the index of any list that fits a browser, which takes 2.6 GB.
+_MAX_INDEX_BYTES: Final = 4 * 1024**3
 
 
 class StagedListError(ValueError):
-    """The product list doesn't fit its index, or a number given for it is wrong."""
+    """The staging folder doesn't hold a product list together with its own index."""
 
 
-def count_products(staging_dir: Path, *given: int | None) -> int:
-    """How many products are staged. Each ``given`` number, if there is one, must agree.
+def read_indexed_list(staging_dir: Path) -> IndexedList:
+    """The products that ``edgereco index`` saw, and the vector it made for each.
 
     The index has to hold exactly these products. A list that changed after
-    ``edgereco index`` ran would show the shopper a product without a name.
+    ``edgereco index`` ran would give a product another one's vector.
     """
-    ids = [product.id for product in load_jsonl(staging_dir / "products.jsonl")]
-    if ids != _indexed_ids(staging_dir / "vector" / "state.json"):
+    products = load_jsonl(staging_dir / "products.jsonl")
+    if not products:
+        raise StagedListError(f"{staging_dir / 'products.jsonl'} has no products in it")
+    vector_dir = staging_dir / "vector"
+    if [product.id for product in products] != _indexed_ids(vector_dir / STATE_FILE):
         raise StagedListError(
-            f"{staging_dir / 'vector'} was not made from this product list; "
-            "run `edgereco index` again"
+            f"{vector_dir} was not made from this product list; run `edgereco index` again"
         )
-    for number in given:
-        _refuse_wrong(number, len(ids))
-    return len(ids)
+    path = vector_dir / EMBEDDINGS_FILE
+    with open_regular_file(path, label=path.name, max_bytes=_MAX_INDEX_BYTES) as vectors:
+        matrix = np.memmap(vectors, dtype="<f4", mode="r")
+    return IndexedList(products, matrix.reshape(len(products), -1))
 
 
 def _indexed_ids(state_path: Path) -> list[str]:
     """The product of each row in the index, or none if there is no index yet."""
-    state = json.loads(state_path.read_bytes()) if state_path.is_file() else {}
-    return list(state.get("faiss_ids", []))
-
-
-def _refuse_wrong(number: int | None, counted: int) -> None:
-    if number not in {None, counted}:
-        raise StagedListError(
-            f"the list has {counted} products, not {number}; leave the number out and it is counted"
-        )
+    if not state_path.exists():
+        return []
+    state = read_regular_bytes(state_path, label=state_path.name, max_bytes=_MAX_INDEX_BYTES)
+    return list(json.loads(state)["faiss_ids"])

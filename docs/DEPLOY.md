@@ -7,7 +7,8 @@ EdgeReco ships in two shapes. Pick the one that matches the request you want to 
 | **Backend-free, in-browser** | The user's tab | Any static HTTP / CDN | Public storefronts, low-latency UX, offline-capable, no app-server bill |
 | **Edge-origin API server** | A FastAPI process at the edge | Your edge nodes / k8s / lambda | Server-side ranking, secret signal fusion, integrations that don't run in a browser |
 
-Both deliver the same scoring; the bundle contract is identical.
+Both deliver the same scoring, over the same signed delivery. `edgereco bundle` publishes a list
+for browsers, and with `--server` for the API server.
 
 ## Shape 1 — Backend-free (the headline demo)
 
@@ -30,7 +31,7 @@ flowchart TB
 
 Architecture:
 
-- A static **origin** holds the signed bundle (`latest` + `manifest/<hash>` + `chunk/<hash>` + `embeddings.f32` / `products.jsonl` / the Python FAISS artifact, plus the signed `ranking_config.json` scoring-weights + strategy map and the `cooccurrence.json` item-to-item neighbour map). The browser ignores the FAISS artifact and imports authenticated embedding rows into its SQLite-vector OPFS database.
+- A static **origin** holds the signed bundle (`latest` + `manifest/<hash>` + `chunk/<hash>`). The chunks are the pieces of the store's files: the SQLite files with products, word index and vectors, the two tables that say which file to open for a search (`ivf_centroids.f32`, `shard_words.bin`), the scoring weights and strategy map (`ranking_config.json`) and the item-to-item neighbour map (`cooccurrence.json`).
 - A **Caddy edge** fronts the origin with the right cache policy (immutable chunks + manifest, short-TTL pointer, permissive CORS).
 - The **Storefront SPA** is a static bundle. The browser pins a public key at build time, syncs the bundle into OPFS, verifies, then runs the engine in the tab.
 
@@ -286,7 +287,7 @@ The same engine, but the **FastAPI runtime** does the search server-side. The SP
 services:
   origin:
     image: python:3.13-slim
-    volumes: ["../examples/catalog:/catalog:ro"]
+    volumes: ["../examples/catalog-starter:/catalog:ro"]
     command: ["python", "-m", "http.server", "8080"]
 
   edge:
@@ -305,6 +306,8 @@ services:
 ```
 
 The demo container syncs the signed bundle from `edge:8081` at startup, then serves search/recommend over `:8000`. CORS is configured for the storefront origin.
+
+The server loads a list whole, so publish yours with `edgereco bundle --server`. The demo's 1,000,000 products are published for browsers only, so this example serves the 504 products in `backend/examples/catalog-starter`.
 
 For multi-region: stamp the same container in each region; each replica syncs the bundle locally on cold start and serves recommendations from RAM. Bundle updates roll out by publishing a new `latest`; consumers pick it up on the next sync window (or on a signal).
 

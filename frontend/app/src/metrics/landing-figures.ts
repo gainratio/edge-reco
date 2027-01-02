@@ -64,8 +64,9 @@ export const CATALOG_LISTINGS = 1_000_000;
 export const CATALOG_PRODUCTS = 100_000;
 /** The size of the demo store's list (backend/examples/catalog) on a web host. */
 export const BUNDLE_SIZE = "79 MB";
-/** About how many products fit in one list: USUAL_PRODUCTS of the publisher. */
-export const LIST_LIMIT = 25_000;
+/** How many products a store holds: WHAT_FITS of the publisher, in its words. */
+export const LIST_LIMIT =
+	"about 700,000 products with short descriptions, or a million without";
 
 export interface RepresentativeMetric {
 	/** Stable key into the `landing` namespace: `measured.<list>.<id>`. */
