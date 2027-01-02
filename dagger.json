@@ -18,13 +18,13 @@
   "dependencies": [
     {
       "name": "cloudflare-pages",
-      "source": "github.com/gainratio/ci/modules/cloudflare-pages@8420264d5560b0817579d9c5323ae3a69ce4558d",
-      "pin": "8420264d5560b0817579d9c5323ae3a69ce4558d"
+      "source": "github.com/gainratio/ci/modules/cloudflare-pages@03e7c5cb184e3b91fafa1ee65b87e4e0da3df185",
+      "pin": "03e7c5cb184e3b91fafa1ee65b87e4e0da3df185"
     },
     {
       "name": "foundation",
-      "source": "github.com/gainratio/ci/modules/portfolio-foundation@8420264d5560b0817579d9c5323ae3a69ce4558d",
-      "pin": "8420264d5560b0817579d9c5323ae3a69ce4558d"
+      "source": "github.com/gainratio/ci/modules/portfolio-foundation@03e7c5cb184e3b91fafa1ee65b87e4e0da3df185",
+      "pin": "03e7c5cb184e3b91fafa1ee65b87e4e0da3df185"
     }
   ],
   "source": ".dagger"
