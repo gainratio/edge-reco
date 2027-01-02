@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import shutil
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated
 
@@ -77,11 +77,11 @@ def index(
     vi.save(vector_dir)
     typer.echo(f"Vector index saved to {vector_dir}  (rows={len(products)}, dim={dim})")
 
-    # Copy products.jsonl to index_dir for keyword rebuild at serve time
-    index_dir.mkdir(parents=True, exist_ok=True)
+    # The index needs products.jsonl beside it. With one folder for both it is there already.
     dest = index_dir / "products.jsonl"
-    shutil.copy2(products_path, dest)
-    typer.echo(f"Keyword corpus copied to {dest}")
+    with suppress(shutil.SameFileError):
+        shutil.copy2(products_path, dest)
+    typer.echo(f"Product list for the word search: {dest}")
 
 
 # ---------------------------------------------------------------------------
@@ -105,9 +105,11 @@ def bundle(
     ] = "sentence-transformers/all-MiniLM-L6-v2",
     embedding_dim: Annotated[int, typer.Option(help="Embedding dimension")] = 384,
     embedding_count: Annotated[
-        int, typer.Option(help="Number of embedding rows in vector/embeddings.f32")
-    ] = 0,
-    product_count: Annotated[int, typer.Option(help="Number of products in the catalog")] = 0,
+        int | None, typer.Option(help="Counted if left out; refused if it is wrong.")
+    ] = None,
+    product_count: Annotated[
+        int | None, typer.Option(help="Counted if left out; refused if it is wrong.")
+    ] = None,
     sequence: Annotated[
         int | None,
         typer.Option(
@@ -128,9 +130,12 @@ def bundle(
     Key rotation: pin an edgeproc.keyring/v1 trust root listing the old and new keys
     (see docs/DEPLOY.md) rather than swapping public.key, and keep --sequence rising.
     """
+    from edgereco.catalog.piece_limit import ListTooLargeError
     from edgereco.catalog.publish import SequenceNotIncreasingError, publish_bundle
+    from edgereco.catalog.staged_list import StagedListError, count_products
 
     try:
+        products = count_products(staging_dir, product_count, embedding_count)
         publish_bundle(
             staging_dir=staging_dir,
             origin_dir=origin_dir,
@@ -139,11 +144,11 @@ def bundle(
             version=version,
             embedding_model=embedding_model,
             embedding_dim=embedding_dim,
-            embedding_count=embedding_count,
-            product_count=product_count,
+            embedding_count=products,
+            product_count=products,
             sequence=sequence,
         )
-    except SequenceNotIncreasingError as exc:
+    except (SequenceNotIncreasingError, StagedListError, ListTooLargeError) as exc:
         typer.echo(f"ERROR: {exc}", err=True)
         raise typer.Exit(1) from exc
     typer.echo(f"Built bundle '{catalog_id}' v{version} → {origin_dir}")

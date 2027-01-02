@@ -103,6 +103,18 @@ def test_cli_index(tmp_path: Path) -> None:
     assert (index_dir / "vector" / "state.json").exists()
 
 
+def test_cli_index_writes_into_the_folder_it_reads_from(tmp_path: Path) -> None:
+    """USAGE.md, DEPLOY.md and QUICKSTART.md all name one folder twice."""
+    products = tmp_path / "products.jsonl"
+    products.write_bytes(MINI_CATALOG.read_bytes())
+
+    result = runner.invoke(app, ["index", str(tmp_path), str(tmp_path)])
+
+    assert result.exit_code == 0, result.output
+    assert products.read_bytes() == MINI_CATALOG.read_bytes()
+    assert (tmp_path / "vector" / "index.faiss").exists()
+
+
 # ---------------------------------------------------------------------------
 # test_cli_search
 # ---------------------------------------------------------------------------

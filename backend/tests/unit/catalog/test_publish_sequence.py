@@ -19,6 +19,7 @@ from edgeproc.bundles.manifest import VersionPointer
 from edgeproc.bundles.signing import Ed25519Verifier, generate_keypair
 from edgeproc.bundles.sync import sync_index
 from tests.signing import save_seed
+from tests.staged import write_index
 from typer.testing import CliRunner
 
 from edgereco.catalog.publish import SequenceNotIncreasingError, publish_bundle
@@ -29,11 +30,11 @@ runner = CliRunner()
 
 def _staging(root: Path, title: str) -> Path:
     staging = root / f"staging-{title}"
-    (staging / "vector").mkdir(parents=True, exist_ok=True)
+    staging.mkdir(exist_ok=True)
     (staging / "products.jsonl").write_text(
         f'{{"id":"P1","title":"{title}","category":"Electronics"}}\n', encoding="utf-8"
     )
-    (staging / "vector" / "embeddings.f32").write_bytes(b"\x00" * 16)
+    write_index(staging, ["P1"])
     return staging
 
 
