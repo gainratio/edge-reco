@@ -76,6 +76,12 @@ def sessions_from_logs(logs: list[SessionLog]) -> list[Session]:
     return [[(e.product_id, e.event_type) for e in log.events] for log in logs]
 
 
+def cooccurrence_from_log(jsonl: str) -> CooccurrenceMatrix:
+    """The neighbour map of a whole session log: one ``SessionLog`` as JSON on each line."""
+    logs = [SessionLog.model_validate_json(line) for line in jsonl.splitlines() if line.strip()]
+    return build_cooccurrence(sessions_from_logs(logs))
+
+
 def build_cooccurrence(
     sessions: list[Session], *, top_n: int = DEFAULT_TOP_N
 ) -> CooccurrenceMatrix:

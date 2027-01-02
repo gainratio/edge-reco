@@ -16,6 +16,7 @@ from edgereco.reco.cooccurrence import (
     SessionLog,
     _top_neighbors,
     build_cooccurrence,
+    cooccurrence_from_log,
     sessions_from_logs,
 )
 
@@ -148,6 +149,15 @@ def test_sessions_from_logs_round_trips_into_build() -> None:
         )
     ]
     matrix = build_cooccurrence(sessions_from_logs(logs))
+    assert {n.id for n in matrix.neighbors["A"]} == {"B"}
+
+
+def test_a_session_log_is_read_one_line_per_session() -> None:
+    line = (
+        '{"session_id":"s1","events":[{"product_id":"A","event_type":"cart"},'
+        '{"product_id":"B","event_type":"cart"}]}'
+    )
+    matrix = cooccurrence_from_log(f"{line}\n\n{line}\n")
     assert {n.id for n in matrix.neighbors["A"]} == {"B"}
 
 

@@ -595,6 +595,7 @@ dependencies = [
     { name = "torch" },
     { name = "typer" },
     { name = "uvicorn", extra = ["standard"] },
+    { name = "zstandard" },
 ]
 
 [package.dev-dependencies]
@@ -635,6 +636,7 @@ requires-dist = [
     { name = "torch", specifier = ">=2.12.1" },
     { name = "typer", specifier = ">=0.15" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.32" },
+    { name = "zstandard", specifier = ">=0.25.0" },
 ]
 
 [package.metadata.requires-dev]

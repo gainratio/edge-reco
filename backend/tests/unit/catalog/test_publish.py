@@ -8,9 +8,11 @@ producer is content-agnostic, so dummy FAISS artifacts exercise the full path.
 from __future__ import annotations
 
 import json
+from itertools import islice
 from pathlib import Path
 
 import pytest
+import zstandard
 from avow import content_hash, verify_signature
 from edgeproc.bundles.adapters import FilesystemAdapter
 from edgeproc.bundles.cas import FilesystemCacheStore
@@ -26,6 +28,7 @@ from typer.testing import CliRunner
 
 from edgereco.catalog.product_image import ImageMode
 from edgereco.catalog.publish import BUNDLE_FILES, CURRENT_META_SCHEMA, publish_bundle
+from edgereco.catalog.synthetic import generate_rows
 from edgereco.cli import app
 from edgereco.reco.cooccurrence import CooccurrenceMatrix, Neighbor
 from edgereco.reco.ranking_config import DEFAULT_RANKING_CONFIG, RankingConfig
@@ -1006,6 +1009,32 @@ def test_publish_refuses_symlinked_meta_write_target(tmp_path: Path) -> None:
     assert secret.read_text(encoding="utf-8") == original
     # And no signed origin was built.
     assert not origin.exists()
+
+
+def test_chunks_are_packed_smaller_than_the_library_packs_them(tmp_path: Path) -> None:
+    """A chunk is packed once and downloaded by every visitor."""
+    staging = _staging(tmp_path)
+    names = "\n".join(row.title for row in islice(generate_rows(), 3_000))
+    (staging / "vector" / "names.txt").write_text(names, encoding="utf-8")
+    private, _ = generate_keypair()
+    key_path = tmp_path / "private.key"
+    save_seed(private.private_bytes_raw(), key_path)
+
+    publish_bundle(
+        staging_dir=staging,
+        origin_dir=tmp_path / "origin",
+        private_key_path=key_path,
+        catalog_id="amazon-demo",
+        version="v1",
+        embedding_model="m",
+        embedding_dim=384,
+        embedding_count=1,
+        product_count=1,
+    )
+
+    shipped = [path.read_bytes() for path in (tmp_path / "origin" / "chunk").iterdir()]
+    default = [zstandard.compress(zstandard.decompress(chunk)) for chunk in shipped]
+    assert sum(map(len, shipped)) < 0.95 * sum(map(len, default))
 
 
 def test_bundle_files_contract() -> None:

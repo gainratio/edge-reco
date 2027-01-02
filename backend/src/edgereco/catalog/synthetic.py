@@ -24,7 +24,7 @@ import io
 import math
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from importlib import resources
-from itertools import count, zip_longest
+from itertools import chain, count, zip_longest
 from typing import Final, NamedTuple
 
 from pydantic import BaseModel, ConfigDict
@@ -346,10 +346,9 @@ def shelf_rows(
 def generate_rows(seed: int = DEFAULT_SEED, vocab: Vocab | None = None) -> Iterator[CatalogRow]:
     """Every product in the store by number, made one at a time. Pure: no I/O but the vocab."""
     source = vocab or load_vocab()
-    yield from first_rows(source, seed)
     shelves = (shelf_rows(source, index, seed) for index in range(len(source.shelves)))
-    for turn in zip_longest(*shelves):
-        yield from (row for row in turn if row)
+    yield from first_rows(source, seed)
+    yield from filter(None, chain.from_iterable(zip_longest(*shelves)))
 
 
 def render_csv(rows: Iterable[CatalogRow]) -> str:

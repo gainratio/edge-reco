@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from collections.abc import Sequence
 from contextlib import closing
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 import pytest
@@ -52,13 +54,15 @@ _PRODUCTS = [
 ]
 
 
-def _stage_real_catalog(tmp_path: Path, name: str = "staging") -> Path:
+def _stage_real_catalog(
+    tmp_path: Path, name: str = "staging", products: Sequence[Product] = _PRODUCTS
+) -> Path:
     staging = tmp_path / name
     staging.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(42)
-    embeddings = rng.standard_normal((len(_PRODUCTS), _DIM)).astype(np.float32)
-    VectorIndex.build(embeddings, [p.id for p in _PRODUCTS], dim=_DIM).save(staging / "vector")
-    products_jsonl = "\n".join(p.model_dump_json() for p in _PRODUCTS) + "\n"
+    embeddings = rng.standard_normal((len(products), _DIM)).astype(np.float32)
+    VectorIndex.build(embeddings, [p.id for p in products], dim=_DIM).save(staging / "vector")
+    products_jsonl = "\n".join(p.model_dump_json() for p in products) + "\n"
     (staging / "products.jsonl").write_text(products_jsonl, encoding="utf-8")
     return staging
 
@@ -99,6 +103,52 @@ def test_build_catalogue_sqlite_populates_products_fts_and_canonical_pages(
             "WHERE products_fts MATCH 'headphones'"
         ).fetchall()
         assert fts_hits == [("P1",)]
+
+
+class _Int8Row(NamedTuple):
+    title: str
+    description: str
+    tags: str
+    brand: str
+    embedding: bytes
+
+
+def _int8_catalog(tmp_path: Path, products: Sequence[Product]) -> list[_Int8Row]:
+    """Build a catalogue file with int8 vectors and read every product back."""
+    staging = _stage_real_catalog(tmp_path, products=products)
+    db_file = tmp_path / "int8.sqlite"
+    db_file.write_bytes(
+        build_catalogue_sqlite(
+            staging, embedding_dim=_DIM, embedding_count=len(products), quantize_int8=True
+        )
+    )
+    with closing(sqlite3.connect(db_file)) as conn:
+        rows = conn.execute("SELECT title, description, tags, brand, embedding FROM products")
+        return [_Int8Row(*row) for row in rows]
+
+
+def test_every_product_ships_whole_however_large_the_catalog(tmp_path: Path) -> None:
+    title = "Nimbus Sound Company Wireless Noise-Cancelling Headphones | Over-Ear | Blue"
+    product = Product(
+        id="",
+        title=title,
+        description="Over-ear Bluetooth headphones",
+        category="Electronics",
+        tags=["audio", "noise-cancelling-headphones"],
+        brand="Nimbus Sound Company",
+    )
+    products = [product.model_copy(update={"id": f"P{number}"}) for number in range(1_000)]
+    shipped = {row[:4] for row in _int8_catalog(tmp_path, products)}
+    assert shipped == {(title, product.description, " ".join(product.tags), product.brand)}
+
+
+def test_int8_vectors_are_equally_exact_however_large_the_catalog(tmp_path: Path) -> None:
+    products = [Product(id=f"P{number}", title="", category="") for number in range(1_000)]
+    blobs = b"".join(row.embedding for row in _int8_catalog(tmp_path, products))
+    stored = np.frombuffer(blobs, dtype=np.int8).reshape(-1, _DIM) / 127
+    exact = np.fromfile(tmp_path / "staging/vector/embeddings.f32", np.float32).reshape(-1, _DIM)
+    exact /= np.abs(exact).max(axis=1, keepdims=True)
+    assert np.abs(stored - exact).max() < 1 / 127
 
 
 def test_publish_bundle_signs_and_syncs_catalogue_sqlite(tmp_path: Path) -> None:

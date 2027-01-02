@@ -13,57 +13,62 @@ import pytest
 import zstandard as zstd
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+from edgereco.catalog.models import Product
 from edgereco.catalog.publish import publish_bundle
 from edgereco.catalog.sharded_bundle import (
     IVF_CENTROIDS_NAME,
-    ProductRow,
     build_shard_sqlite,
     product_id_for_shard,
-    shard_for_product_id,
     shard_relpath,
 )
 
 
-def _sample_row(rowid: int, product_id: str, category: str = "Electronics") -> ProductRow:
-    return (
-        rowid,
-        product_id,
-        f"Title {product_id}",
-        "Desc",
-        category,
-        "wireless audio",
-        '["wireless"]',
-        "BrandX",
-        29.99,
-        0.8,
-        0.7,
-        "/images/NB-00001.svg",
-        b"",
-    )
+def _products(count: int) -> list[Product]:
+    return [
+        Product(
+            id=f"NB-{number:05d}",
+            title=f"Title {number}",
+            category="Electronics",
+            tags=["wireless"],
+            brand="BrandX",
+        )
+        for number in range(count)
+    ]
 
 
-def test_shard_relpath_and_id_routing() -> None:
+def _index_names(payload: bytes) -> set[str]:
+    with closing(sqlite3.connect(":memory:")) as conn:
+        conn.deserialize(payload)
+        named = conn.execute("SELECT name FROM sqlite_schema WHERE type = 'index' AND sql <> ''")
+        return {name for (name,) in named}
+
+
+def test_an_id_names_the_shard_its_product_is_in() -> None:
     assert shard_relpath(0) == "shards/shard_00.sqlite"
-    assert shard_relpath(63) == "shards/shard_63.sqlite"
+    assert shard_relpath(60) == "shards/shard_60.sqlite"
     with pytest.raises(ValueError, match="shard_idx"):
         shard_relpath(-1)
-    assert product_id_for_shard("NB-00001", 0, 0) == "NB-00001"
-    assert product_id_for_shard("B001", 7, 0) == "S07-B001"
-    assert product_id_for_shard("B001", 63, 4) == "S63-B001-4"
-    assert shard_for_product_id("NB-00001", 64) == 0
-    assert shard_for_product_id("S07-B001", 64) == 7
-    assert shard_for_product_id("S63-B001-4", 64) == 63
-    assert shard_for_product_id("S99-B001", 64) == 0
-    assert shard_for_product_id("plain-id", 64) == 0
-    assert shard_for_product_id("S07-B001", 1) == 0
+    assert product_id_for_shard("NB-00001", 0) == "NB-00001"
+    assert product_id_for_shard("NB-00721", 7) == "S07-NB-00721"
+
+
+def test_only_the_shard_that_is_browsed_has_browse_indexes() -> None:
+    """A visitor pages through shard 0 by department, popularity and date. The others are
+    only searched, and three indexes each would add 20 MB to the store."""
+    products, vectors = _products(4), np.ones((4, 384), dtype=np.float32)
+    assert _index_names(build_shard_sqlite(products, vectors)) == set()
+    assert _index_names(build_shard_sqlite(products, vectors, global_counts={"": 4})) == {
+        "idx_products_category_rowid",
+        "idx_products_popularity",
+        "idx_products_freshness",
+    }
 
 
 def test_build_shard_sqlite_strips_embeddings_and_stores_global_counts() -> None:
     rng = np.random.default_rng(7)
     vecs = rng.standard_normal((8, 384)).astype(np.float32)
-    rows = [_sample_row(i, f"S00-item-{i}") for i in range(8)]
     counts = {"": 1_000_000, "Electronics": 120_000}
-    payload = build_shard_sqlite(rows, vecs, global_counts=counts)
+    payload = build_shard_sqlite(_products(8), vecs, global_counts=counts)
     with tempfile.NamedTemporaryFile(suffix=".sqlite") as tmp:
         tmp.write(payload)
         tmp.flush()
@@ -81,10 +86,8 @@ def test_build_shard_sqlite_strips_embeddings_and_stores_global_counts() -> None
 
 
 def test_build_shard_sqlite_rejects_mismatched_lengths() -> None:
-    rows = [_sample_row(0, "S00-a")]
-    vecs = np.zeros((2, 384), dtype=np.float32)
-    with pytest.raises(ValueError, match="row count"):
-        build_shard_sqlite(rows, vecs)
+    with pytest.raises(ValueError, match="1 products but 2 vectors"):
+        build_shard_sqlite(_products(1), np.zeros((2, 384), dtype=np.float32))
 
 
 def test_publish_bundle_sharded_sqlite_only(tmp_path: Path) -> None:
@@ -95,11 +98,7 @@ def test_publish_bundle_sharded_sqlite_only(tmp_path: Path) -> None:
     key_path.write_bytes(Ed25519PrivateKey.generate().private_bytes_raw())
     key_path.chmod(0o600)
     vecs = np.ones((4, 384), dtype=np.float32)
-    shard_bytes = build_shard_sqlite(
-        [_sample_row(i, f"S00-{i}") for i in range(4)],
-        vecs,
-        global_counts={"": 8},
-    )
+    shard_bytes = build_shard_sqlite(_products(4), vecs, global_counts={"": 8})
     (staging / "shards" / "shard_00.sqlite").write_bytes(shard_bytes)
     (staging / "shards" / "shard_01.sqlite").write_bytes(shard_bytes)
     (staging / IVF_CENTROIDS_NAME).write_bytes(np.ones((2, 384), dtype=np.float32).tobytes())

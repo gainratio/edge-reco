@@ -31,6 +31,7 @@ edge-proc stays generic (opaque files only); this module owns the domain shape.
 from __future__ import annotations
 
 import errno
+import hashlib
 import json
 import os
 from collections.abc import Iterator
@@ -38,6 +39,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Final
 
+import zstandard
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from edgeproc.bundles.cas import FilesystemCacheStore
 from edgeproc.bundles.chunking import GearCDC
@@ -106,6 +108,19 @@ _PUBLISH_LOCK_NAME: Final[str] = ".publish.lock"
 #: How long a publisher waits for another one on the same origin before giving up.
 _PUBLISH_LOCK_TIMEOUT_S: Final[float] = 300.0
 _CHANNEL: Final[str] = "stable"
+#: How hard zstd works on a chunk, from 1 to 22 (edge-proc uses its default, 3). A chunk is
+#: packed once and downloaded by every visitor, and a browser unpacks each level equally fast.
+#: Past 19, zstd only adds ways to refer back further than a chunk is long.
+_ZSTD_LEVEL: Final[int] = 19
+
+
+class _WellPackedStore(FilesystemCacheStore):
+    """Edge-proc's chunk store, with every chunk packed at ``_ZSTD_LEVEL``."""
+
+    def put_chunk(self, plaintext: bytes) -> str:
+        chunk_hash = hashlib.sha256(plaintext).hexdigest()
+        self.put_chunk_compressed(chunk_hash, zstandard.compress(plaintext, _ZSTD_LEVEL))
+        return chunk_hash
 
 
 def _unreadable(latest: Path, why: str) -> SequenceNotIncreasingError:
@@ -309,7 +324,7 @@ def publish_bundle(
         )
         build_bundle(
             files=files,
-            store=FilesystemCacheStore(origin_dir),
+            store=_WellPackedStore(origin_dir),
             chunker=chunker,
             signer=Ed25519Signer.from_private_bytes(private_bytes),
             bundle_id=catalog_id,

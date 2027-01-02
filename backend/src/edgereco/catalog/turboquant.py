@@ -1,4 +1,4 @@
-"""Bit-exact Python precomputation of ``sqlite-vector`` 2-bit TurboQuant and coarse IVF shards.
+"""Bit-exact Python precomputation of ``sqlite-vector`` 2-bit TurboQuant.
 
 Matches ``sqliteai/sqlite-vector``'s ``turbo_rotation_plan_init`` (12 Givens rotation rounds
 seeded via ``turbo_splitmix64``) and ``turbo_make_codebook`` (Gauss-Legendre quadrature over
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 import sqlite3
+from functools import cache
 from typing import Final
 
 import numpy as np
@@ -61,12 +62,18 @@ def _apply_round(matrix: NDArray[np.float64], dim: int, round_idx: int) -> NDArr
     return matrix
 
 
+@cache
 def build_rotation_matrix(dim: int = 384, rounds: int = _DEFAULT_ROUNDS) -> NDArray[np.float32]:
-    """Fold ``sqlite-vector``'s signed permutation and Givens rounds into one matrix."""
+    """Fold ``sqlite-vector``'s signed permutation and Givens rounds into one matrix.
+
+    Every caller gets the same array, so it is read-only.
+    """
     matrix = _initial_signs(dim)
     for round_idx in range(rounds):
         _apply_round(matrix, dim, round_idx)
-    return matrix.astype(np.float32)
+    folded = matrix.astype(np.float32)
+    folded.setflags(write=False)
+    return folded
 
 
 def _beta_pdf_shifted(x: NDArray[np.float64], dim: int) -> NDArray[np.float64]:
@@ -169,7 +176,6 @@ def populate_turboquant_shadow(
     embeddings: NDArray[np.float32],
     *,
     block_rows: int = _DEFAULT_BLOCK_ROWS,
-    strip_raw_embeddings: bool = True,
 ) -> None:
     """Populate ``vector0_products_embedding`` and ``_sqliteai_vector`` in ``conn``."""
     count, dim = embeddings.shape
@@ -189,42 +195,3 @@ def populate_turboquant_shadow(
             'INSERT INTO "vector0_products_embedding" VALUES (?, ?, ?, ?)',
             (start, end - 1, end - start, blob),
         )
-    if strip_raw_embeddings:
-        conn.execute("UPDATE products SET embedding = zeroblob(0)")
-
-
-def _normalize_rows(matrix: NDArray[np.float32]) -> NDArray[np.float32]:
-    norms = np.linalg.norm(matrix, axis=1, keepdims=True)
-    return np.where(norms > _EPSILON, matrix / np.maximum(norms, _EPSILON), 0.0).astype(np.float32)
-
-
-def _update_ivf_centroids(
-    unit_vecs: NDArray[np.float32],
-    labels: NDArray[np.int32],
-    centroids: NDArray[np.float32],
-) -> NDArray[np.float32]:
-    updated = centroids.copy()
-    for idx in range(len(centroids)):
-        mask = labels == idx
-        if np.any(mask):
-            updated[idx] = unit_vecs[mask].mean(axis=0)
-    return _normalize_rows(updated)
-
-
-def partition_ivf_shards(
-    embeddings: NDArray[np.float32],
-    *,
-    n_shards: int = 64,
-    max_iter: int = 12,
-    seed: int = 42,
-) -> tuple[NDArray[np.float32], NDArray[np.int32]]:
-    """Partition ``embeddings`` into ``n_shards`` coarse spherical-k-means IVF cells."""
-    unit_vecs = _normalize_rows(embeddings.astype(np.float32))
-    rng = np.random.default_rng(seed)
-    choice = rng.choice(len(unit_vecs), size=min(n_shards, len(unit_vecs)), replace=False)
-    centroids = unit_vecs[choice].copy()
-    labels = np.zeros(len(unit_vecs), dtype=np.int32)
-    for _ in range(max_iter):
-        labels = np.argmax(unit_vecs @ centroids.T, axis=1).astype(np.int32)
-        centroids = _update_ivf_centroids(unit_vecs, labels, centroids)
-    return centroids, labels
