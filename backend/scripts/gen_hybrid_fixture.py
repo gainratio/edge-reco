@@ -100,9 +100,8 @@ def _search(
     # absolute relevance floor (rerank_search, api/routes/search.py) — the fixture
     # must replay THAT path, which is also what the browser engine mirrors. `total`
     # counts survivors of the floor, exactly as the route reports it.
-    results = rerank_search(
-        results, SessionProfile(), retrieval_evidence(keyword_hits, vector_hits)
-    )
+    evidence = retrieval_evidence(keyword_hits, vector_hits)
+    results = rerank_search(query, results, SessionProfile(), evidence)
     return results[:LIMIT], len(results)
 
 

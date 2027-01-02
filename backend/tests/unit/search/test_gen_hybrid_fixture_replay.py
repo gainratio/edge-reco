@@ -93,7 +93,7 @@ def test_search_replays_the_route_reranker() -> None:
     fused = weighted_reciprocal_rank_fusion(keyword_hits, vector_hits)
     pool = [SearchResult(product=by_id[pid], score=score) for pid, score in fused]
     evidence = retrieval_evidence(keyword_hits, vector_hits)
-    expected = rerank_search(pool, SessionProfile(), evidence)[: script.LIMIT]
+    expected = rerank_search("polo shirt", pool, SessionProfile(), evidence)[: script.LIMIT]
 
     # `total` is the post-floor survivor count the route reports, not the fused count.
     assert got_total == len(expected)

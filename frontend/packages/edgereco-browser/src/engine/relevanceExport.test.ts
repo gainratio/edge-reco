@@ -54,8 +54,8 @@ import type { Product } from "./domain";
 import { createEmbedder, type Embedder } from "./embedder";
 import { catalogFetch } from "./fixtures";
 import { createSearchEngine, type SearchEngine } from "./searchEngine";
-import { ftsTokens } from "./shardWords";
 import type { VectorIndexFiles } from "./vectorIndex";
+import { ftsTokens } from "./wordMatch";
 
 const SKIP = process.env.EDGE_RECO_SKIP_EMBEDDING_PARITY === "1";
 const TIMEOUT_MS = 300_000;

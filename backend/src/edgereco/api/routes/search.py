@@ -57,9 +57,8 @@ def search(
 
     fused = _fused_results(container, q, k=max(limit * 3, 30))
 
-    ranked = rerank_search(
-        fused.results, SessionProfile(), fused.evidence, container.ranking_config.scoring_weights
-    )
+    weights = container.ranking_config.scoring_weights
+    ranked = rerank_search(q, fused.results, SessionProfile(), fused.evidence, weights)
     # `total` counts what SURVIVED the absolute floor, not what fusion produced.
     # Reporting the fused count would tell a caller "192 matches" alongside a page
     # holding none of them — the same lie the floor exists to stop telling.

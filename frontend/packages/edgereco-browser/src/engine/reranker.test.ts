@@ -178,7 +178,7 @@ describe("rerank", () => {
 			{ product: P2, score: 99, score_components: null },
 			{ product: P1, score: 1, score_components: null },
 		];
-		const out = rerank(input, allAdmitted("p1", "p2"), emptyProfile());
+		const out = rerank("", input, allAdmitted("p1", "p2"), emptyProfile());
 		// Search relevance is the primary signal; popularity may refine, not erase it.
 		expect(out.map((r) => r.product.id)).toEqual(["p2", "p1"]);
 		expect(out[0]?.score_components?.retrieval).toBe(1);
@@ -208,6 +208,7 @@ describe("rerank", () => {
 			popularity_score: 0.5388,
 		});
 		const out = rerank(
+			"",
 			[
 				{ product: stadium, score: 0.0328, score_components: null },
 				{ product: seatCover, score: 0.0294, score_components: null },
@@ -224,6 +225,7 @@ describe("rerank", () => {
 	it("spreads retrieval over the whole admitted range (best 1, weakest 0)", () => {
 		const mid = product({ id: "mid" });
 		const out = rerank(
+			"",
 			[
 				{ product: P1, score: 0.04, score_components: null },
 				{ product: mid, score: 0.03, score_components: null },
@@ -242,6 +244,7 @@ describe("rerank", () => {
 
 	it("gives every candidate the full weight when all fused scores tie", () => {
 		const out = rerank(
+			"",
 			[
 				{ product: P1, score: 0.02, score_components: null },
 				{ product: P2, score: 0.02, score_components: null },
@@ -256,6 +259,7 @@ describe("rerank", () => {
 		const tie = product({ id: "tieA", popularity_score: 0.5 });
 		const tie2 = product({ id: "tieB", popularity_score: 0.5 });
 		const out = rerank(
+			"",
 			[
 				{ product: tie, score: 0, score_components: null },
 				{ product: tie2, score: 0, score_components: null },
@@ -264,6 +268,63 @@ describe("rerank", () => {
 			emptyProfile(),
 		);
 		expect(out.map((r) => r.product.id)).toEqual(["tieA", "tieB"]);
+	});
+});
+
+describe("rerank: the words typed", () => {
+	const crate30 = product({
+		id: "crate-30",
+		title: "Barnaby Wags Metal Dog Crate | 30 inch | With Divider",
+	});
+	const crate36 = product({
+		id: "crate-36",
+		title: "Barnaby Wags Metal Dog Crate | 36 inch | With Divider",
+		popularity_score: 0.9,
+	});
+	const crateBlack = product({
+		id: "crate-30-black",
+		title: "Barnaby Wags Metal Dog Crate | 30 inch | With Divider | Black",
+		category: "Pet Supplies",
+		popularity_score: 0.9,
+	});
+	/** Fusion puts the right crate last: to an embedding they all look alike. */
+	const lookAlikes: ReadonlyArray<SearchResult> = [
+		{ product: crateBlack, score: 3, score_components: null },
+		{ product: crate36, score: 2, score_components: null },
+		{ product: crate30, score: 1, score_components: null },
+	];
+	const ranked = (query: string, profile = emptyProfile()) =>
+		rerank(
+			query,
+			lookAlikes,
+			allAdmitted("crate-30", "crate-36", "crate-30-black"),
+			profile,
+		);
+	const ids = (results: ReadonlyArray<SearchResult>) =>
+		results.map((r) => r.product.id);
+	const retrieval = (results: ReadonlyArray<SearchResult>) =>
+		results.map((r) => r.score_components?.retrieval);
+
+	it("puts the products holding every word above a look-alike that lacks one", () => {
+		const out = ranked("barnaby crate 30");
+		expect(ids(out)).toEqual(["crate-30-black", "crate-30", "crate-36"]);
+		// Pinned: every word is worth 1, the whole range fusion itself can give.
+		expect(retrieval(out)).toEqual([2, 1, 0.5]);
+	});
+
+	it("puts the product whose whole name was typed first, whatever else the shopper likes", () => {
+		const fan = applyInteraction(emptyProfile(), crateBlack, "cart");
+		expect(ids(ranked(crate30.title.toLowerCase(), fan))).toEqual([
+			"crate-30",
+			"crate-30-black",
+			"crate-36",
+		]);
+	});
+
+	it("leaves a search with a mistyped word exactly as fusion ranked it", () => {
+		const out = ranked("barnaby crete 30");
+		expect(ids(out)).toEqual(["crate-30-black", "crate-36", "crate-30"]);
+		expect(retrieval(out)).toEqual([1, 0.5, 0]);
 	});
 });
 
@@ -308,7 +369,7 @@ describe("the absolute relevance floor", () => {
 			["p1", { semantic: 0.397, lexical: null }],
 			["p2", { semantic: 0.21, lexical: null }],
 		]);
-		expect(rerank(junk, evidence, emptyProfile())).toEqual([]);
+		expect(rerank("", junk, evidence, emptyProfile())).toEqual([]);
 	});
 
 	it("renormalizes retrieval over the survivors, not the dropped set", () => {
@@ -320,7 +381,7 @@ describe("the absolute relevance floor", () => {
 			["p1", { semantic: 0.1, lexical: null }],
 			["p2", { semantic: 0.9, lexical: null }],
 		]);
-		const out = rerank(results, evidence, emptyProfile());
+		const out = rerank("", results, evidence, emptyProfile());
 		expect(out.map((r) => r.product.id)).toEqual(["p2"]);
 		// p2 is now the best admitted hit, so it takes the full relevance weight —
 		// the dropped p1's score of 100 no longer sets the scale.

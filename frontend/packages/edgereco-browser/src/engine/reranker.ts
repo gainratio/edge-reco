@@ -8,13 +8,15 @@
 //   - w_repetition*was_recently_viewed
 //
 // tag_match is the MEAN tag affinity over the product's tags (0 if it has none).
-// Retrieval is min-max scaled RRF for search and zero for recommendation-only rails.
+// Retrieval is min-max scaled RRF for search, plus EVERY_WORD_WEIGHT for a product that
+// holds every word typed, and zero for recommendation-only rails.
 
 import type { ScoreResult } from "@gainratio/assay";
 import type { Product, ScoreComponents, SearchResult } from "./domain";
 import { explainScore, type FormulaSignals } from "./formula";
 import { DEFAULT_RANKING_CONFIG, type ScoringWeights } from "./rankingConfig";
 import type { SessionProfile } from "./session";
+import { matchWords } from "./wordMatch";
 
 /**
  * Search intent is the primary signal. RRF is min-max scaled over the admitted
@@ -31,6 +33,21 @@ import type { SessionProfile } from "./session";
  * Mirrored in backend reco/reranker.py; test_reranker.py pins both literals.
  */
 export const SEARCH_RELEVANCE_WEIGHT = 1;
+
+/**
+ * What a product gains by holding every word typed: as much again as the whole
+ * range of fused relevance.
+ *
+ * WHY IT EXISTS. Fusion counts looking alike twice as much as sharing words, so a
+ * product sat below its look-alikes even when its own name was typed.
+ * WHY 1. It lifts a product from the bottom of the fused range to the top. Over 4,000
+ * names typed whole, in part or with a mistake, on three catalogues, 1, 2 and 3 found
+ * the same products; 0.5 put up to 7 in 100 of the part names in second place or lower.
+ * WHY AFTER THE SCALING. As a third vote inside the fusion it would squeeze every other
+ * product's range and let popularity decide the rest of the page.
+ * Mirrored in backend reco/reranker.py; test_reranker.py pins both literals.
+ */
+export const EVERY_WORD_WEIGHT = 1;
 
 /**
  * What each retriever actually measured for one candidate, on its own scale and
@@ -218,7 +235,8 @@ export function retrievalScale(
  * Drop every candidate that fails the absolute floor, then re-score the survivors
  * against the profile and sort descending. Mirrors reranker.rerank_search: a stable
  * descending sort (ties keep input order), matching Python's list.sort stability so
- * fused-rank ties resolve identically.
+ * fused-rank ties resolve identically. A product whose whole name was typed comes
+ * first whatever its score: that search has one right answer.
  *
  * WHY THE FLOOR RUNS FIRST, AND WHY IT DROPS RATHER THAN DEMOTES
  * `r.score` is the RRF fused score, which is built from POSITIONS: a document
@@ -230,6 +248,7 @@ export function retrievalScale(
  * all. Ranking junk last does not fix that; only refusing to return it does.
  */
 export function rerank(
+	query: string,
 	results: ReadonlyArray<SearchResult>,
 	evidence: ReadonlyMap<string, RetrievalEvidence>,
 	profile: SessionProfile,
@@ -239,11 +258,19 @@ export function rerank(
 		meetsRelevanceFloor(evidence.get(r.product.id)),
 	);
 	const scale = retrievalScale(admitted.map((result) => result.score));
-	const rescored = admitted.map((r, index) => ({
-		result: scoreProduct(r.product, profile, weights, 0, 0, scale(r.score)),
-		index,
-	}));
-	rescored.sort((a, b) => b.result.score - a.result.score || a.index - b.index);
+	const match = matchWords(query);
+	const rescored = admitted.map((r, index) => {
+		const { everyWord, wholeName } = match(r.product);
+		const retrieval = scale(r.score) + (everyWord ? EVERY_WORD_WEIGHT : 0);
+		const result = scoreProduct(r.product, profile, weights, 0, 0, retrieval);
+		return { result, wholeName, index };
+	});
+	rescored.sort(
+		(a, b) =>
+			Number(b.wholeName) - Number(a.wholeName) ||
+			b.result.score - a.result.score ||
+			a.index - b.index,
+	);
 	return rescored.map((entry) => entry.result);
 }
 

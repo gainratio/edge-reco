@@ -246,7 +246,7 @@ def search(
     with _coded_model_refusal():
         container = ServiceContainer.from_dirs(cache_dir, index_dir)
     fused, evidence = _fused_search_results(container, query, k=max(limit * 3, 30))
-    results = rerank_search(fused, SessionProfile(), evidence)
+    results = rerank_search(query, fused, SessionProfile(), evidence)
     if category:
         results = [r for r in results if r.product.category == category]
     _print_search_results(results[:limit], output_json)

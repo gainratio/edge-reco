@@ -134,13 +134,20 @@ class Floor(NamedTuple):
 #:     taxonomy-word nDCG@10 1.0000 -> 1.0000  R@10 0.0238 -> 0.0238  P@10 1.0000 -> 1.0000
 #:                   nDCG@24 1.0000 -> 0.9951  R@24 0.0571 -> 0.0567  F1@24 0.1081 -> 0.1073
 #:     negative results 6 -> 6
+#: RAISED 2027-01-01 by ranking a product that holds every word typed above the rest
+#: (EVERY_WORD_WEIGHT in reco/reranker.py + reranker.ts). Same catalog, same golden
+#: set. "tools & home improvement" no longer shows the two garden loppers noted above.
+#: Every floor moved up or held; none was lowered. Prior values, for the record:
+#:     natural       nDCG@24 0.9439 -> 0.9440
+#:     taxonomy-word nDCG@24 0.9951 -> 1.0000  R@24 0.0567 -> 0.0571  F1@24 0.1073 -> 0.1081
+#:     negative results 6 -> 6
 BASELINE: Final[tuple[Floor, ...]] = (
     # natural (n=31): wording held out of both retrieval representations.
     Floor("natural", "mean_ndcg_at_k", 10, 0.9736),
     Floor("natural", "mean_recall_at_k", 10, 0.2236),
     Floor("natural", "mean_precision_at_k", 10, 0.9741),
     Floor("natural", "mean_f1_at_k", 10, 0.3561),
-    Floor("natural", "mean_ndcg_at_k", 24, 0.9439),
+    Floor("natural", "mean_ndcg_at_k", 24, 0.9440),
     Floor("natural", "mean_recall_at_k", 24, 0.5082),
     Floor("natural", "mean_f1_at_k", 24, 0.6362),
     # taxonomy-word (n=12): the leaky control group, gated so the leak cannot widen.
@@ -148,9 +155,9 @@ BASELINE: Final[tuple[Floor, ...]] = (
     Floor("taxonomy-word", "mean_recall_at_k", 10, 0.0238),
     Floor("taxonomy-word", "mean_precision_at_k", 10, 1.0000),
     Floor("taxonomy-word", "mean_f1_at_k", 10, 0.0465),
-    Floor("taxonomy-word", "mean_ndcg_at_k", 24, 0.9951),
-    Floor("taxonomy-word", "mean_recall_at_k", 24, 0.0567),
-    Floor("taxonomy-word", "mean_f1_at_k", 24, 0.1073),
+    Floor("taxonomy-word", "mean_ndcg_at_k", 24, 1.0000),
+    Floor("taxonomy-word", "mean_recall_at_k", 24, 0.0571),
+    Floor("taxonomy-word", "mean_f1_at_k", 24, 0.1081),
 )
 
 #: Not one of the 8 unanswerable queries may come back holding a full page. Was 8

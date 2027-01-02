@@ -62,7 +62,7 @@
 //                   engine with no notion of "no good match" still returns k results.
 
 import type { Product } from "../domain";
-import { ftsTokens } from "../shardWords";
+import { ftsTokens } from "../wordMatch";
 
 /** The bundle these labels were authored against. */
 export const CATALOG_ID = "amazon-demo";

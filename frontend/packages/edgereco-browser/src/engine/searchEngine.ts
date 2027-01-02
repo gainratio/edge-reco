@@ -281,6 +281,7 @@ class HybridSearchEngine implements SearchEngine {
 		);
 		const profile = opts?.profile ?? emptyProfile();
 		let reranked = rerank(
+			query,
 			fusedResults,
 			retrievalEvidence(fused),
 			profile,

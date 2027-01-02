@@ -21,6 +21,7 @@ from typing import Final, NamedTuple
 from edgereco.catalog.models import SearchResult, SessionProfile
 from edgereco.reco.ranking_config import DEFAULT_RANKING_CONFIG, ScoringWeights
 from edgereco.reco.scorer import score_product
+from edgereco.reco.word_match import WordMatch, match_words
 
 #: Search intent is the primary signal. RRF is min-max scaled over the admitted set
 #: (best hit 1, weakest 0) before this weight applies. RRF at k=60 is flat (rank 6
@@ -32,6 +33,13 @@ from edgereco.reco.scorer import score_product
 #: reorder near-ties but never overturn the query. Pinned on both tiers by
 #: tests/unit/reco/test_reranker.py.
 SEARCH_RELEVANCE_WEIGHT: Final[float] = 1.0
+
+#: What a product gains by holding every word typed: as much again as the whole range of
+#: fused relevance. Fusion counts looking alike twice as much as sharing words, so a product
+#: sat below its look-alikes even when its own name was typed. 1 lifts a product from the
+#: bottom of the fused range to the top; the browser twin says how 1 was chosen and why it
+#: is added after the scaling. Pinned on both tiers by tests/unit/reco/test_reranker.py.
+EVERY_WORD_WEIGHT: Final[float] = 1.0
 
 #: The absolute semantic floor: the cosine below which a document is, empirically,
 #: not an answer. CALIBRATED, NOT CHOSEN — 0.3970 is the highest cosine any document
@@ -105,16 +113,31 @@ def _retrieval_score(score: float, low: float, high: float) -> float:
     return SEARCH_RELEVANCE_WEIGHT * (max(0.0, score) - low) / (high - low)
 
 
+def _retrieval_scores(
+    admitted: list[SearchResult], matches: dict[str, WordMatch]
+) -> dict[str, float]:
+    """Each product's share of the fused range, plus the reward for holding every word."""
+    scores = [max(0.0, result.score) for result in admitted]
+    low, high = min(scores, default=0.0), max(scores, default=0.0)
+    return {
+        r.product.id: _retrieval_score(r.score, low, high)
+        + EVERY_WORD_WEIGHT * matches[r.product.id].every_word
+        for r in admitted
+    }
+
+
 def rerank(
     results: list[SearchResult],
     profile: SessionProfile,
     weights: ScoringWeights = DEFAULT_RANKING_CONFIG.scoring_weights,
 ) -> list[SearchResult]:
     """Personalize an already-selected recommendation candidate pool."""
-    return _descending([score_product(r.product, profile, weights) for r in results])
+    rescored = [score_product(r.product, profile, weights) for r in results]
+    return sorted(rescored, key=lambda r: r.score, reverse=True)
 
 
 def rerank_search(
+    query: str,
     results: list[SearchResult],
     profile: SessionProfile,
     evidence: dict[str, RetrievalEvidence],
@@ -123,24 +146,15 @@ def rerank_search(
     """Drop what fails the absolute floor, then blend retrieval with session signals.
 
     ``evidence`` is required, not defaulted: a caller that cannot say what the
-    retrievers actually measured gets an empty page, never a silent full one.
+    retrievers actually measured gets an empty page, never a silent full one. A product
+    whose whole name was typed comes first whatever its score.
     """
     admitted = [r for r in results if meets_relevance_floor(evidence.get(r.product.id))]
-    scores = [max(0.0, result.score) for result in admitted]
-    high = max(scores, default=0.0)
-    low = min(scores, default=0.0)
+    match = match_words(query)
+    matches = {r.product.id: match(r.product) for r in admitted}
+    retrieval = _retrieval_scores(admitted, matches)
     rescored = [
-        score_product(
-            result.product,
-            profile,
-            weights,
-            retrieval=_retrieval_score(result.score, low, high),
-        )
-        for result in admitted
+        score_product(r.product, profile, weights, retrieval=retrieval[r.product.id])
+        for r in admitted
     ]
-    return _descending(rescored)
-
-
-def _descending(results: list[SearchResult]) -> list[SearchResult]:
-    results.sort(key=lambda result: result.score, reverse=True)
-    return results
+    return sorted(rescored, key=lambda r: (matches[r.product.id].whole_name, r.score), reverse=True)

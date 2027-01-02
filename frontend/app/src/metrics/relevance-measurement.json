@@ -14,7 +14,7 @@
 			"oracleF1Ceiling": 0.3653,
 			"ndcg": 0.9737,
 			"mrr": 0.9839,
-			"map": 0.4986,
+			"map": 0.4987,
 			"ndcgCiLow": 0.9369,
 			"ndcgCiHigh": 1.0
 		},
@@ -28,7 +28,7 @@
 			"oracleF1Ceiling": 0.6799,
 			"ndcg": 0.944,
 			"mrr": 0.9839,
-			"map": 0.4986,
+			"map": 0.4987,
 			"ndcgCiLow": 0.9012,
 			"ndcgCiHigh": 0.9785
 		}
@@ -44,19 +44,19 @@
 			"oracleF1Ceiling": 0.0465,
 			"ndcg": 1.0,
 			"mrr": 1.0,
-			"map": 0.0567
+			"map": 0.0571
 		},
 		"k24": {
 			"k": 24,
 			"queryCount": 12,
-			"precision": 0.9931,
-			"recall": 0.0567,
+			"precision": 1.0,
+			"recall": 0.0571,
 			"oracleRecallCeiling": 0.0571,
-			"f1": 0.1074,
+			"f1": 0.1081,
 			"oracleF1Ceiling": 0.1081,
-			"ndcg": 0.9952,
+			"ndcg": 1.0,
 			"mrr": 1.0,
-			"map": 0.0567
+			"map": 0.0571
 		}
 	},
 	"negatives": {
