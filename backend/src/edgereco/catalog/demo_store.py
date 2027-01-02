@@ -65,12 +65,12 @@ SHELVES_PER_SHARD: Final = 6
 #: "Travel Mug | 12 oz | Leakproof Lid", which is its name without the brand and the color.
 #: The last third is that of its full name. Forty brands make that kind of mug, and because
 #: their vectors begin with the same bytes, the compressor stores those bytes once. That is
-#: what fits a million products into 75 MB; with a whole vector each they would take 117 MB.
+#: what fits a million products into 76 MB; with a whole vector each they would take 122 MB.
 #: Search is no worse for it: what people type mostly names a kind of product, and the last
 #: third still tells the brands apart.
 OWN_SHARE: Final = 1 / 3
 #: Scores are rounded to this many steps, which leaves most of their eight bytes zero for the
-#: compressor. It moves the score of a search result by 0.0002 at most.
+#: compressor. It moves the score of a search result by less than 0.0003.
 SCORE_STEPS: Final = 1024
 #: The update that returning visitors download takes a fifth off the first four products.
 SALE_PRODUCTS: Final = 4

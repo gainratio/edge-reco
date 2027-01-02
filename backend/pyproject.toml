@@ -259,13 +259,13 @@ fmt-check = "ruff format --check ."
 lint = "ruff check ."
 # `src` plus the scripts held to the same bar as shipped source: compare_parity_fixtures.py
 # is a CI GATE component (both parity workflows fail the build on its exit code), and
-# generate_catalog.py and build_1m_catalog.py make the store this repository ships. The
-# remaining scripts/ files are one-shot generators that do not yet clear it; they are named
-# individually as they are cleaned up rather than exempted wholesale.
-typecheck = "mypy src scripts/compare_parity_fixtures.py scripts/generate_catalog.py scripts/build_1m_catalog.py"
+# the other three make the bundles this repository ships. The remaining scripts/ files are
+# one-shot generators that do not yet clear it; they are named individually as they are
+# cleaned up rather than exempted wholesale.
+typecheck = "mypy src scripts/compare_parity_fixtures.py scripts/generate_catalog.py scripts/build_1m_catalog.py scripts/rebuild_example_bundle.py"
 # Complexity gate: A/A/A per house standard §2 — every block, module, and the
 # average must hold Radon rank A.
-complexity = "xenon --max-absolute A --max-modules A --max-average A src scripts/compare_parity_fixtures.py scripts/generate_catalog.py scripts/build_1m_catalog.py"
+complexity = "xenon --max-absolute A --max-modules A --max-average A src scripts/compare_parity_fixtures.py scripts/generate_catalog.py scripts/build_1m_catalog.py scripts/rebuild_example_bundle.py"
 # Dependency vulnerability scan (network-dependent — hits the PyPI advisory DB).
 # Runs as the Dagger `backend-audit` check, which goes honestly RED on any finding,
 # so dependency advisories cannot be hidden by an unrelated quality failure.

@@ -8,7 +8,7 @@ math on these, so "Customers also bought" rails are populated on edge-reco.com.
 Baskets are **shelf-coherent**: each session draws 2-4 products from one shelf
 (category + first subcategory, e.g. Health & Household > Wellness & Relaxation),
 and a few span two shelves of the same category. Reads the source csv, so run it after
-``scripts/generate_catalog.py`` and before ``rebuild_example_bundle.py --from-source``.
+``scripts/generate_catalog.py`` and before the scripts that build the bundles.
 Fully deterministic (fixed RNG seed) so the committed file is byte-stable.
 
 Run from backend/::

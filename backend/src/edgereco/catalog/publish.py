@@ -115,12 +115,13 @@ _ZSTD_LEVEL: Final[int] = 19
 
 
 class _WellPackedStore(FilesystemCacheStore):
-    """Edge-proc's chunk store, with every chunk packed at ``_ZSTD_LEVEL``."""
+    """Edge-proc's chunk store, with every new chunk packed at ``_ZSTD_LEVEL``."""
 
     def put_chunk(self, plaintext: bytes) -> str:
         chunk_hash = hashlib.sha256(plaintext).hexdigest()
-        self.put_chunk_compressed(chunk_hash, zstandard.compress(plaintext, _ZSTD_LEVEL))
-        return chunk_hash
+        if not self.has_chunk(chunk_hash):
+            self.put_chunk_compressed(chunk_hash, zstandard.compress(plaintext, _ZSTD_LEVEL))
+        return super().put_chunk(plaintext)
 
 
 def _unreadable(latest: Path, why: str) -> SequenceNotIncreasingError:

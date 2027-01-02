@@ -54,7 +54,7 @@ def test_an_id_names_the_shard_its_product_is_in() -> None:
 
 def test_only_the_shard_that_is_browsed_has_browse_indexes() -> None:
     """A visitor pages through shard 0 by department, popularity and date. The others are
-    only searched, and three indexes each would add 20 MB to the store."""
+    only searched, and three indexes each would add 12 MB to the store."""
     products, vectors = _products(4), np.ones((4, 384), dtype=np.float32)
     assert _index_names(build_shard_sqlite(products, vectors)) == set()
     assert _index_names(build_shard_sqlite(products, vectors, global_counts={"": 4})) == {

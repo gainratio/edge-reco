@@ -9,7 +9,8 @@ Each icon is stored as its inner SVG elements; the card renderer supplies the ou
 Run from backend/ after changing the mapping or the pinned version::
 
     uv run python scripts/vendor_lucide_icons.py
-    uv run python scripts/rebuild_example_bundle.py   # re-render + re-sign the cards
+    uv run python scripts/build_1m_catalog.py         # draw the store's pictures again
+    uv run python scripts/rebuild_example_bundle.py   # and those of the test bundle
 """
 
 from __future__ import annotations

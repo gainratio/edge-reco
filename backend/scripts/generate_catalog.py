@@ -13,9 +13,8 @@ Run from backend/::
     uv run python scripts/generate_catalog.py            # default seed
     uv run python scripts/generate_catalog.py --seed 7   # a different catalog
 
-Then rebuild everything downstream (embeddings, signed bundle, fixtures)::
-
-    uv run python scripts/rebuild_example_bundle.py --from-source
+Then build what is made from it: ``scripts/rebuild_example_bundle.py`` for the two small
+bundles, and ``scripts/build_1m_catalog.py`` for the store.
 """
 
 from __future__ import annotations

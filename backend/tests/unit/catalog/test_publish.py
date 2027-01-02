@@ -8,6 +8,7 @@ producer is content-agnostic, so dummy FAISS artifacts exercise the full path.
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 from itertools import islice
 from pathlib import Path
 
@@ -1011,30 +1012,44 @@ def test_publish_refuses_symlinked_meta_write_target(tmp_path: Path) -> None:
     assert not origin.exists()
 
 
-def test_chunks_are_packed_smaller_than_the_library_packs_them(tmp_path: Path) -> None:
-    """A chunk is packed once and downloaded by every visitor."""
-    staging = _staging(tmp_path)
-    names = "\n".join(row.title for row in islice(generate_rows(), 3_000))
-    (staging / "vector" / "names.txt").write_text(names, encoding="utf-8")
-    private, _ = generate_keypair()
-    key_path = tmp_path / "private.key"
-    save_seed(private.private_bytes_raw(), key_path)
-
+def _publish_names(tmp_path: Path, version: str, names: Iterable[str]) -> Path:
+    """Publish a bundle with these names in it. Returns the folder it is served from."""
+    staging, key_path = tmp_path / "staging", tmp_path / "private.key"
+    if not staging.exists():
+        save_seed(generate_keypair()[0].private_bytes_raw(), key_path)
+        _staging(tmp_path)
+    (staging / "vector" / "names.txt").write_text("\n".join(names), encoding="utf-8")
     publish_bundle(
         staging_dir=staging,
         origin_dir=tmp_path / "origin",
         private_key_path=key_path,
         catalog_id="amazon-demo",
-        version="v1",
+        version=version,
         embedding_model="m",
         embedding_dim=384,
         embedding_count=1,
         product_count=1,
     )
+    return tmp_path / "origin"
 
-    shipped = [path.read_bytes() for path in (tmp_path / "origin" / "chunk").iterdir()]
+
+def test_chunks_are_packed_smaller_than_the_library_packs_them(tmp_path: Path) -> None:
+    """A chunk is packed once and downloaded by every visitor."""
+    names = (row.title for row in islice(generate_rows(), 3_000))
+    chunks = _publish_names(tmp_path, "v1", names) / "chunk"
+    shipped = [path.read_bytes() for path in chunks.iterdir()]
     default = [zstandard.compress(zstandard.decompress(chunk)) for chunk in shipped]
     assert sum(map(len, shipped)) < 0.95 * sum(map(len, default))
+
+
+def test_an_update_does_not_pack_a_chunk_again(tmp_path: Path) -> None:
+    """Packing a million products takes minutes, and an update changes almost none of them."""
+    names = [row.title for row in islice(generate_rows(), 3_000)]
+    packed = _publish_names(tmp_path, "v1", names) / "chunks"
+    first = {path: path.stat().st_ino for path in packed.rglob("*") if path.is_file()}
+    _publish_names(tmp_path, "v2", [*names, "One More Mug"])
+    assert len(first) > 1
+    assert {path: path.stat().st_ino for path in first} == first
 
 
 def test_bundle_files_contract() -> None:
