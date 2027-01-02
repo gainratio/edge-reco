@@ -2051,6 +2051,24 @@ input {
 }
 
 @media (max-width: 720px) {
+	/* Less air, so that a phone's first screen reaches the words the shopper typed. */
+	.landing__hero {
+		gap: 20px;
+	}
+
+	.landing__title {
+		margin: 14px 0 12px;
+	}
+
+	.landing__cta {
+		gap: 10px;
+		margin: 16px 0 10px;
+	}
+
+	.landing__example {
+		margin: 0;
+	}
+
 	.landing__cards,
 	.landing__steps,
 	.landing__limits-list {
