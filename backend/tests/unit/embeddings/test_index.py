@@ -1,3 +1,5 @@
+import tracemalloc
+
 import numpy as np
 
 from edgereco.embeddings.index import VectorIndex
@@ -44,3 +46,17 @@ def test_empty_index() -> None:
     index = VectorIndex.build(embeddings, [], dim=dim)
     results = index.search(np.zeros(dim, dtype=np.float32), k=5)
     assert results == []
+
+
+def test_building_never_holds_every_vector_as_python_numbers() -> None:
+    """Python numbers take eight times the room, so a million products would need 12 GB."""
+    embeddings = np.ones((8_000, 64), dtype=np.float32)
+    ids = [str(number) for number in range(len(embeddings))]
+
+    tracemalloc.start()
+    index = VectorIndex.build(embeddings, ids, dim=64)
+    _, most = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+
+    assert index.ntotal == 8_000
+    assert most < 6 * embeddings.nbytes

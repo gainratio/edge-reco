@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import asyncio
 import tempfile
+from itertools import batched
 from pathlib import Path
 from typing import Final
 
@@ -32,6 +33,9 @@ from numpy.typing import NDArray
 from edgereco.safe_io import copy_regular_file, write_atomic
 
 _INDEX_NAME = "edgereco"
+#: How many rows are handed over at once. edge-proc takes them as Python numbers, which need
+#: 12 KB for a vector of 384: for a million products at once that would be 12 GB.
+_ROWS_AT_ONCE: Final[int] = 1_000
 
 #: Raw, L2-normalized ``float32`` matrix (``ntotal x dim``, row-major) written next
 #: to ``index.faiss``/``state.json`` so a Python-faiss-less tier (the browser) can do
@@ -54,11 +58,9 @@ class VectorIndex:
     @classmethod
     def build(cls, embeddings: NDArray[np.float32], ids: list[str], *, dim: int) -> VectorIndex:
         inner = FaissVectorIndex(_INDEX_NAME, IndexConfig(dimension=dim))
-        items = [
-            VectorEmbedding(entity_id=entity_id, embedding=row.tolist())
-            for entity_id, row in zip(ids, embeddings, strict=True)
-        ]
-        asyncio.run(inner.insert(items))
+        for rows in batched(zip(ids, embeddings, strict=True), _ROWS_AT_ONCE, strict=False):
+            items = [VectorEmbedding(entity_id=id_, embedding=row.tolist()) for id_, row in rows]
+            asyncio.run(inner.insert(items))
         return cls(inner)
 
     @property
@@ -116,11 +118,10 @@ class VectorIndex:
         if directory.is_symlink():
             raise ValueError(f"refusing to save a vector index into a symlink: {directory}")
         directory.mkdir(parents=True, exist_ok=True)
-        index_bytes = faiss.serialize_index(self._inner._faiss).tobytes()
         state = self._inner._persisted_state().model_dump_json().encode("utf-8")
-        write_atomic(directory / INDEX_FILE, index_bytes)
+        write_atomic(directory / INDEX_FILE, faiss.serialize_index(self._inner._faiss))
         write_atomic(directory / STATE_FILE, state)
-        write_atomic(directory / EMBEDDINGS_FILE, self.raw_matrix().tobytes())
+        write_atomic(directory / EMBEDDINGS_FILE, self.raw_matrix())
 
     @classmethod
     def load(cls, directory: Path) -> VectorIndex:

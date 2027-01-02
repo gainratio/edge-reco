@@ -21,6 +21,7 @@ import re
 import secrets
 import shutil
 import stat
+from collections.abc import Buffer
 from pathlib import Path
 from typing import BinaryIO, Final
 
@@ -80,7 +81,7 @@ def copy_regular_file(source: Path, destination: Path, *, label: str, max_bytes:
         shutil.copyfileobj(reader, writer)
 
 
-def write_atomic(path: Path, data: bytes) -> None:
+def write_atomic(path: Path, data: Buffer) -> None:
     """Replace ``path`` with ``data`` via an fsynced, exclusive, same-directory temp."""
     temp = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")
     try:
