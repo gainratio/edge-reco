@@ -62,6 +62,7 @@
 //                   engine with no notion of "no good match" still returns k results.
 
 import type { Product } from "../domain";
+import { ftsTokens } from "../shardWords";
 
 /** The bundle these labels were authored against. */
 export const CATALOG_ID = "amazon-demo";
@@ -124,22 +125,6 @@ export function relevantIds(
 	return products
 		.filter((p) => breadcrumbNodes(p).some((n) => labelNodes.includes(n)))
 		.map((p) => p.id);
-}
-
-/**
- * The keyword index's tokenizer, restated for the guards: SQLite FTS5
- * `unicode61 remove_diacritics 2 tokenchars "-'"` folds case and diacritics and
- * splits on anything that is not a letter, digit, '-' or "'". relevanceExport.test.ts
- * proves this equals FTS5's own vocabulary over the whole catalogue, so the guards
- * measure the real lexical surface rather than a guess at it.
- */
-export function ftsTokens(text: string): ReadonlyArray<string> {
-	return text
-		.normalize("NFD")
-		.replace(/\p{M}/gu, "")
-		.toLowerCase()
-		.split(/[^\p{L}\p{N}'-]+/u)
-		.filter((token) => token.length > 0);
 }
 
 /**

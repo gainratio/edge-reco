@@ -40,7 +40,6 @@ import {
 import { describe, expect, it } from "vitest";
 import {
 	CATALOG_ID,
-	ftsTokens,
 	GOLDEN_QUERIES,
 	type GoldenQuery,
 	LABEL_METHOD,
@@ -55,6 +54,7 @@ import type { Product } from "./domain";
 import { createEmbedder, type Embedder } from "./embedder";
 import { catalogFetch } from "./fixtures";
 import { createSearchEngine, type SearchEngine } from "./searchEngine";
+import { ftsTokens } from "./shardWords";
 import type { VectorIndexFiles } from "./vectorIndex";
 
 const SKIP = process.env.EDGE_RECO_SKIP_EMBEDDING_PARITY === "1";
