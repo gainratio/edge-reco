@@ -84,22 +84,30 @@ function towards(...axes: ReadonlyArray<number>): Float32Array {
 	return vector;
 }
 
-/** Eight shards, one per axis, noting which of them a search downloads. */
-async function eightShards(
-	readShardWords: () => Promise<Uint8Array | undefined>,
+type ReadShardWords = () => Promise<Uint8Array | undefined>;
+
+const eightShards = (readShardWords: ReadShardWords) =>
+	openShards(DIM, readShardWords);
+
+/** So many shards, one per axis, noting which of them a search downloads. */
+async function openShards(
+	shardCount: number,
+	readShardWords: ReadShardWords,
 ): Promise<{
 	readonly store: ShardedCatalogueDb;
 	readonly downloaded: () => ReadonlyArray<number>;
 	readonly tableReads: () => number;
 }> {
 	const { bytes } = await buildShardImage(0, 1);
-	const centroids = new Float32Array(DIM * DIM);
-	for (let shard = 0; shard < DIM; shard++) centroids[shard * (DIM + 1)] = 1;
+	const centroids = new Float32Array(shardCount * DIM);
+	for (let shard = 0; shard < shardCount; shard++) {
+		centroids[shard * (DIM + 1)] = 1;
+	}
 	const shards = new Set<number>();
 	let reads = 0;
 	const store = await ShardedCatalogueDb.open(DIM);
 	await store.importShardedSqlite({
-		shardCount: DIM,
+		shardCount,
 		centroids,
 		shardWords: lazyShardWords(() => {
 			reads += 1;
@@ -147,6 +155,16 @@ describe("ShardedCatalogueDb: the shards a search opens", () => {
 		await store.hybrid("cardigan", towards(5), 3);
 		expect(downloaded()).toEqual([0, 5]);
 		expect(tableReads()).toBe(0);
+		await store.dispose();
+	});
+
+	it.each([
+		["all of them", 4, [0, 1, 2, 3]],
+		["home and the nearest", 5, [0, 1]],
+	])("are %s in a store of %i", async (_, shardCount, opened) => {
+		const { store, downloaded } = await openShards(shardCount, wardrobe);
+		await store.hybrid("cardigan", towards(1), 3);
+		expect(downloaded()).toEqual(opened);
 		await store.dispose();
 	});
 
@@ -537,12 +555,12 @@ describe("ShardedCatalogueDb", () => {
 });
 
 describe("EngineRuntime over a sharded bundle", () => {
-	/** Search three one-product shards, with every search meaning shard 1. */
+	/** Search five one-product shards, more than it opens, with every search meaning shard 1. */
 	async function titlesFound(
 		query: string,
 		extraFiles: Readonly<Record<string, Uint8Array>>,
 	): Promise<ReadonlyArray<string>> {
-		const shardCount = 3;
+		const shardCount = 5;
 		const centroids = new Float32Array(shardCount * DIM);
 		const files: Record<string, Uint8Array> = {
 			...extraFiles,
@@ -597,10 +615,10 @@ describe("EngineRuntime over a sharded bundle", () => {
 	}
 
 	it("finds a product by its name through the bundle's word table", async () => {
-		const shardWords = shardWordsTable([1, 1, 1], {
-			cardigan: [0, 0, 1],
-			merino: [0, 0, 1],
-			trail: [0, 0, 1],
+		const shardWords = shardWordsTable([1, 1, 1, 1, 1], {
+			cardigan: [0, 0, 1, 0, 0],
+			merino: [0, 0, 1, 0, 0],
+			trail: [0, 0, 1, 0, 0],
 		});
 		const files = { "shard_words.bin": shardWords };
 		const found = await titlesFound("merino trail cardigan", files);

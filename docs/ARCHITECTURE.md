@@ -94,7 +94,10 @@ A sharded catalog is searched a few shards at a time (`shardedCatalogueDb.ts`):
 
 1. **By meaning.** Every search opens the home shard and the one to three shards whose
    centre (`ivf_centroids.f32`) is nearest to the query's embedding, within a cosine margin
-   of 0.14. The page is ranked from these.
+   of 0.14. The page is ranked from these. A store with no more than three shards besides
+   home is opened whole, so up to about 50,000 products a search looks at every one. A
+   product unlike the rest of its shard is far from that shard's centre, and would stay out
+   of reach.
 2. **By words, only when the meaning did not find them.** If no product found holds every
    word typed in its name and brand, the search opens the shard the words point to. If that
    has no such product either, it opens the next one and stops there (`WORD_NPROBE = 2`).

@@ -2,8 +2,9 @@
 // Cold boot imports only anchor `shard_00` (`edgereco-catalogue`) into OPFS and
 // pre-warms `PREWARM_SHARD_SLOTS` reusable in-memory SQLite Workers; queries route
 // via adaptive Voronoi boundary probing (`rankIvfCentroids` up to `DEFAULT_NPROBE = 3`
-// within `DEFAULT_NPROBE_MARGIN = 0.14` + shard `0`) and swap extra shard images
-// in-place via `sqlite3_deserialize` with zero Worker respawn or OPFS churn.
+// within `DEFAULT_NPROBE_MARGIN = 0.14` + shard `0`; all shards where there are no more
+// than 3 others) and swap extra shard images in-place via `sqlite3_deserialize` with zero
+// Worker respawn or OPFS churn.
 // The words step in only when nothing the meaning found holds every word typed: then up to
 // `WORD_NPROBE = 2` more shards open, one at a time, where the words point (`rankShardsByWords`).
 
@@ -376,18 +377,18 @@ export class ShardedCatalogueDb implements CatalogueStore {
 			.filter((shard) => !opened.includes(shard));
 	}
 
+	/**
+	 * Home and the shards nearest in meaning. A store of a few shards is opened whole: a
+	 * product unlike the rest of its shard is far from that shard's center, and out of reach.
+	 */
 	#probeShards(vector: Float32Array): number[] {
 		const sharded = this.#sharded;
-		if (
-			sharded === null ||
-			sharded.shardCount <= 1 ||
-			vector.every((v) => v === 0)
-		) {
-			return [0];
-		}
+		if (sharded === null || vector.every((v) => v === 0)) return [0];
+		const { centroids, shardCount } = sharded;
+		if (shardCount <= 1 + DEFAULT_NPROBE) return [...Array(shardCount).keys()];
 		const top = rankIvfCentroids(
 			vector,
-			sharded.centroids,
+			centroids,
 			this.#dimension,
 			DEFAULT_NPROBE,
 			DEFAULT_NPROBE_MARGIN,
