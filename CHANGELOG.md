@@ -14,7 +14,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   right after what they get: it takes a developer, there is no add-on for Shopify or
   WooCommerce, and it understands English. The page title, description, share picture,
   llms.txt, the text without JavaScript and the footer follow, and tests check that they use
-  the same words.
+  the same words. The README and the Python package's description open with the same
+  sentence, and the README shows the new page.
 - **The page says how long a new shopper waits.** `pnpm run measure:first-search` times the
   first search of five new visitors on edge-reco.com and writes down every run. The page
   shows the middle one. The other recorded speeds and the quality scores are one click away

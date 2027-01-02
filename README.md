@@ -58,6 +58,8 @@ list it has been tried with is the demo store's, with 1,000,000 listings.
 
 ## Try it
 
+![The front page of edge-reco.com. The example shows a shopper typing “pests are ruining my yard” and getting three animal repellers with their prices. A red button says “Try it in the demo store”.](docs/assets/front-page.png)
+
 1. Open [edge-reco.com](https://edge-reco.com) and click **Try it in the demo store**. It
    has 1,000,000 listings made from 100,000 products, in 12 departments. The
    first launch syncs the centroid router and home shard into OPFS, fetches probed shards
