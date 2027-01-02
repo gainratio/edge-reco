@@ -14,6 +14,7 @@ import zstandard as zstd
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from edgereco.catalog.publish import publish_bundle
+from edgereco.catalog.shard_words import SHARD_WORDS_NAME, build_shard_words
 from edgereco.catalog.sharded_bundle import (
     IVF_CENTROIDS_NAME,
     ProductRow,
@@ -125,8 +126,10 @@ def test_publish_bundle_sharded_sqlite_only(tmp_path: Path) -> None:
     assert "shards/shard_00.sqlite" in by_path
     assert "shards/shard_01.sqlite" in by_path
     dctx = zstd.ZstdDecompressor()
-    meta_chunks = by_path["catalog_meta.json"]["chunks"]
-    meta_raw = b"".join(
-        dctx.decompress((origin / "chunk" / c["hash"]).read_bytes()) for c in meta_chunks
-    )
-    assert json.loads(meta_raw)["ivf_shards"] == 2
+
+    def published(path: str) -> bytes:
+        chunks = [(origin / "chunk" / c["hash"]).read_bytes() for c in by_path[path]["chunks"]]
+        return b"".join(dctx.decompress(chunk) for chunk in chunks)
+
+    assert json.loads(published("catalog_meta.json"))["ivf_shards"] == 2
+    assert published(SHARD_WORDS_NAME) == build_shard_words([shard_bytes, shard_bytes])
