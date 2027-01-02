@@ -373,8 +373,13 @@ SEQ=$(curl -fsS https://cdn.example.com/products/latest \
 NEXT_SEQUENCE=$((SEQ + 1))
 edgereco bundle staging origin examples/keys/private.key \
     --catalog-id products --version "$VERSION" --sequence "$NEXT_SEQUENCE"
+# The store loads the pictures from /images on your website.
+aws s3 sync staging/images/ s3://my-website-bucket/images/
 aws s3 sync origin/ s3://my-bundle-bucket/products/ --delete-after-sync
 ```
+
+`edgereco bundle` refuses a list that is too big for a shopper's browser:
+[how many products fit](QUICKSTART.md#how-many-products-fit).
 
 `edgereco bundle` refuses a `--sequence` at or below the one `ORIGIN_DIR/latest` already
 holds, and without `--sequence` it signs one more than that (1 on an empty dir). It can

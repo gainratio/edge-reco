@@ -9,12 +9,5 @@ from .models import Product
 
 def load_jsonl(path: Path) -> list[Product]:
     """Load products from a JSONL file (one JSON object per line)."""
-    products: list[Product] = []
-    text = path.read_text(encoding="utf-8").strip()
-    if not text:
-        return products
-    for line in text.splitlines():
-        line = line.strip()
-        if line:
-            products.append(Product.model_validate_json(line))
-    return products
+    with path.open(encoding="utf-8") as lines:
+        return [Product.model_validate_json(line) for line in lines if line.strip()]
