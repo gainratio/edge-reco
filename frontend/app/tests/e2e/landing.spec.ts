@@ -1,4 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+import { LANDING_EXAMPLE } from "../../src/components/landingExample";
+import { LAUNCH } from "../launch";
 
 /**
  * The intro Landing → launch gate → live MetricsStrip flow — BACKEND-FREE.
@@ -6,7 +8,7 @@ import { expect, test } from "@playwright/test";
  * Asserts the new front-door behavior:
  *   1. The Landing intro renders first and the engine stays COLD — no store,
  *      no product cards mounted yet.
- *   2. Clicking "▶ Launch the live demo" boots the in-tab engine (real sync +
+ *   2. Clicking the button boots the in-tab engine (real sync +
  *      ed25519/sha256 verify + 720-product reassembly) and mounts the store.
  *   3. The MetricsStrip shows LIVE, in-tab telemetry: after a search the latency
  *      tile reads a real measured value, and the "backend calls" tile stays 0 —
@@ -25,6 +27,20 @@ const PRODUCT_CARD = "main article.card button.card__overlay";
 const STRIP = "[aria-label='Live engine metrics']";
 
 const EMBEDDING_DIM = 384;
+
+/** What a phone shows before anybody scrolls: an iPhone 14, as the page is judged. */
+const PHONE = { width: 390, height: 844 };
+/** From the narrowest phone still in use to the widest common one. */
+const PHONE_WIDTHS = [320, PHONE.width, 430];
+
+async function expectNoSidewaysScroll(page: Page): Promise<void> {
+	for (const width of PHONE_WIDTHS) {
+		await page.setViewportSize({ ...PHONE, width });
+		expect(
+			await page.evaluate(() => document.documentElement.scrollWidth),
+		).toBe(width);
+	}
+}
 
 test.beforeEach(async ({ page }) => {
 	// Install a deterministic embedder factory BEFORE any app script runs, via
@@ -71,11 +87,9 @@ test("launch gate: Landing first, engine cold until Launch is clicked", async ({
 
 	// --- The Landing intro is visible and the engine has NOT booted ---
 	await expect(
-		page.getByText("brings their own device", { exact: false }),
+		page.getByRole("heading", { level: 1, name: /no fee per search/i }),
 	).toBeVisible();
-	const launchBtn = page.getByRole("button", {
-		name: "▶ Launch the live demo",
-	});
+	const launchBtn = page.getByRole("button", { name: LAUNCH });
 	await expect(launchBtn).toBeVisible();
 
 	// The store is NOT mounted yet — no product cards, no metrics strip.
@@ -94,41 +108,54 @@ test("launch gate: Landing first, engine cold until Launch is clicked", async ({
 	await expect(page.locator(STRIP)).toBeVisible();
 });
 
+test("a phone shows what it is, the button and the example without scrolling", async ({
+	page,
+}) => {
+	await page.setViewportSize(PHONE);
+	await page.goto("/");
+	for (const part of [
+		page.getByRole("heading", { level: 1 }),
+		page.getByText(/charge for every search/),
+		page.getByRole("button", { name: LAUNCH }),
+		page.getByText(LANDING_EXAMPLE.query),
+	]) {
+		await expect(part).toBeInViewport({ ratio: 1 });
+	}
+});
+
+test("the front page never widens a phone, with its figures open", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await page.getByText("What we measured").click();
+	await expect(page.getByText("How good the results are")).toBeVisible();
+	await expectNoSidewaysScroll(page);
+});
+
 test("mobile storefront never widens the page, including after cart state", async ({
 	page,
 }) => {
-	const mobileWidths = [320, 390, 430];
-	await page.setViewportSize({ width: 390, height: 844 });
+	await page.setViewportSize(PHONE);
 	await page.goto("/");
-	await page.getByRole("button", { name: "▶ Launch the live demo" }).click();
+	await page.getByRole("button", { name: LAUNCH }).click();
 
 	const productCards = page.locator(PRODUCT_CARD);
 	await expect(productCards.first()).toBeVisible({ timeout: 60_000 });
-	for (const width of mobileWidths) {
-		await page.setViewportSize({ width, height: 844 });
-		expect(
-			await page.evaluate(() => document.documentElement.scrollWidth),
-		).toBe(width);
-	}
+	await expectNoSidewaysScroll(page);
 
 	await page
 		.getByRole("button", { name: /^Add .+ to cart$/ })
 		.first()
 		.click();
 	await expect(page.locator(".cart-pill")).toHaveText(/1/);
-	for (const width of mobileWidths) {
-		await page.setViewportSize({ width, height: 844 });
-		expect(
-			await page.evaluate(() => document.documentElement.scrollWidth),
-		).toBe(width);
-	}
+	await expectNoSidewaysScroll(page);
 });
 
 test("live metrics strip: search drives a real latency; backend calls stay 0", async ({
 	page,
 }) => {
 	await page.goto("/");
-	await page.getByRole("button", { name: "▶ Launch the live demo" }).click();
+	await page.getByRole("button", { name: LAUNCH }).click();
 
 	const productCards = page.locator(PRODUCT_CARD);
 	await expect(productCards.first()).toBeVisible({ timeout: 60_000 });

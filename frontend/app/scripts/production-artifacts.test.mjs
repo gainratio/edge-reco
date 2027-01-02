@@ -36,6 +36,34 @@ const PUBLIC_REPOS = [
 	"almamesh",
 	"ci",
 ];
+/**
+ * ONE sentence says what EdgeReco is, word for word, wherever a stranger may meet it
+ * first: a search result, a shared link, an AI assistant, a browser without JavaScript.
+ */
+const WHAT_IT_IS =
+	"A product search for online stores that runs in the shopper's own browser, so there is no charge per search.";
+
+/** Where a stranger reads about EdgeReco first. */
+const OUR_TEXTS = {
+	"front page": "src/locales/en/landing.json",
+	"text without JavaScript": "index.html",
+	"llms.txt": "public/llms.txt",
+	"/faq": "public/faq.html",
+	"/on-device-search": "public/on-device-search.html",
+	"/github": "public/github.html",
+	"README.md": "../../README.md",
+};
+
+/**
+ * Where clicks go, word for word, in every text that speaks of it. Two pages once said
+ * "never sent to a server" while two others told stores to push them to one.
+ */
+const WHERE_CLICKS_GO =
+	"This demo sends nothing. A store that uses EdgeReco can choose to send clicks to its own server.";
+const SHOPPER_DATA =
+	/click|interaction|activity|behavio|shoppers type|user data/iu;
+const SENDING = /\b(?:sen[dt]s?|push\w*|upload\w*|leaves?|server)\b/iu;
+
 /** gainratio is canonical for every public repo, `ci` included. */
 const ORG = "https://github.com/gainratio";
 const MAINTAINER = "https://github.com/hseshadr";
@@ -111,6 +139,52 @@ function crawlText(document) {
 	return document.body.textContent.replace(/\s+/gu, " ").trim();
 }
 
+/** Curly quotes or a line break do not make it another sentence. */
+function plain(text) {
+	return text
+		.replaceAll("’", "'")
+		.replace(/[“”]/gu, '"')
+		.replace(/\s+/gu, " ")
+		.trim();
+}
+
+/** The first screen of the front page, in the words a visitor reads there. */
+async function firstScreen() {
+	const words = await readFile(join(APP_DIR, OUR_TEXTS["front page"]), "utf8");
+	const { hero } = JSON.parse(words);
+	return {
+		headline: plain(`${hero.titleLead} ${hero.titleAccent}${hero.titleTrail}`),
+		noFee: plain(hero.titleAccent).toLowerCase(),
+		paragraph: plain(hero.lede),
+	};
+}
+
+/** Every text of ours, by the name of its place. */
+async function ourTexts() {
+	const read = async ([place, path]) => [
+		place,
+		plain(await readFile(join(APP_DIR, path), "utf8")),
+	];
+	return Promise.all(Object.entries(OUR_TEXTS).map(read));
+}
+
+/** The text cut where a sentence or a quoted string ends. */
+function sentences(text) {
+	return text.split(/(?<=[.!?])\s+|["{}]+/u);
+}
+
+function softwareApplication(document) {
+	const raw = document.querySelector(
+		'script[type="application/ld+json"]',
+	)?.textContent;
+	assert.ok(raw, "missing JSON-LD in index.html");
+	const app = JSON.parse(raw)["@graph"].find(
+		(node) => node["@type"] === "SoftwareApplication",
+	);
+	assert.ok(app, "missing SoftwareApplication node in index.html JSON-LD");
+	return app;
+}
+
 function cspHash(script) {
 	const digest = createHash("sha256")
 		.update(script.textContent ?? "")
@@ -128,6 +202,100 @@ test("root exposes substantive crawlable product content", async () => {
 	assert.match(text, /signed catalog bundle/i);
 	assert.match(text, /BM25/i);
 	assert.match(text, /Reciprocal Rank Fusion/i);
+});
+
+test("every first meeting with EdgeReco starts with the same sentence", async () => {
+	const document = await htmlDocument("index.html");
+	const llms = await artifact("llms.txt");
+	const config = await readFile(join(APP_DIR, "vite.config.ts"), "utf8");
+	const openings = {
+		"meta description": content(document, 'meta[name="description"]'),
+		"og:description": content(document, 'meta[property="og:description"]'),
+		"twitter:description": content(
+			document,
+			'meta[name="twitter:description"]',
+		),
+		"JSON-LD description": softwareApplication(document).description,
+		"text without JavaScript":
+			document.querySelector("noscript p")?.textContent ?? "",
+		"llms.txt": llms.replace(/^# EdgeReco\n\n> /u, ""),
+		"installed app": config.match(/description:\s*"([^"]+)"/u)?.[1] ?? "",
+	};
+	for (const [place, text] of Object.entries(openings)) {
+		assert.equal(plain(text).slice(0, WHAT_IT_IS.length), WHAT_IT_IS, place);
+	}
+});
+
+test("whoever doesn't see the page reads the same headline", async () => {
+	const { headline } = await firstScreen();
+	const document = await htmlDocument("index.html");
+	const places = {
+		"og:image:alt": content(document, 'meta[property="og:image:alt"]'),
+		"twitter:image:alt": content(document, 'meta[name="twitter:image:alt"]'),
+		"text without JavaScript":
+			document.querySelector("noscript h1")?.textContent ?? "",
+	};
+	for (const [place, text] of Object.entries(places)) {
+		assert.equal(plain(text), `EdgeReco: ${headline}`, place);
+	}
+});
+
+test("a search result and a shared link carry one title, and it says no fee", async () => {
+	const { noFee } = await firstScreen();
+	const document = await htmlDocument("index.html");
+	const title = document.querySelector("title")?.textContent ?? "";
+	assert.ok(title.startsWith("EdgeReco: ") && title.endsWith(noFee), title);
+	assert.equal(content(document, 'meta[property="og:title"]'), title);
+	assert.equal(content(document, 'meta[name="twitter:title"]'), title);
+});
+
+test("whoever doesn't see the page reads the same first paragraph", async () => {
+	const { paragraph } = await firstScreen();
+	const document = await htmlDocument("index.html");
+	const places = {
+		"text without JavaScript":
+			document.querySelector("noscript")?.textContent ?? "",
+		"llms.txt": await artifact("llms.txt"),
+	};
+	for (const [place, text] of Object.entries(places)) {
+		assert.ok(plain(text).includes(paragraph), place);
+		assert.match(text, /demo store/u, place);
+		assert.doesNotMatch(text, /pretend/iu, place);
+	}
+});
+
+test("every text that speaks of clicks says the same about them", async () => {
+	for (const [place, text] of await ourTexts()) {
+		if (place !== "/github") assert.ok(text.includes(WHERE_CLICKS_GO), place);
+		const others = sentences(text.replaceAll(WHERE_CLICKS_GO, " ")).filter(
+			(sentence) => SHOPPER_DATA.test(sentence) && SENDING.test(sentence),
+		);
+		assert.deepEqual(others, [], place);
+	}
+});
+
+test("no text takes the demo's million listings for a million products", async () => {
+	for (const [place, text] of await ourTexts()) {
+		assert.doesNotMatch(text, /(?:million|1,000,000)[ -]products?\b/iu, place);
+	}
+});
+
+// Opening the page again without internet fails in Safari's engine.
+test("no text promises offline use without saying when", async () => {
+	const promise =
+		/works offline|working offline|, offline\.|after the first sync/iu;
+	for (const [place, text] of await ourTexts()) {
+		if (place === "/github") continue; // the "works offline" there is AlmaMesh's
+		assert.doesNotMatch(text, promise, place);
+	}
+});
+
+// They were measured on a list where the right answers are known, not on the demo's.
+test("every text with scores names the list they come from", async () => {
+	for (const [place, text] of await ourTexts()) {
+		if (!/\bP(?:recision)?@10\b/u.test(text)) continue;
+		assert.match(text, /separate list of 5,040 made-up products/u, place);
+	}
 });
 
 test("production artifact exposes a verifiable source identity", async (t) => {
@@ -401,14 +569,7 @@ test("robots.txt and llms.txt keep AI crawlers and canonical sources accessible"
 });
 
 test("root SoftwareApplication JSON-LD exposes free-access offer and GainRatio publisher", async () => {
-	const document = await htmlDocument("index.html");
-	const raw = document.querySelector(
-		'script[type="application/ld+json"]',
-	)?.textContent;
-	assert.ok(raw, "missing JSON-LD in index.html");
-	const graph = JSON.parse(raw)["@graph"];
-	const app = graph.find((node) => node["@type"] === "SoftwareApplication");
-	assert.ok(app, "missing SoftwareApplication node in index.html JSON-LD");
+	const app = softwareApplication(await htmlDocument("index.html"));
 	assert.equal(app.isAccessibleForFree, true);
 	assert.deepEqual(app.offers, {
 		"@type": "Offer",

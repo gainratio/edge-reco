@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { LAUNCH } from "../launch";
 
 /**
  * Product cards must render a REAL, VISIBLE image under the PRODUCTION CSP.
@@ -35,7 +36,7 @@ async function launch(
 	page: import("@playwright/test").Page,
 ): Promise<import("@playwright/test").Response | null> {
 	const response = await page.goto("/");
-	await page.getByRole("button", { name: "▶ Launch the live demo" }).click();
+	await page.getByRole("button", { name: LAUNCH }).click();
 	await expect(page.locator(PRODUCT_CARD).first()).toBeVisible({
 		timeout: 240_000,
 	});

@@ -22,9 +22,11 @@
 		"test:e2e:offline": "VITE_BUNDLE_BASE_URL=http://localhost:8921/catalog pnpm run build && playwright test -c playwright.offline.config.ts",
 		"typecheck": "tsc -b",
 		"gen-icons": "node scripts/gen-icons.mjs",
+		"gen-og-card": "node scripts/gen-og-card.mjs",
 		"preview": "vite preview",
 		"verify:i18n": "node scripts/verify-i18n.mjs",
-		"measure:live": "node scripts/measure-live-boot.mjs"
+		"measure:live": "node scripts/measure-live-boot.mjs",
+		"measure:first-search": "node scripts/measure-first-search.mjs"
 	},
 	"dependencies": {
 		"@gainratio/browser": "^0.4.7",

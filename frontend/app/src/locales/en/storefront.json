@@ -103,13 +103,15 @@
 	"banner": {
 		"title": "Couldn’t reach the engine",
 		"retry": "Retry",
-		"unexpectedError": "Unexpected error"
+		"unexpectedError": "Unexpected error",
+		"notKept": "This browser doesn’t let the store save its files, which is usual in a private window. Search works, but nothing is kept."
 	},
 	"grid": {
 		"kickerCatalog": "Catalog",
 		"titleSearch": "Search results",
 		"titleBrowse": "Browse",
 		"resultsFor": "Results for “{{query}}”",
+		"firstSearch": "Your first search downloads about {{download}}, so that this device can do the searching itself. On a slow connection that can take a few minutes. The next searches are much quicker.",
 		"empty": "Nothing here yet. Try another search or category.",
 		"count_one": "{{count}} item",
 		"count_other": "{{count}} items"

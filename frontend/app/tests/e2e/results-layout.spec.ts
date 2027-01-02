@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { LAUNCH } from "../launch";
 
 /**
  * Search-results layout on a phone and a desktop, in a real browser.
@@ -58,7 +59,7 @@ test.beforeEach(async ({ page }) => {
 /** Launch, search, and wait until the result grid (not skeletons) has landed. */
 async function searchFor(page: Page, query: string): Promise<void> {
 	await page.goto("/");
-	await page.getByRole("button", { name: "▶ Launch the live demo" }).click();
+	await page.getByRole("button", { name: LAUNCH }).click();
 	await expect(page.locator(GRID_CARD).first()).toBeVisible({
 		timeout: 60_000,
 	});

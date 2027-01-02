@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { expect, test } from "@playwright/test";
 // @ts-expect-error -- plain-ESM harness, no types (same shape as tests/e2e-c1/catalog-server.mjs).
 import { startPagesServer } from "../e2e-offline/pages-server.mjs";
+import { LAUNCH } from "../launch";
 
 /**
  * The shopper journey on the production build, per browser engine: boot the
@@ -50,7 +51,7 @@ test("boot, search and open a product page", async ({ page }) => {
 
 	await page.goto(`${origin.url}/`);
 	const launchedAt = Date.now();
-	await page.getByRole("button", { name: "▶ Launch the live demo" }).click();
+	await page.getByRole("button", { name: LAUNCH }).click();
 	await expect(page.locator(CARD).first()).toBeVisible({ timeout: 240_000 });
 	test.info().annotations.push({
 		type: "boot-ms",

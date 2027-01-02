@@ -150,7 +150,7 @@ const pwa = process.env.VITEST
 					name: "EdgeReco",
 					short_name: "EdgeReco",
 					description:
-						"Search & recommendations that run on the shopper's device — one small signed file, then zero backend calls.",
+						"A product search for online stores that runs in the shopper's own browser, so there is no charge per search.",
 					theme_color: "#ff4d2e",
 					background_color: "#faf6ef",
 					display: "standalone",

@@ -1,5 +1,6 @@
 import type { BrowserContext, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { LAUNCH } from "../launch";
 
 /**
  * Several tabs of the store open at once, in ONE browser profile.
@@ -57,7 +58,7 @@ async function stubEmbedder(context: BrowserContext): Promise<void> {
 async function openStoreTab(context: BrowserContext): Promise<Page> {
 	const page = await context.newPage();
 	await page.goto("/");
-	await page.getByRole("button", { name: "▶ Launch the live demo" }).click();
+	await page.getByRole("button", { name: LAUNCH }).click();
 	await expectStorefront(page);
 	return page;
 }

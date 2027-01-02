@@ -98,7 +98,7 @@ docker compose up --build
 
 Then open **http://localhost:5174** manually — unlike `poe demo`, this path does not
 auto-open a browser. Once the tab loads (either path) you'll see the intro landing
-page — click **Launch the live demo** to watch the boot screen step through:
+page — click **Try it in the demo store** to watch the boot screen step through:
 
 1. *Syncing the signed bundle* — pulled from the Caddy edge (`:8081` on the
    Docker-only path; `poe demo` allocates a free port per run).
@@ -183,8 +183,9 @@ Now open it:
 pnpm exec vite preview --port 4174
 ```
 
-Go to http://localhost:4174, click **Launch the live demo** and search for
-`something warm for my feet`. The hiking socks come first.
+Go to http://localhost:4174. The front page is still the demo's, but the button **Try it in
+the demo store** opens your products now. Search for `something warm for my feet`. The hiking
+socks come first.
 
 ### How many products fit
 

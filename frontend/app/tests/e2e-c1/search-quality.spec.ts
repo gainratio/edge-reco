@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { LANDING_EXAMPLE } from "../../src/components/landingExample";
+import { LAUNCH } from "../launch";
 
 const PRODUCT_CARD = "main article.card";
 // The 1M-product sharded catalog stocks both synthetic hiking/trail boots and
@@ -69,6 +71,31 @@ function percentile(samples: readonly number[], quantile: number): number {
 	);
 }
 
+test("the front page's example is what the store really shows", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await page.getByRole("button", { name: LAUNCH }).click();
+	await expect(page.locator(PRODUCT_CARD).first()).toBeVisible({
+		timeout: BOOT_BUDGET_MS,
+	});
+	await page.getByRole("searchbox").fill(LANDING_EXAMPLE.query);
+	await expect(page.locator(".results-cue")).toContainText(
+		LANDING_EXAMPLE.query,
+	);
+	const shown = await page.locator(PRODUCT_CARD).evaluateAll((cards) =>
+		cards.map((card) => ({
+			title: card.querySelector(".card__title")?.textContent,
+			price: card.querySelector(".card__price")?.textContent,
+			image: card.querySelector("img")?.getAttribute("src"),
+		})),
+	);
+	expect(
+		shown.slice(0, LANDING_EXAMPLE.results.length),
+		"the store shows other products now: choose the example again, see src/components/landingExample.ts",
+	).toEqual(LANDING_EXAMPLE.results);
+});
+
 test("real search is relevant, local, clean, and inside release budgets", async ({
 	page,
 	context,
@@ -113,7 +140,7 @@ test("real search is relevant, local, clean, and inside release budgets", async 
 	// merely that nothing was ever there.
 	const seededPool = await page.evaluate(seedLegacyVectorPool);
 	expect(seededPool).toBe(LEGACY_VECTOR_POOL_DIR);
-	await page.getByRole("button", { name: "▶ Launch the live demo" }).click();
+	await page.getByRole("button", { name: LAUNCH }).click();
 	await expect(page.locator(PRODUCT_CARD).first()).toBeVisible({
 		timeout: 120_000,
 	});

@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 // @ts-expect-error -- plain-ESM harness, no types (same shape as tests/e2e-c1/catalog-server.mjs).
 import { startPagesServer } from "../e2e-offline/pages-server.mjs";
+import { LAUNCH } from "../launch";
 
 /**
  * A shop's own products open in the store.
@@ -77,7 +78,7 @@ test("the guide's products open, and the search finds the right one", async ({
 	const firstName = cards.first().locator(".card__title");
 
 	await page.goto(`${store.url}/`);
-	await page.getByRole("button", { name: "▶ Launch the live demo" }).click();
+	await page.getByRole("button", { name: LAUNCH }).click();
 	await expect(cards).toHaveCount(3);
 	await expect(firstName).not.toHaveText(SOCKS);
 

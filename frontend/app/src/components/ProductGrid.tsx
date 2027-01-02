@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Product } from "../api/types";
 import { ProductCard } from "./ProductCard";
@@ -10,6 +11,8 @@ interface ProductGridProps {
 	kicker?: string;
 	title: string;
 	loading: boolean;
+	/** Stands above the grey boxes while the products are loading. */
+	loadingNote?: ReactNode;
 	onPick: (product: Product) => void;
 	onFavorite: (product: Product) => void;
 	onAddToCart: (product: Product) => void;
@@ -32,6 +35,7 @@ export function ProductGrid({
 	kicker,
 	title,
 	loading,
+	loadingNote,
 	onPick,
 	onFavorite,
 	onAddToCart,
@@ -58,11 +62,14 @@ export function ProductGrid({
 			</div>
 
 			{loading ? (
-				<div className="grid">
-					{SKELETON_KEYS.map((key) => (
-						<SkeletonCard key={key} />
-					))}
-				</div>
+				<>
+					{loadingNote}
+					<div className="grid">
+						{SKELETON_KEYS.map((key) => (
+							<SkeletonCard key={key} />
+						))}
+					</div>
+				</>
 			) : products.length === 0 ? (
 				<p className="empty">{t("grid.empty")}</p>
 			) : (

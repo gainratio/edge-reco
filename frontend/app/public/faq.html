@@ -48,7 +48,7 @@
             "name": "What is EdgeReco?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "EdgeReco is an open-source search bar and product recommendation engine for online stores that runs inside each shopper's browser instead of a paid cloud server. It saves businesses per-query cloud costs, scales automatically with every shopper's device (even on Black Friday), works offline, and records shopper interactions locally so stores integrating it can optionally push them to their origin once online for deeper personalization virtually free."
+              "text": "EdgeReco is a product search for online stores that runs in the shopper's own browser, so there is no charge per search. It also suggests products from the departments of what the shopper opened, liked or put in the cart. This demo sends nothing. A store that uses EdgeReco can choose to send clicks to its own server."
             }
           },
           {
@@ -101,12 +101,10 @@
 
       <h2>What is EdgeReco?</h2>
       <p>
-        EdgeReco is an open-source search bar and product recommendation engine for online
-        stores that runs inside each shopper's browser instead of a paid cloud server. It
-        saves businesses per-query cloud bills, scales automatically with every shopper's
-        device (even on Black Friday), works offline, and records shopper interactions
-        locally — so stores integrating EdgeReco can batch-push recorded interactions back
-        to their origin once online for deeper personalization virtually free.
+        EdgeReco is a product search for online stores that runs in the shopper's own
+        browser, so there is no charge per search. It also suggests products from the
+        departments of what the shopper opened, liked or put in the cart. This demo sends
+        nothing. A store that uses EdgeReco can choose to send clicks to its own server.
       </p>
 
       <h2>What is Nimbus?</h2>
@@ -135,10 +133,9 @@
       <h2>How does EdgeReco work?</h2>
       <p>
         EdgeReco syncs a signed, content-addressed catalog bundle to the browser and
-        verifies it fail-closed (Ed25519 over a SHA-256 manifest) — serving 1,000,000
-        products across 64 sharded 2-bit IVF-TurboQuant SQLite bundles (79.0 MB signed
-        bundle across 3,331 chunks behind a 96 KiB centroid router) in the live
-        storefront. It then runs SQLite FTS5 BM25 keyword search and 2-bit TurboQuant
+        verifies it fail-closed (Ed25519 over a SHA-256 manifest). The demo store's bundle
+        has 1,000,000 listings made from 100,000 products, in 64 SQLite files. EdgeReco
+        then runs SQLite FTS5 BM25 keyword search and 2-bit TurboQuant
         vector search, combines them with Reciprocal Rank Fusion, and applies
         session-aware reranking from in-session interaction signals — all on-device.
       </p>

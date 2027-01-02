@@ -5,7 +5,40 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- **A front page anybody can read.** People told us the first screen was confusing. It now
+  says what EdgeReco does in plain words: a search that runs in the shopper's own browser,
+  with no fee per search. Its card shows one real search from the demo store: the words
+  typed and the first three products found. A browser test makes the same search and fails
+  when the store shows something else. What a store owner should know before using it comes
+  right after what they get: it takes a developer, there is no add-on for Shopify or
+  WooCommerce, and it understands English. The page title, description, share picture,
+  llms.txt, the text without JavaScript and the footer follow, and tests check that they use
+  the same words. The README and the Python package's description open with the same
+  sentence, and the README shows the new page.
+- **The page says how long a new shopper waits.** `pnpm run measure:first-search` times the
+  first search of five new visitors on edge-reco.com and writes down every run. The page
+  shows the middle one. The other recorded speeds and the quality scores are one click away
+  under "What we measured", with the date of each recording.
+- **A slow first search says what it is waiting for.** On a slow connection a new visitor
+  looked at grey boxes for almost three minutes. After a second the store now says that the
+  first search downloads about 30 MB and that the next ones are much quicker.
+
 ### Fixed
+- **Our texts said things that are not true, or contradicted each other.** Every statement
+  was checked on the live store. Corrected on the front page, in the text without JavaScript,
+  llms.txt, the three public pages and the README:
+  - The demo store has 1,000,000 listings made from 100,000 products. We called them
+    products.
+  - Two pages said that clicks are never sent, and three that stores can push them to their
+    server. All of them now say that the demo sends nothing and a store can choose to.
+  - In a private window, Safari opens the whole store and keeps nothing. We said it searches
+    a short starter list, and the store told visitors to come back in a normal tab.
+  - Search works without internet after a first search and while the page stays open. We
+    promised more.
+  - The quality scores come from a separate list of 5,040 made-up products. Three pages gave
+    them as if they were the demo store's.
+  - The card on the first screen showed made-up products with a made-up speed of 15 ms.
 - **A shop's own product list opens in the store.** Since #255 (15 November 2026) a store
   filled with the documented commands stopped with "wanted path ivf_centroids.f32 is not in
   the signed manifest": the engine asked every list for a file that only the demo's list

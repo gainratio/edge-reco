@@ -4,7 +4,7 @@
 //   MEASURE_RUNS=5 MEASURE_TARGET=https://… pnpm run measure:live
 //
 // Cold run: a brand-new browser profile (no HTTP cache, no OPFS, no service
-// worker), open the landing, click "Launch", wait for the first product cards.
+// worker), open the landing, click the button, wait for the first product cards.
 // Warm run: the same flow in one reused profile after a priming visit, with the
 // browser restarted between runs so nothing is held in memory.
 //
@@ -31,6 +31,8 @@ const OUT = join(
 	"../src/metrics/live-measurement.json",
 );
 const CARD = "main article.card";
+/** The button that opens the store: its name today, and the one before that. */
+const LAUNCH = /^(Try it in the demo store|▶ Launch the live demo)$/;
 const QUERIES = [
 	"wireless bluetooth headphones",
 	"running shoes men",
@@ -78,7 +80,7 @@ function countBytes(context) {
 async function launchAndWait(context) {
 	const page = await context.newPage();
 	await page.goto(TARGET);
-	await page.getByRole("button", { name: /Launch the live demo/ }).click();
+	await page.getByRole("button", { name: LAUNCH }).click();
 	await page.locator(CARD).first().waitFor({ timeout: 180_000 });
 	return page;
 }

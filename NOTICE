@@ -8,7 +8,7 @@ Demo catalog data
 
 The demo products are made from a public 2023 dataset of Amazon listings, plus 720 products written for this project. EdgeReco is not connected with Amazon or with any brand shown.
 
-The demo store ("THE EVERYTHING STORE") ships a signed bundle of 1,000,000 products in 12
+The demo store ("THE EVERYTHING STORE") ships a signed bundle of 1,000,000 listings in 12
 departments at `backend/examples/catalog/`:
 
 - 720 products were written for this project. `backend/scripts/generate_catalog.py` makes
