@@ -13,19 +13,16 @@
 //   PRODUCT_IMAGES_DIR          the static images dir (default: public/images)
 // EDGERECO_IMAGE_MODE=remote skips the check: that bundle has no local cards.
 
-import { createHash } from "node:crypto";
-import {
-	existsSync,
-	mkdtempSync,
-	readFileSync,
-	rmSync,
-	writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
-import { zstdDecompressSync } from "node:zlib";
+
+import {
+	databasesIn,
+	queryDatabase,
+	readManifest,
+	readSigned,
+} from "./signed-catalog.mjs";
 
 const APP_DIR = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -42,91 +39,24 @@ export const PUBLIC_IMAGES_DIR = join(APP_DIR, "public", "images");
 /** Only a plain file name under /images/ counts as a local card. */
 const LOCAL_IMAGE = /^\/images\/([A-Za-z0-9._-]+)$/u;
 
-function readManifest(catalogDir) {
-	const latest = JSON.parse(readFileSync(join(catalogDir, "latest"), "utf8"));
-	const raw = readFileSync(join(catalogDir, "manifest", latest.manifest_hash));
-	return new Map(
-		JSON.parse(raw.toString("utf8")).files.map((f) => [f.path, f]),
-	);
-}
-
-function materialize(catalogDir, entry) {
-	const parts = entry.chunks.map((c) =>
-		zstdDecompressSync(readFileSync(join(catalogDir, "chunk", c.hash))),
-	);
-	const blob = Buffer.concat(parts);
-	const digest = createHash("sha256").update(blob).digest("hex");
-	if (digest !== entry.file_sha256) {
-		throw new Error(`${entry.path} failed its sha256 check`);
-	}
-	return blob;
-}
+/** Every picture in use: how many products have it, and the id of one of them. */
+const PICTURES =
+	"SELECT min(id) AS id, image_url, count(*) AS products FROM products GROUP BY image_url";
 
 function readProducts(catalogDir, manifest) {
-	const jsonlEntry = manifest.get("products.jsonl");
-	if (jsonlEntry !== undefined) {
-		const text = materialize(catalogDir, jsonlEntry).toString("utf8");
-		const rows = text
-			.split("\n")
-			.filter((line) => line.trim())
-			.map((line) => JSON.parse(line));
+	const listed = manifest.get("products.jsonl");
+	if (listed !== undefined) {
+		const lines = readSigned(catalogDir, listed).toString("utf8").split("\n");
+		const rows = lines.filter((line) => line.trim()).map((l) => JSON.parse(l));
 		return { productCount: rows.length, rows };
 	}
-	const sqliteEntry = manifest.get("catalogue.sqlite");
-	if (sqliteEntry !== undefined) {
-		const blob = materialize(catalogDir, sqliteEntry);
-		const tmpRoot = mkdtempSync(join(tmpdir(), "edgereco-pimg-"));
-		const dbPath = join(tmpRoot, "catalogue.sqlite");
-		try {
-			writeFileSync(dbPath, blob);
-			const db = new DatabaseSync(dbPath, { readOnly: true });
-			try {
-				const rows = db
-					.prepare("SELECT id, image_url FROM products ORDER BY rowid ASC")
-					.all();
-				return { productCount: rows.length, rows };
-			} finally {
-				db.close();
-			}
-		} finally {
-			rmSync(tmpRoot, { recursive: true, force: true });
-		}
-	}
-	const shardEntries = [...manifest.entries()]
-		.filter(([path]) => /^shards\/shard_\d+\.sqlite$/u.test(path))
-		.sort(([a], [b]) => a.localeCompare(b));
-	if (shardEntries.length > 0) {
-		const tmpRoot = mkdtempSync(join(tmpdir(), "edgereco-pimg-shards-"));
-		let productCount = 0;
-		const byUrl = new Map();
-		try {
-			for (const [shardPath, shardEntry] of shardEntries) {
-				const blob = materialize(catalogDir, shardEntry);
-				const dbPath = join(tmpRoot, shardPath.replaceAll("/", "_"));
-				writeFileSync(dbPath, blob);
-				const db = new DatabaseSync(dbPath, { readOnly: true });
-				try {
-					const grouped = db
-						.prepare(
-							"SELECT min(id) AS id, image_url, count(*) AS cnt FROM products GROUP BY image_url",
-						)
-						.all();
-					for (const g of grouped) {
-						productCount += Number(g.cnt);
-						if (!byUrl.has(g.image_url)) {
-							byUrl.set(g.image_url, { id: g.id, image_url: g.image_url });
-						}
-					}
-				} finally {
-					db.close();
-				}
-			}
-			return { productCount, rows: [...byUrl.values()] };
-		} finally {
-			rmSync(tmpRoot, { recursive: true, force: true });
-		}
-	}
-	return { productCount: 0, rows: [] };
+	const pictures = databasesIn(manifest).flatMap((entry) =>
+		queryDatabase(catalogDir, entry, PICTURES),
+	);
+	return {
+		productCount: pictures.reduce((sum, { products }) => sum + products, 0),
+		rows: [...new Map(pictures.map((row) => [row.image_url, row])).values()],
+	};
 }
 
 function problemFor(product, manifest, imagesDir) {
