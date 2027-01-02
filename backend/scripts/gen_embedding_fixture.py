@@ -10,8 +10,8 @@ Python sentence-transformers embedding the rest of the pipeline is built on.
 Run from backend/::
 
     .venv/bin/python3 scripts/gen_embedding_fixture.py
-    (cd ../frontend && pnpm exec biome check --write \
-        packages/edgereco-browser/src/engine/__fixtures__/embedding_parity.json)
+    (cd ../frontend/packages/edgereco-browser && pnpm exec biome check --write \
+        src/engine/__fixtures__/embedding_parity.json)
 """
 
 from __future__ import annotations
@@ -29,16 +29,16 @@ FIXTURE = (
 )
 DIM = 384
 
-# Representative of the real query/product surface: short queries, a multi-word
-# query, and a long real product title (truncated by the model's max length).
+# Representative of what gets embedded: short queries, a multi-word query, and the
+# longest name among the products a visitor can browse (NB-00017).
 STRINGS = [
     "polo shirt",
     "men's running shoes",
     "cotton t-shirt",
     "moisture wicking golf polo",
     (
-        "COOFANDY Men's Polo Shirts Short Sleeve Moisture Wicking Golf Shirt "
-        "Fashion Casual Collared T-Shirt"
+        "Brisklane Slim Silicone Phone Case | Fits 6.7-inch Phones | Crystal Clear | "
+        "Wireless Charging Compatible"
     ),
 ]
 

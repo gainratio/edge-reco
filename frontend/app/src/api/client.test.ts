@@ -841,7 +841,7 @@ describe("isIosPlatform", () => {
 	});
 });
 
-describe("bootstrapApp — synchronized 100k OPFS boot and guarded one-time recovery", () => {
+describe("bootstrapApp — synchronized OPFS boot and guarded one-time recovery", () => {
 	afterEach(() => {
 		vi.unstubAllGlobals();
 		__setRuntimeForTests({
@@ -905,7 +905,7 @@ describe("bootstrapApp — synchronized 100k OPFS boot and guarded one-time reco
 		expect(persistentClear).toHaveBeenCalledOnce();
 	});
 
-	it("boots the full 100k bundle directly when OPFS is available and probes canUseOpfs()", async () => {
+	it("boots the full bundle directly when OPFS is available and probes canUseOpfs()", async () => {
 		vi.stubGlobal("navigator", {
 			userAgent:
 				"Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15",

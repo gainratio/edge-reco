@@ -6,32 +6,27 @@ Licensed under the MIT License (see LICENSE).
 Demo catalog data
 ================================================================================
 
-The demo products are made from a public 2023 dataset of Amazon listings, plus 720 products written for this project. EdgeReco is not connected with Amazon or with any brand shown.
+Every product and brand in the demo store is made up. Any match with a real name is by chance.
 
-The demo store ("THE EVERYTHING STORE") ships a signed bundle of 1,000,000 products in 12
-departments at `backend/examples/catalog/`:
+The demo store ("THE EVERYTHING STORE") ships a signed bundle of 1,000,000 products from 573
+brands in 12 departments at `backend/examples/catalog/`. No outside data goes into it.
+`backend/src/edgereco/catalog/synthetic.py` puts each product together from the words in
+`backend/src/edgereco/catalog/synthetic_vocab.json` and gives it a made-up price, rating and
+date. To build and sign the same store with a key of your own, run this in `backend/`:
 
-- 720 products were written for this project. `backend/scripts/generate_catalog.py` makes
-  them from the vocabulary in `backend/src/edgereco/catalog/synthetic_vocab.json`. Their
-  brands, names, text, prices and ratings are invented.
-- The other 999,280 are built from 99,280 listings in milistu/AMAZON-Products-2023 on
-  Hugging Face (https://huggingface.co/datasets/milistu/AMAZON-Products-2023).
-  `backend/scripts/build_1m_catalog.py` copies each listing 10 or 11 times as color, size
-  and pack variants, shortens the names and varies the prices.
+    uv run edgeproc keygen --out /tmp/keys
+    EDGEPROC_ALLOW_MODEL_DOWNLOAD=1 uv run python scripts/build_1m_catalog.py \
+        --key /tmp/keys/private.key --output /tmp/store
 
-The dataset's uploader tagged it MIT, and its page says the data comes from Amazon Reviews
-2023 (https://amazon-reviews-2023.github.io/).
-
-This repository's MIT license covers our code and the 720 products written here. It does
-not claim to cover the listings. The brand and product names in them belong to their owners.
+This repository's MIT license covers the products as well as the code.
 
 Product pictures are generated here (`edgereco.catalog.product_image`): each is an SVG card
 with a Lucide icon for the product's shelf. No product photo is included. The icons are
 credited in the next section.
 
-Category names (for example "Home & Kitchen") are ordinary descriptive shelf names. In the
-720 products written here, technology names such as Bluetooth and USB-C only describe what
-kind of connector or wireless standard an invented product has.
+Category names (for example "Home & Kitchen") are ordinary descriptive shelf names.
+Technology names such as Bluetooth and USB C only describe what kind of connector or
+wireless standard a made-up product has.
 
 ================================================================================
 Product card icons (Lucide)

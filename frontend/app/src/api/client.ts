@@ -711,7 +711,7 @@ function isRecoverableCatalogueStateError(error: unknown): boolean {
 }
 
 /**
- * Boot the canonical 100k SQLite catalogue into OPFS via synchronized chunked
+ * Boot the full SQLite catalogue into OPFS via synchronized chunked
  * streaming. Only when OPFS is genuinely unavailable on WebKit (e.g. Safari
  * Private Browsing or ephemeral Playwright WebKit) does the app boot the small
  * starter bundle in memory so the tab stays within memory bounds.

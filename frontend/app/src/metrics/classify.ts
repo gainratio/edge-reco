@@ -63,7 +63,7 @@ export function classifyResource(
 
 	// 2. Product images.
 	//   a) Local images baked into the signed bundle and served same-origin as
-	//      /images/<id>.svg — static assets, not a backend call. Scoped to the
+	//      /images/<picture>.svg — static assets, not a backend call. Scoped to the
 	//      app's OWN origin so a remote host with an /images/ path can never mask
 	//      a real backend call. Checked before the edge rule so these never count
 	//      even if the bundle is served from the app's own origin.

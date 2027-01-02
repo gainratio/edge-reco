@@ -11,8 +11,8 @@ TS<->Python search parity over the real index.
 Run from backend/, then let Biome settle the JSON formatting::
 
     .venv/bin/python3 scripts/gen_search_fixture.py
-    (cd ../frontend && pnpm exec biome check --write \
-        packages/edgereco-browser/src/engine/__fixtures__/search_parity.json)
+    (cd ../frontend/packages/edgereco-browser && pnpm exec biome check --write \
+        src/engine/__fixtures__/search_parity.json)
 """
 
 from __future__ import annotations

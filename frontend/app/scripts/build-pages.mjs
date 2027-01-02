@@ -52,7 +52,7 @@ export const CATALOG_DELTA_DIR = resolve(
 	"catalog-delta",
 );
 
-/** Small signed starter catalogue rendered before the full 100k upgrade. */
+/** Small signed catalogue for a browser that cannot keep the full one on disk. */
 export const CATALOG_STARTER_DIR = resolve(
 	APP_DIR,
 	"..",

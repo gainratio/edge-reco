@@ -20,9 +20,8 @@ const read = (path: string) => readFileSync(join(repoRoot, path), "utf8");
 
 const PAGES_WITH_THE_STATEMENT = ["NOTICE", "README.md", "docs/USAGE.md"];
 
-/** What these pages kept saying while the bundle shipped products built from real listings. */
-const ALL_INVENTED =
-	/every brand and product|synthetic (products|storefront)|no\s+third-party dataset/i;
+/** What these pages said while the bundle still held products built from real listings. */
+const BUILT_FROM_LISTINGS = /dataset of Amazon listings|amazon-products-2023/i;
 
 describe("every page says the same thing about the demo products", () => {
 	it("the storefront footer shows the statement", () => {
@@ -41,7 +40,7 @@ describe("every page says the same thing about the demo products", () => {
 		"docs/QUICKSTART.md",
 		"frontend/README.md",
 		"frontend/app/src/locales/en/common.json",
-	])("%s does not call every product invented", (path) => {
-		expect(read(path)).not.toMatch(ALL_INVENTED);
+	])("%s does not say that the products come from real listings", (path) => {
+		expect(read(path)).not.toMatch(BUILT_FROM_LISTINGS);
 	});
 });

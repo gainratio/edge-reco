@@ -1,11 +1,11 @@
 // Build guard: refuse to build if any product in the signed catalog lacks its picture.
 //
-// Every product's `image_url` is `/images/<id>.svg`. That card must be (1) signed
-// into the committed bundle and (2) present in public/images, which is what the
-// static origin serves. Lose either and a shopper sees a broken tile while every
-// other check stays green. This reads the product list straight out of the signed
-// bundle (latest -> manifest -> zstd chunks, sha256-checked), so it checks the
-// products that actually ship, not a list someone keeps by hand.
+// Every product's `image_url` is `/images/<picture>.svg`, and the products of a shelf
+// share a few pictures. Each picture must be (1) signed into the committed bundle and
+// (2) present in public/images, which is what the static origin serves. Lose either
+// and a shopper sees a broken tile while every other check stays green. This reads the
+// products straight out of the signed bundle (latest -> manifest -> zstd chunks,
+// sha256-checked), so it checks what actually ships, not a list someone keeps by hand.
 //
 // Runs as part of `prebuild`, so every production build (Pages, CI, the offline
 // e2e lane) fails here first. Paths are env-overridable for tests:
@@ -175,7 +175,7 @@ function main() {
 		process.stderr.write(
 			`!! ${problems.length} of ${productCount} products have no servable picture:\n` +
 				`${problems.map((p) => `   ${p}`).join("\n")}\n` +
-				"!! regenerate with backend/scripts/rebuild_example_bundle.py\n",
+				"!! regenerate with backend/scripts/build_1m_catalog.py\n",
 		);
 		process.exit(1);
 	}

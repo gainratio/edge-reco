@@ -1,6 +1,6 @@
 // Tests for the build guard that refuses to ship a product without its picture.
 //
-// The storefront shows `/images/<id>.svg` for every product. The card is signed
+// The storefront shows `/images/<picture>.svg` for every product. The card is signed
 // into the committed bundle AND served from public/images. If a product loses
 // either copy, the shopper sees a broken tile, and nothing else in the build
 // notices. These tests build tiny bundles in a temp dir to prove each failure is
