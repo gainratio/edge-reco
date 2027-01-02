@@ -20,7 +20,7 @@
 //   /index.html -> 308 /      /faq.html -> 308 /faq    /404.html -> 308 /404
 //   /faq        -> 200 (faq.html)
 //   unknown path -> 404 with the 404.html body
-//   /*           -> the security headers from dist/_headers (incl. the CSP)
+//   any path     -> the headers dist/_headers gives it (the CSP, how long to keep it)
 //
 // Deliberately NOT modelled: the `_worker.js` www->apex redirect (unit-tested in
 // scripts/canonical-worker.test.mjs) and `_redirects` rules (this deployment
@@ -79,31 +79,38 @@ function stripHttpsOnlyDirectives(csp) {
 		.join("; ");
 }
 
-/** The `/*` block of a Cloudflare Pages `_headers` file, as a plain object. */
-export function parseGlobalHeaders(headersText) {
-	const headers = {};
-	let inGlobalBlock = false;
+/** The blocks of a Cloudflare Pages `_headers` file: a path, and the headers it gets. */
+export function parseHeaderBlocks(headersText) {
+	const blocks = [];
 	for (const rawLine of headersText.split("\n")) {
-		const line = rawLine.trimEnd();
-		if (line.trim() === "" || line.trimStart().startsWith("#")) continue;
-		if (!line.startsWith(" ") && !line.startsWith("\t")) {
-			inGlobalBlock = line.trim() === "/*";
+		const line = rawLine.trim();
+		if (line === "" || line.startsWith("#")) continue;
+		if (!/^\s/.test(rawLine)) {
+			blocks.push({ path: line, headers: {} });
 			continue;
 		}
-		if (!inGlobalBlock) continue;
-		const entry = line.trim();
-		if (entry.startsWith("!")) continue; // header REMOVAL directive
-		const colon = entry.indexOf(":");
+		if (line.startsWith("!")) continue; // header REMOVAL directive
+		const colon = line.indexOf(":");
 		if (colon > 0) {
-			const name = entry.slice(0, colon).trim();
-			const value = entry.slice(colon + 1).trim();
-			headers[name] =
+			const name = line.slice(0, colon).trim();
+			const value = line.slice(colon + 1).trim();
+			blocks.at(-1).headers[name] =
 				name.toLowerCase() === "content-security-policy"
 					? stripHttpsOnlyDirectives(value)
 					: value;
 		}
 	}
-	return headers;
+	return blocks;
+}
+
+/** The headers `pathname` gets: a block's path names one file, or ends in `*`. */
+export function headersFor(blocks, pathname) {
+	const matching = blocks.filter(({ path }) =>
+		path.endsWith("*")
+			? pathname.startsWith(path.slice(0, -1))
+			: pathname === path,
+	);
+	return Object.assign({}, ...matching.map(({ headers }) => headers));
 }
 
 /** Resolve a request pathname to a file in `dist`, applying Pages' rules. */
@@ -138,22 +145,29 @@ export function resolvePagesRequest(root, pathname) {
 }
 
 /**
- * Start the harness. Returns `{ url, close }`.
- * @param {{ root: string, port?: number }} options
+ * Start the harness. Returns `{ url, close }`. `instead` holds what to answer, by path, in
+ * place of what `root` holds; a test may change it while the harness runs.
+ * @param {{ root: string, port?: number, instead?: Map<string, Uint8Array> }} options
  */
-export function startPagesServer({ root, port = 0 }) {
-	const globalHeaders = existsSync(join(root, "_headers"))
-		? parseGlobalHeaders(readFileSync(join(root, "_headers"), "utf8"))
-		: {};
+export function startPagesServer({ root, port = 0, instead = new Map() }) {
+	const headerBlocks = existsSync(join(root, "_headers"))
+		? parseHeaderBlocks(readFileSync(join(root, "_headers"), "utf8"))
+		: [];
 	const notFoundBody = existsSync(join(root, "404.html"))
 		? readFileSync(join(root, "404.html"))
 		: Buffer.from("not found");
 
 	const server = createServer((req, res) => {
-		for (const [name, value] of Object.entries(globalHeaders)) {
+		const { pathname } = new URL(req.url, "http://localhost");
+		for (const [name, value] of Object.entries(
+			headersFor(headerBlocks, pathname),
+		)) {
 			res.setHeader(name, value);
 		}
-		const { pathname } = new URL(req.url, "http://localhost");
+		if (instead.has(pathname)) {
+			res.end(instead.get(pathname));
+			return;
+		}
 		const resolved = resolvePagesRequest(root, pathname);
 
 		if (resolved.kind === "redirect") {

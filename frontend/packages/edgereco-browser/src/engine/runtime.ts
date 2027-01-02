@@ -22,6 +22,7 @@ import {
 	EngineClient,
 	EngineWorker,
 	type FetchBytes,
+	type FetchBytesOptions,
 	type FileEntry,
 	fetchBytes,
 	IntegrityError,
@@ -51,7 +52,11 @@ import {
 	verifyRankingProof,
 } from "./rankingProof";
 import { createSearchEngine, type SearchEngine } from "./searchEngine";
-import { openShardedCatalogueStore } from "./shardedCatalogueDb";
+import {
+	assembleChunks,
+	openShardedCatalogueStore,
+} from "./shardedCatalogueDb";
+import { lazyShardWords } from "./shardWords";
 import type { VectorIndexFiles } from "./vectorIndex";
 
 /** The bundle files the in-browser index is assembled from. */
@@ -63,6 +68,8 @@ const PRODUCTS_PATH = "products.jsonl";
 const SQLITE_PATH = "catalogue.sqlite";
 /** Optional multi-shard IVF centroid table (`K * dim` float32). */
 const IVF_CENTROIDS_PATH = "ivf_centroids.f32";
+/** Which shards hold which words; absent on sharded bundles that predate it. */
+const SHARD_WORDS_PATH = "shard_words.bin";
 /** The signed ranking weights; absent on bundles that predate the feature. */
 const RANKING_CONFIG_PATH = "ranking_config.json";
 /** Avow envelope containing EdgeReco's static Assay ranking proof. */
@@ -212,12 +219,12 @@ export interface StreamBundleSqliteChunksOptions {
 async function fetchWithRetry(
 	fetchFn: FetchBytes,
 	url: string,
-	maxBytes: number,
+	options: FetchBytesOptions,
 ): Promise<Uint8Array> {
 	let lastError: unknown;
 	for (let attempt = 1; attempt <= CHUNK_FETCH_ATTEMPTS; attempt += 1) {
 		try {
-			return await fetchFn(url, { maxBytes });
+			return await fetchFn(url, options);
 		} catch (error) {
 			lastError = error;
 			if (!(error instanceof NetworkError) || attempt >= CHUNK_FETCH_ATTEMPTS) {
@@ -226,6 +233,27 @@ async function fetchWithRetry(
 		}
 	}
 	throw lastError;
+}
+
+/**
+ * Fetch a file named by its hash and check it. A browser keeps such a file for a year, a copy
+ * damaged on its way included, so one that fails its check is fetched once more past the
+ * browser's cache, where the new copy takes its place.
+ */
+async function fetchVerified<T>(
+	fetchFn: FetchBytes,
+	url: string,
+	maxBytes: number,
+	verify: (bytes: Uint8Array) => Promise<T>,
+): Promise<T> {
+	try {
+		return await verify(await fetchWithRetry(fetchFn, url, { maxBytes }));
+	} catch (error) {
+		if (error instanceof NetworkError) throw error;
+		return verify(
+			await fetchWithRetry(fetchFn, url, { maxBytes, cache: "reload" }),
+		);
+	}
 }
 
 function parseManifestFiles(
@@ -267,20 +295,20 @@ function loadVerifiedManifestFiles(
 	const key = `${base}|${manifestHash}`;
 	const cached = byKey.get(key);
 	if (cached !== undefined) return cached;
-	const pending = (async () => {
-		const manifestBytes = await fetchWithRetry(
-			fetchFn,
-			`${base}/manifest/${manifestHash}`,
-			MAX_MANIFEST_BYTES,
-		);
-		const actualManifestHash = await sha256Hex(manifestBytes);
-		if (actualManifestHash !== manifestHash) {
-			throw new IntegrityError(
-				`manifest sha256 mismatch: expected ${manifestHash}, got ${actualManifestHash}`,
-			);
-		}
-		return parseManifestFiles(manifestBytes);
-	})();
+	const pending = fetchVerified(
+		fetchFn,
+		`${base}/manifest/${manifestHash}`,
+		MAX_MANIFEST_BYTES,
+		async (manifestBytes) => {
+			const actualManifestHash = await sha256Hex(manifestBytes);
+			if (actualManifestHash !== manifestHash) {
+				throw new IntegrityError(
+					`manifest sha256 mismatch: expected ${manifestHash}, got ${actualManifestHash}`,
+				);
+			}
+			return parseManifestFiles(manifestBytes);
+		},
+	);
 	byKey.set(key, pending);
 	pending.catch(() => {
 		byKey.delete(key);
@@ -363,7 +391,7 @@ async function applyManifestChunkAccounting(
 		const manifestBytes = await fetchWithRetry(
 			fetchFn,
 			`${base}/manifest/${rawResult.manifestHash}`,
-			MAX_MANIFEST_BYTES,
+			{ maxBytes: MAX_MANIFEST_BYTES },
 		);
 		if ((await sha256Hex(manifestBytes)) !== rawResult.manifestHash) {
 			return { result: rawResult, previousChunkBaseUrls };
@@ -463,32 +491,22 @@ async function fetchAndVerifyChunk(
 	fetchFn: FetchBytes,
 	cachedChunkBaseUrls?: ReadonlyMap<string, string>,
 ): Promise<Uint8Array> {
-	const cachedUrl = cachedChunkBaseUrls?.get(ref.hash);
-	const cachedBase =
-		cachedUrl === undefined ? undefined : trimTrailingSlashes(cachedUrl);
-	let compressed: Uint8Array;
-	if (cachedBase !== undefined && cachedBase !== base) {
-		try {
-			compressed = await fetchWithRetry(
-				fetchFn,
-				`${cachedBase}/chunk/${ref.hash}`,
-				MAX_COMPRESSED_CHUNK_BYTES,
-			);
-		} catch {
-			compressed = await fetchWithRetry(
-				fetchFn,
-				`${base}/chunk/${ref.hash}`,
-				MAX_COMPRESSED_CHUNK_BYTES,
-			);
-		}
-	} else {
-		compressed = await fetchWithRetry(
+	const fetchFrom = (from: string): Promise<Uint8Array> =>
+		fetchVerified(
 			fetchFn,
-			`${base}/chunk/${ref.hash}`,
+			`${from}/chunk/${ref.hash}`,
 			MAX_COMPRESSED_CHUNK_BYTES,
+			(compressed) => decompressAndVerify(ref.hash, compressed, ref.size),
 		);
+	const cachedBase = trimTrailingSlashes(
+		cachedChunkBaseUrls?.get(ref.hash) ?? base,
+	);
+	if (cachedBase === base) return fetchFrom(base);
+	try {
+		return await fetchFrom(cachedBase);
+	} catch {
+		return fetchFrom(base);
 	}
-	return decompressAndVerify(ref.hash, compressed, ref.size);
 }
 
 /**
@@ -564,15 +582,23 @@ async function buildShardedSqliteInput(
 	}
 	const copy = new ArrayBuffer(expectedBytes);
 	new Uint8Array(copy).set(centroidsBytes);
+	const chunksOf = (path: string): AsyncIterable<Uint8Array> =>
+		streamOpts !== undefined
+			? streamBundleSqliteChunks({ ...streamOpts, path })
+			: (async function* () {
+					yield await engine.readFile(path);
+				})();
+	const streamed = {
+		readFile: (path: string) => assembleChunks(chunksOf(path)),
+	};
 	return {
 		shardCount,
 		centroids: new Float32Array(copy),
-		shardChunks: (s) =>
-			streamOpts !== undefined
-				? streamBundleSqliteChunks({ ...streamOpts, path: shardBundlePath(s) })
-				: (async function* () {
-						yield await engine.readFile(shardBundlePath(s));
-					})(),
+		shardWords: lazyShardWords(
+			() => readOptionalBundleFile(streamed, SHARD_WORDS_PATH),
+			shardCount,
+		),
+		shardChunks: (s) => chunksOf(shardBundlePath(s)),
 	};
 }
 
@@ -874,7 +900,7 @@ async function readBundleFiles(
  * silently masking a real fault as "older bundle".
  */
 export async function readOptionalBundleFile(
-	engine: EnginePort,
+	engine: Pick<EnginePort, "readFile">,
 	path: string,
 ): Promise<Uint8Array | undefined> {
 	try {

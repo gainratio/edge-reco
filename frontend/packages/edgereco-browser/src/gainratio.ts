@@ -12,6 +12,7 @@ export type {
 	ChunkRef,
 	EngineErrorCode,
 	FetchBytes,
+	FetchBytesOptions,
 	FileEntry,
 	IndexManifest,
 	SyncResult,

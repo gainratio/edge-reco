@@ -247,11 +247,13 @@ def search(
     from edgereco.api.deps import ServiceContainer
     from edgereco.catalog.models import SessionProfile
     from edgereco.reco.reranker import rerank_search
+    from edgereco.reco.word_match import straight_apostrophes
 
     with _coded_model_refusal():
         container = ServiceContainer.from_dirs(cache_dir, index_dir)
-    fused, evidence = _fused_search_results(container, query, k=max(limit * 3, 30))
-    results = rerank_search(fused, SessionProfile(), evidence)
+    typed = straight_apostrophes(query)
+    fused, evidence = _fused_search_results(container, typed, k=max(limit * 3, 30))
+    results = rerank_search(typed, fused, SessionProfile(), evidence)
     if category:
         results = [r for r in results if r.product.category == category]
     _print_search_results(results[:limit], output_json)

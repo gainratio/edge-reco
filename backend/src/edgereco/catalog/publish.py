@@ -49,7 +49,8 @@ from pydantic import BaseModel
 
 from edgereco.catalog.piece_limit import LimitedChunker
 from edgereco.catalog.product_image import ImageMode, localize_catalog
-from edgereco.catalog.sharded_bundle import IVF_CENTROIDS_NAME, SHARDS_SUBDIR
+from edgereco.catalog.shard_words import SHARD_WORDS_NAME, build_shard_words
+from edgereco.catalog.sharded_bundle import IVF_CENTROIDS_NAME, SHARDS_SUBDIR, shard_relpath
 from edgereco.catalog.sqlite_bundle import (
     CATALOGUE_SQLITE_NAME,
     build_catalogue_sqlite,
@@ -344,7 +345,16 @@ def _stage_files(
     _ensure_cooccurrence(staging_dir, require_present=require_feature_files)
     _write_ranking_receipt(staging_dir, private_key_path)
     _maybe_stage_catalogue_sqlite(staging_dir, meta, quantize_int8=sqlite_only)
-    return _read_bundle_files(staging_dir, sqlite_only=sqlite_only)
+    files = _read_bundle_files(staging_dir, sqlite_only=sqlite_only)
+    return _with_shard_words(files, meta.ivf_shards)
+
+
+def _with_shard_words(files: dict[str, bytes], ivf_shards: int | None) -> dict[str, bytes]:
+    """Add the word table, built from the very shards being signed so it can never go stale."""
+    if ivf_shards is None:
+        return files
+    shards = (files[shard_relpath(shard)] for shard in range(ivf_shards))
+    return {**files, SHARD_WORDS_NAME: build_shard_words(shards)}
 
 
 def _maybe_stage_catalogue_sqlite(

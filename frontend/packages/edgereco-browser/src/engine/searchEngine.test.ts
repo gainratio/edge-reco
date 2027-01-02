@@ -8,10 +8,16 @@ import { describe, expect, it } from "vitest";
 import parityFixture from "./__fixtures__/search_parity.json" with {
 	type: "json",
 };
+import type { CatalogueStore, HybridRow } from "./catalogueDb";
+import type { Product } from "./domain";
 import { EMBEDDING_DIM, type Embedder } from "./embedder";
 import { catalogFetch, latestBytes } from "./fixtures";
 import { DEFAULT_RANKING_CONFIG, type RankingConfig } from "./rankingConfig";
-import { __searchVectorForParity, createSearchEngine } from "./searchEngine";
+import {
+	__searchVectorForParity,
+	createSearchEngine,
+	type SearchEngine,
+} from "./searchEngine";
 import type { VectorIndexFiles } from "./vectorIndex";
 
 const acceptVerify: Verify = () => Promise.resolve();
@@ -168,5 +174,107 @@ describe("interactionWeights accessor", () => {
 			"unexpected embedder bug",
 		);
 		await engine.dispose();
+	});
+});
+
+describe("a search", () => {
+	const product = (title: string, category: string): Product => ({
+		id: title,
+		title,
+		description: "",
+		category,
+		subcategories: [],
+		tags: [],
+		brand: "",
+		price: null,
+		currency: "USD",
+		popularity_score: 0,
+		freshness_score: 0,
+		image_url: "",
+		url: "",
+		attributes: {},
+	});
+	const MEANT = [product("Trail Shoe", "Shoes"), product("Wool Sock", "Socks")];
+	const NAMED = [
+		product("Zager Shoe", "Shoes"),
+		product("Zager Sock", "Socks"),
+	];
+
+	/** An engine whose store finds `MEANT` by meaning and `NAMED` by words, and notes each question. */
+	async function engineAsking(asked: string[]): Promise<SearchEngine> {
+		const ranked = (products: ReadonlyArray<Product>): HybridRow[] =>
+			products.map(({ id }, index) => ({
+				id,
+				fused: 1 / (index + 1),
+				lexicalScore: 1,
+				lexicalRank: index + 1,
+				semanticScore: null,
+				semanticRank: null,
+			}));
+		const byId = new Map([...MEANT, ...NAMED].map((item) => [item.id, item]));
+		const store: CatalogueStore = {
+			replace: async () => {},
+			hybrid: async (query) => {
+				asked.push(query);
+				return ranked(MEANT);
+			},
+			findByWords: async (query, _vector, _k, found) => {
+				asked.push(query);
+				expect(found).toEqual(MEANT);
+				return ranked(NAMED);
+			},
+			vectorSearch: async () => [],
+			nearest: async () => [],
+			productsByIds: async () => byId,
+			dispose: async () => {},
+		};
+		const none = new Uint8Array();
+		const meta = { embedding_dim: 2, embedding_count: byId.size };
+		return createSearchEngine(
+			{
+				meta: new TextEncoder().encode(JSON.stringify(meta)),
+				state: none,
+				embeddings: none,
+				products: none,
+				sqliteAlreadyActive: true,
+			},
+			{
+				embed: async (text) => {
+					asked.push(text);
+					return new Float32Array(2);
+				},
+			},
+			undefined,
+			undefined,
+			undefined,
+			async () => store,
+		);
+	}
+
+	it("asks with plain apostrophes, whichever the phone typed, and repeats what was typed", async () => {
+		const asked: string[] = [];
+		const engine = await engineAsking(asked);
+		const { query } = await engine.search("women\u2019s shoe");
+		expect(asked).toEqual(["women's shoe", "women's shoe", "women's shoe"]);
+		expect(query).toBe("women\u2019s shoe");
+	});
+
+	it("shows what its words found above what its meaning found, each in its own order", async () => {
+		const engine = await engineAsking([]);
+		const { results, total } = await engine.search("zager");
+		expect(results.map((result) => result.product)).toEqual([
+			...NAMED,
+			...MEANT,
+		]);
+		expect(total).toBe(4);
+	});
+
+	it("keeps both to the category asked for", async () => {
+		const engine = await engineAsking([]);
+		const { results } = await engine.search("zager", { category: "Socks" });
+		expect(results.map((result) => result.product.title)).toEqual([
+			"Zager Sock",
+			"Wool Sock",
+		]);
 	});
 });
