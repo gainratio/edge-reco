@@ -4,9 +4,10 @@ Every product is assembled from committed vocabulary (``synthetic_vocab.json``):
 invented brands, product names, details and feature sentences written for this repo,
 placed on plain descriptive category paths. No external data, no network, no model calls.
 
-The store has 100,000 products. The first 720 sit on the vocabulary's ``leaves``: they
+The store has 1,000,000 products. The first 720 sit on the vocabulary's ``leaves``: they
 came first and are kept exactly as they were. The rest are dealt out evenly over its
-``shelves``. Colors, sizes and packs are added later, when the bundle is built.
+``shelves``. Any two of those differ in brand, name, kind or detail. A color, size or
+flavor ends each name, and is never the only difference.
 
 Determinism does not depend on ``random``: every choice is a SHA-256 of
 ``(seed, product key, field)``, so the same seed yields byte-identical output on any
@@ -31,8 +32,8 @@ from pydantic import BaseModel, ConfigDict
 from edgereco.catalog.preprocessor import BREADCRUMB_SEP
 
 DEFAULT_SEED: Final = 20260926
-#: Products in the store, before colors, sizes and packs.
-STORE_PRODUCTS: Final = 100_000
+#: Products in the store.
+STORE_PRODUCTS: Final = 1_000_000
 #: How many of them ``examples/source/catalog.csv`` holds, for the tests and the browser
 #: engine's small bundle: the first 720, then twelve from each of the 360 shelves.
 SAMPLE_PRODUCTS: Final = 5_040
@@ -59,8 +60,6 @@ FRESH_DAYS: Final = (7305, 8644)
 TITLE_SEP: Final = " | "
 #: Brands a leaf draws from: a small window of the category's pool.
 BRANDS_PER_LEAF: Final = 3
-#: Brands on one shelf: about 23 products each, so no shelf looks like one maker's.
-BRANDS_PER_SHELF: Final = 12
 #: Stepping by this share of a cycle spreads any run of steps evenly around it.
 GOLDEN_RATIO: Final = 0.618034
 
@@ -90,7 +89,7 @@ class Shelf(_Place):
     """A shelf of the products after them.
 
     The first of the two ``details`` lists kinds from cheapest to dearest, so it also sets
-    the price. ``options`` names the set of colors, sizes or packs its products come in.
+    the price. ``options`` names the set of colors, sizes or flavors that ends the names.
     """
 
     options: str
@@ -149,7 +148,7 @@ class _Item(NamedTuple):
     shelf: _Place
     brand: str
     title: str
-    price: str
+    price: float
 
 
 def load_vocab() -> Vocab:
@@ -173,11 +172,6 @@ def _ordered(options: Sequence[str], seed: int, *key: object) -> list[str]:
     return sorted(options, key=lambda item: _unit(seed, *key, item))
 
 
-def _window(pool: Sequence[str], start: int, size: int) -> list[str]:
-    """``size`` neighbours from ``pool``, going round its end."""
-    return [pool[(start + k) % len(pool)] for k in range(size)]
-
-
 def _leaf_brand(slot: _Slot, seed: int) -> str:
     """A brand from the window that belongs to this product's AISLE (first subcategory).
 
@@ -188,7 +182,8 @@ def _leaf_brand(slot: _Slot, seed: int) -> str:
     category, leaf_index, ordinal = slot
     aisles = list(dict.fromkeys(leaf.path[0] for leaf in category.leaves))
     start = aisles.index(category.leaves[leaf_index].path[0]) * BRANDS_PER_LEAF
-    window = _window(category.brands, start, BRANDS_PER_LEAF)
+    pool = category.brands
+    window = [pool[(start + k) % len(pool)] for k in range(BRANDS_PER_LEAF)]
     return _pick(window, seed, category.name, leaf_index, ordinal, "brand")
 
 
@@ -237,13 +232,6 @@ def _leaf_items(vocab: Vocab, seed: int) -> Iterator[_Item]:
         yield _Item(key, slot.category, leaf, _leaf_brand(slot, seed), title, price)
 
 
-def _shelf_brands(category: Category, index: int) -> list[str]:
-    """The brands on one shelf. Neighbouring shelves share most of theirs, so a shopper who
-    likes a brand is shown related products and not ones from across the department."""
-    pool = category.shelf_brands
-    return _window(pool, index * len(pool) // len(category.shelves), BRANDS_PER_SHELF)
-
-
 def _stride(ways: int) -> int:
     """A step that shares no factor with ``ways``, so that stepping round them lands on
     every one before it comes back to the first."""
@@ -265,24 +253,25 @@ def _combination(
     return words
 
 
-def _shelf_item(category: Category, index: int, ordinal: int, seed: int) -> _Item:
-    """One product of a shelf: a brand, a name, a kind that sets the price, and one more detail."""
-    shelf = category.shelves[index]
+def _shelf_item(vocab: Vocab, category: Category, shelf: Shelf, ordinal: int, seed: int) -> _Item:
+    """One product of a shelf: "Acme Mug | 12 oz | Leakproof Lid | Navy"."""
     place, (kinds, extras) = (category.name, *shelf.path), shelf.details
-    groups = (_shelf_brands(category, index), shelf.names, kinds, extras)
+    groups = (category.shelf_brands, shelf.names, kinds, extras)
     brand, name, kind, extra = _combination(groups, ordinal, seed, place)
-    key = (*place, ordinal)
+    key, options = (*place, ordinal), vocab.options[shelf.options]
+    option = _pick(tuple(options), seed, *key, "option")
     share = (kinds.index(kind) + _unit(seed, *key, "price")) / len(kinds)
-    title = TITLE_SEP.join((f"{brand} {name}", kind, extra))
-    return _Item(key, category, shelf, brand, title, _price(shelf.price, share))
+    price = _ending_in_99(_price(shelf.price, share) * options[option])
+    title = TITLE_SEP.join((f"{brand} {name}", kind, extra, option))
+    return _Item(key, category, shelf, brand, title, price)
 
 
 def _shelf_items(vocab: Vocab, seed: int) -> Iterator[_Item]:
     """One product from each shelf in turn, so even a short run covers the whole store."""
     for ordinal in count():
         for category in vocab.categories:
-            for index in range(len(category.shelves)):
-                yield _shelf_item(category, index, ordinal, seed)
+            for shelf in category.shelves:
+                yield _shelf_item(vocab, category, shelf, ordinal, seed)
 
 
 def _about(item: _Item, seed: int) -> str:
@@ -291,10 +280,15 @@ def _about(item: _Item, seed: int) -> str:
     return " ".join([*chosen, generic])
 
 
-def _price(bounds: tuple[float, float], share: float) -> str:
-    """A price that far along the shelf's range, ending in .99 like a real store."""
+def _ending_in_99(price: float) -> float:
+    """Just under the next whole dollar, like a real store's price tags."""
+    return int(price) + 0.99
+
+
+def _price(bounds: tuple[float, float], share: float) -> float:
+    """A price that far along the shelf's range."""
     low, high = bounds
-    return f"{max(low, min(high, int(low + share * (high - low)) + 0.99)):.2f}"
+    return max(low, min(high, _ending_in_99(low + share * (high - low))))
 
 
 def _stars(seed: int, *key: object) -> str:
@@ -316,7 +310,7 @@ def _row(item: _Item, seed: int, number: int) -> CatalogRow:
         about_item=_about(item, seed),
         breadcrumbs=BREADCRUMB_JOIN.join([item.category.name, *item.shelf.path]),
         brand_name=item.brand,
-        price_value=item.price,
+        price_value=f"{item.price:.2f}",
         rating_stars=_stars(seed, *item.key),
         rating_count=_ratings(seed, *item.key),
         recent_purchases=str(low + int(_unit(seed, *item.key, "fresh") * (high - low))),

@@ -785,7 +785,7 @@
 				{
 					"path": ["Baby", "Clothing", "Bodysuits"],
 					"icon": "baby", "price": [9.99, 29.99], "options": "baby sizes",
-					"names": ["Baby Bodysuits", "Baby Short Sleeve Bodysuits", "Baby Long Sleeve Bodysuits", "Organic Cotton Baby Bodysuits", "Baby Snap Bodysuits"],
+					"names": ["Baby Bodysuits", "Baby Short Sleeve Bodysuits", "Baby Long Sleeve Bodysuits", "Organic Cotton Baby Bodysuits", "Baby Snap Bodysuits", "Baby Sleeveless Bodysuits"],
 					"details": [
 						["3-Pack", "4-Pack", "5-Pack", "6-Pack"],
 						["Stripes", "Animal Prints", "Solid Colors", "Florals", "Woodland Print"]
@@ -830,7 +830,7 @@
 					"names": ["Men's Fleece Hoodie", "Men's Pullover Sweatshirt", "Men's Zip Up Hoodie", "Women's Fleece Hoodie", "Women's Oversized Sweatshirt", "Women's Half Zip Pullover"],
 					"details": [
 						["Soft Knit", "Midweight", "Brushed Fleece", "Heavyweight", "Sherpa Lined"],
-						["Regular Fit", "Relaxed Fit", "Ribbed Cuffs", "Big and Tall", "Thumb Holes"]
+						["Regular Fit", "Relaxed Fit", "Ribbed Cuffs", "Hidden Pocket", "Thumb Holes"]
 					],
 					"features": [
 						"WARM WITHOUT BULK: Brushed fleece inside holds heat and stays soft.",
@@ -844,7 +844,7 @@
 					"names": ["Women's Walking Sneakers", "Women's Slip On Sneakers", "Women's Platform Sneakers", "Men's Walking Sneakers", "Men's Casual Sneakers", "Men's Slip On Sneakers"],
 					"details": [
 						["Lightweight", "Flexible Sole", "Cushioned Sole", "Memory Foam", "Arch Support"],
-						["Wide Fit", "Machine Washable", "Breathable Mesh", "All-Day Comfort", "Non-Slip"]
+						["Padded Collar", "Machine Washable", "Breathable Mesh", "All-Day Comfort", "Non-Slip"]
 					],
 					"features": [
 						"ON YOUR FEET ALL DAY: Soft cushioning takes the sting out of walking on hard floors.",
@@ -855,10 +855,10 @@
 				{
 					"path": ["Shoes", "Running Shoes"],
 					"icon": "sport-shoe", "price": [39.99, 129.99], "options": "sport colors",
-					"names": ["Men's Running Shoes", "Women's Running Shoes", "Men's Trail Running Shoes", "Women's Trail Running Shoes", "Kids' Running Shoes", "Wide Running Shoes"],
+					"names": ["Men's Running Shoes", "Women's Running Shoes", "Men's Trail Running Shoes", "Women's Trail Running Shoes", "Kids' Running Shoes", "Road Running Shoes"],
 					"details": [
 						["Lightweight", "Breathable Mesh", "Cushioned", "Stability Support", "Long Distance"],
-						["Neutral Fit", "Reflective Heel", "Heel Cushion", "Rubber Outsole", "Removable Insole"]
+						["Padded Tongue", "Reflective Heel", "Heel Cushion", "Rubber Outsole", "Removable Insole"]
 					],
 					"features": [
 						"SMOOTH MILES: Springy foam gives back a little with every step.",
@@ -871,7 +871,7 @@
 					"icon": "mountain", "price": [59.99, 169.99], "options": "leather colors",
 					"names": ["Men's Waterproof Hiking Boots", "Women's Waterproof Hiking Boots", "Men's Hiking Boots", "Women's Hiking Boots", "Kids' Hiking Boots", "Lightweight Hiking Boots"],
 					"details": [
-						["Mid Height", "Ankle Support", "Wide Fit", "Seam-Sealed", "Leather Upper"],
+						["Mid Height", "Ankle Support", "Speed Lacing", "Seam-Sealed", "Leather Upper"],
 						["Lug Outsole", "Padded Collar", "Toe Guard", "Cushioned Insole", "Breathable Lining"]
 					],
 					"features": [
@@ -900,7 +900,7 @@
 					"names": ["Men's Oxford Dress Shoes", "Men's Leather Loafers", "Women's Pumps", "Women's Ballet Flats", "Men's Chelsea Boots"],
 					"details": [
 						["Cushioned Insole", "Flexible Sole", "Non-Slip", "Genuine Leather", "Hand Finished"],
-						["Wide Fit", "Almond Toe", "All-Day Comfort", "Lightweight", "Scuff Resistant"]
+						["Padded Collar", "Almond Toe", "All-Day Comfort", "Lightweight", "Scuff Resistant"]
 					],
 					"features": [
 						"POLISHED LOOK: Clean stitching suits a wedding, an interview or the office.",
@@ -914,7 +914,7 @@
 					"names": ["Women's Memory Foam Slippers", "Men's Memory Foam Slippers", "Women's Fuzzy Slippers", "Men's Moccasin Slippers", "House Slippers"],
 					"details": [
 						["Slip On", "Cozy Lining", "Hard Sole", "Arch Support", "Sherpa Lined"],
-						["Indoor and Outdoor", "Non-Slip Sole", "Machine Washable", "Wide Fit", "Closed Back"]
+						["Indoor and Outdoor", "Non-Slip Sole", "Machine Washable", "Plush Collar", "Closed Back"]
 					],
 					"features": [
 						"WARM AND SOFT: The lining wraps your feet on cold floors.",
@@ -942,7 +942,7 @@
 					"names": ["Women's Summer Dress", "Women's Cotton Summer Dress", "Women's Maxi Dress", "Women's Wrap Dress", "Women's Midi Dress", "Women's T Shirt Dress"],
 					"details": [
 						["Short Sleeve", "Sleeveless", "With Pockets", "Adjustable Straps", "Tiered Skirt"],
-						["Lightweight", "Relaxed Fit", "Plus Size", "Breathable Cotton", "Flowy"]
+						["Lightweight", "Relaxed Fit", "Fully Lined", "Breathable Cotton", "Flowy"]
 					],
 					"features": [
 						"COOL ON HOT DAYS: Airy cotton moves with every breeze.",
@@ -955,8 +955,8 @@
 					"icon": "tag", "price": [24.99, 79.99], "options": "denim washes",
 					"names": ["Women's High Waisted Jeans", "Women's Skinny Jeans", "Women's Straight Leg Jeans", "Men's Straight Leg Jeans", "Men's Slim Fit Jeans", "Men's Relaxed Fit Jeans"],
 					"details": [
-						["Classic Five Pocket", "Short Length", "Regular Length", "Long Length", "Selvedge Hem"],
-						["Stretch Denim", "Comfort Waistband", "Soft Feel", "Tall Sizes", "Lightly Distressed"]
+						["Classic Five Pocket", "Zip Fly", "Button Fly", "Raw Hem", "Selvedge Hem"],
+						["Stretch Denim", "Comfort Waistband", "Soft Feel", "Fade Resistant", "Lightly Distressed"]
 					],
 					"features": [
 						"ROOM TO MOVE: A little stretch keeps the denim comfortable when you sit or bend.",
@@ -970,7 +970,7 @@
 					"names": ["High Waisted Leggings", "Yoga Leggings with Pockets", "Workout Leggings", "Fleece Lined Leggings", "Capri Leggings"],
 					"details": [
 						["Buttery Soft", "Brushed Fabric", "Seamless", "Tummy Control", "Compression Fit"],
-						["Squat Proof", "4-Way Stretch", "Moisture Wicking", "Plus Size", "Wide Waistband"]
+						["Squat Proof", "4-Way Stretch", "Moisture Wicking", "No Front Seam", "Wide Waistband"]
 					],
 					"features": [
 						"STAYS UP: The wide waistband does not roll when you bend.",
@@ -984,7 +984,7 @@
 					"names": ["Women's Cardigan Sweater", "Women's Turtleneck Sweater", "Women's Oversized Sweater", "Men's Crewneck Sweater", "Men's Quarter Zip Sweater"],
 					"details": [
 						["Lightweight Knit", "Soft Acrylic", "Cotton Blend", "Chunky Knit", "Cashmere Blend"],
-						["Ribbed Hem", "Relaxed Fit", "Long Sleeve", "Plus Size", "Not Itchy"]
+						["Ribbed Hem", "Relaxed Fit", "Long Sleeve", "Machine Washable", "Not Itchy"]
 					],
 					"features": [
 						"SOFT, NOT SCRATCHY: A smooth yarn you can wear right on the skin.",
@@ -998,7 +998,7 @@
 					"names": ["Women's Rain Jacket", "Men's Rain Jacket", "Women's Puffer Jacket", "Men's Puffer Jacket", "Women's Winter Coat", "Men's Winter Coat"],
 					"details": [
 						["Packable", "Windproof", "Water Resistant", "Insulated", "Seam-Sealed"],
-						["With Hood", "Zip Pockets", "Adjustable Cuffs", "Relaxed Fit", "Big and Tall"]
+						["With Hood", "Zip Pockets", "Adjustable Cuffs", "Relaxed Fit", "Chin Guard"]
 					],
 					"features": [
 						"READY FOR WEATHER: Keeps wind and wet off on the walk to work.",
@@ -1012,7 +1012,7 @@
 					"names": ["Women's Pajama Set", "Women's Satin Pajama Set", "Men's Pajama Set", "Women's Short Sleeve Pajamas", "Men's Flannel Pajama Set"],
 					"details": [
 						["Button Front", "Lined Collar", "Piped Trim", "Two Piece", "Three Piece"],
-						["With Pockets", "Elastic Waist", "Relaxed Fit", "Plus Size", "Tagless"]
+						["With Pockets", "Elastic Waist", "Relaxed Fit", "Wrinkle Resistant", "Tagless"]
 					],
 					"features": [
 						"SLEEP BETTER: Loose, soft and quiet when you turn over.",
@@ -1040,7 +1040,7 @@
 					"names": ["Padded Sports Bra", "Racerback Sports Bra", "Longline Sports Bra", "Zip Front Sports Bra", "Strappy Sports Bra"],
 					"details": [
 						["Light Support", "Medium Support", "High Support", "Maximum Support"],
-						["Removable Pads", "Wide Straps", "Moisture Wicking", "Plus Size", "Wireless"]
+						["Removable Pads", "Wide Straps", "Moisture Wicking", "Mesh Back", "Wireless", "Adjustable Straps"]
 					],
 					"features": [
 						"LESS BOUNCE: Firm support for runs, jumps and quick turns.",
@@ -1067,8 +1067,8 @@
 					"icon": "sparkles", "price": [9.99, 59.99], "options": "jewelry finishes",
 					"names": ["Stud Earrings", "Hoop Earrings", "Drop Earrings", "Huggie Earrings", "Pearl Earrings"],
 					"details": [
-						["Lightweight", "Hypoallergenic", "Cubic Zirconia", "Secure Backs", "Gift Box Included"],
-						["Small", "Medium", "Large", "Dainty Design", "Sensitive Ears"]
+						["Lightweight", "Hypoallergenic", "Cubic Zirconia", "Hand Polished", "Gift Box Included"],
+						["Dainty Design", "Sensitive Ears", "Secure Backs", "Twisted Design", "Everyday Wear"]
 					],
 					"features": [
 						"LIGHT ON THE EAR: You can wear them all day and forget they are there.",
@@ -1123,7 +1123,7 @@
 					"icon": "handbag", "price": [24.99, 99.99], "options": "leather colors",
 					"names": ["Crossbody Bag", "Leather Tote Bag", "Shoulder Bag", "Canvas Tote Bag", "Mini Backpack Purse"],
 					"details": [
-						["Zip Closure", "Inner Pockets", "Adjustable Strap", "Outside Pocket", "Gold Tone Hardware"],
+						["Zip Closure", "Inner Pockets", "Adjustable Strap", "Outside Pocket", "Metal Hardware"],
 						["Lightweight", "Water Resistant", "Everyday Carry", "Roomy", "Anti-Theft Pocket"]
 					],
 					"features": [
@@ -1166,7 +1166,7 @@
 					"names": ["Baseball Cap", "Winter Beanie", "Wide Brim Sun Hat", "Bucket Hat", "Trucker Hat"],
 					"details": [
 						["Cotton Blend", "Lightweight", "Soft Lining", "Packable", "Embroidered"],
-						["Unisex", "One Size Fits Most", "Breathable", "Washable", "Classic Fit"]
+						["Unisex", "Sweat Resistant", "Breathable", "Washable", "Adjustable"]
 					],
 					"features": [
 						"GOOD FIT: Adjusts to most heads without a tight band.",
@@ -1180,7 +1180,7 @@
 					"names": ["Women's One Piece Swimsuit", "Women's Bikini Set", "Men's Swim Trunks", "Girls' Swimsuit", "Boys' Swim Trunks"],
 					"details": [
 						["Quick Dry", "Soft Lining", "Chlorine Resistant", "UPF 50 Protection", "Recycled Fabric"],
-						["Stretch Fit", "Lightweight", "Fade Resistant", "Comfort Seams", "Pool and Beach"]
+						["Four-Way Stretch", "Lightweight", "Fade Resistant", "Comfort Seams", "Pool and Beach"]
 					],
 					"features": [
 						"DRIES FAST: From the water to lunch without a change.",
@@ -1939,7 +1939,7 @@
 					"icon": "moon", "price": [9.99, 59.99], "options": "pack sizes",
 					"names": ["Anti Snoring Nose Vents", "Anti Snore Mouth Guard", "Anti Snoring Chin Strap", "Nasal Strips", "Snoring Relief Mouthpiece"],
 					"details": [
-						["Small", "Medium", "Large", "Assorted Sizes", "Adjustable"],
+						["Starter Kit", "Everyday Use", "Extra Hold", "Travel Kit", "Complete Kit"],
 						["With Travel Case", "Gentle on Skin", "Drug Free", "Comfort Fit", "Easy to Use"]
 					],
 					"features": [
@@ -1979,7 +1979,7 @@
 				{
 					"path": ["Oral Care", "Toothpaste"],
 					"icon": "toothbrush", "price": [3.99, 19.99], "options": "pack sizes",
-					"names": ["Whitening Toothpaste", "Sensitive Teeth Toothpaste", "Purple Whitening Toothpaste", "Charcoal Toothpaste", "Kids Toothpaste"],
+					"names": ["Whitening Toothpaste", "Sensitive Teeth Toothpaste", "Gum Care Toothpaste", "Charcoal Toothpaste", "Kids Toothpaste"],
 					"details": [
 						["3.5 oz", "4 oz", "5 oz", "6 oz"],
 						["Mint", "Spearmint", "Cinnamon", "Fluoride Free", "Enamel Care"]
@@ -2010,7 +2010,7 @@
 					"names": ["Blue Light Reading Glasses", "Women's Reading Glasses", "Men's Reading Glasses", "Computer Reading Glasses", "Foldable Reading Glasses"],
 					"details": [
 						["Spring Hinges", "Anti-Glare", "Lightweight Frame", "3-Pack", "5-Pack"],
-						["Tortoise Frames", "Black Frames", "Clear Frames", "Round Frames", "With Soft Pouch"]
+						["Round Frames", "Square Frames", "Metal Frames", "Thin Frames", "With Soft Pouch"]
 					],
 					"features": [
 						"READ WITHOUT SQUINTING: Crisp print on menus, labels and phones.",
@@ -2079,7 +2079,7 @@
 					"icon": "thermometer-snowflake", "price": [9.99, 59.99], "options": "home colors",
 					"names": ["Heating Pad", "Electric Heating Pad", "Gel Ice Pack", "Neck Heating Pad", "Hot and Cold Pack"],
 					"details": [
-						["Small", "Medium", "Large", "Extra Large", "Full Back"],
+						["6 x 10 in", "11 x 14 in", "12 x 15 in", "12 x 24 in", "20 x 24 in"],
 						["Soft Cover", "With Straps", "Machine Washable Cover", "Stays Flexible", "Comfort Fit"]
 					],
 					"features": [
@@ -2093,7 +2093,7 @@
 					"icon": "heart-pulse", "price": [19.99, 79.99], "options": "device colors",
 					"names": ["Blood Pressure Monitor", "Blood Pressure Cuff", "Automatic Blood Pressure Monitor", "Upper Arm Blood Pressure Monitor", "Bluetooth Blood Pressure Monitor"],
 					"details": [
-						["Standard Cuff", "Large Cuff", "Extra Large Cuff", "2 Users", "With Carry Case"],
+						["Standard Cuff", "Large Cuff", "2 Users", "With Carry Case", "With Power Adapter"],
 						["Large Display", "Irregular Heartbeat Alert", "240 Reading Memory", "Batteries Included", "Voice Readout"]
 					],
 					"features": [
@@ -2192,7 +2192,7 @@
 					"names": ["Body Wash", "Moisturizing Body Wash", "Men's Body Wash", "Foaming Body Wash", "Exfoliating Body Scrub"],
 					"details": [
 						["8 oz", "12 oz", "18 oz", "24 oz", "32 oz"],
-						["Shea Butter", "Oatmeal", "Aloe", "Sensitive Skin", "Charcoal"]
+						["Shea Butter", "Oatmeal", "Aloe", "Sensitive Skin", "Vitamin E"]
 					],
 					"features": [
 						"RICH LATHER: A little goes a long way.",
@@ -2317,7 +2317,7 @@
 					"icon": "bone", "price": [11.99, 49.99], "options": "gear colors",
 					"names": ["Knee Brace", "Back Brace", "Ankle Brace", "Wrist Brace", "Posture Corrector"],
 					"details": [
-						["Small", "Medium", "Large", "X-Large", "2X-Large"],
+						["Light Support", "Moderate Support", "Firm Support", "Maximum Support", "2-Pack"],
 						["Adjustable Straps", "Breathable", "Side Stabilizers", "Fits Under Clothes", "Machine Washable"]
 					],
 					"features": [
@@ -2734,7 +2734,7 @@
 					"names": ["Bed Sheet Set", "Cotton Sheet Set", "Cooling Sheet Set", "Microfiber Sheet Set", "Linen Blend Sheet Set"],
 					"details": [
 						["3-Piece", "4-Piece", "6-Piece", "Deep Pocket", "Extra Deep Pocket"],
-						["White", "Light Gray", "Navy", "Sage", "Cream"]
+						["Extra Soft", "Wrinkle Resistant", "Breathable", "Pilling Resistant", "Hotel Style"]
 					],
 					"features": [
 						"SLEEP COOL: Breathes so you do not wake up warm.",
@@ -2748,7 +2748,7 @@
 					"names": ["Comforter Set", "Down Alternative Comforter", "Duvet Cover Set", "Quilt Set", "Bed in a Bag Set"],
 					"details": [
 						["2-Piece", "3-Piece", "5-Piece", "7-Piece", "8-Piece"],
-						["White", "Gray", "Navy", "Sage Green", "Dusty Pink"]
+						["All Season", "Extra Warm", "Reversible", "Machine Washable", "Lightweight"]
 					],
 					"features": [
 						"ALL SEASON WARMTH: Light in summer and enough in winter.",
@@ -2762,7 +2762,7 @@
 					"names": ["Bed Pillows", "Memory Foam Pillow", "Cooling Pillow", "Side Sleeper Pillow", "Down Alternative Pillow"],
 					"details": [
 						["Single", "2-Pack", "4-Pack", "Adjustable Loft", "With Cooling Cover"],
-						["Soft", "Medium", "Firm", "Washable Cover", "Hypoallergenic"]
+						["Soft", "Medium Firm", "Firm", "Washable Cover", "Hypoallergenic"]
 					],
 					"features": [
 						"WAKE UP WITHOUT A STIFF NECK: Keeps your head level with your back.",
@@ -2832,7 +2832,7 @@
 					"names": ["Area Rug", "Washable Rug", "Shag Rug", "Boho Area Rug", "Vintage Style Rug"],
 					"details": [
 						["Soft Touch", "Easy Clean", "Fade Resistant", "Thick Pad", "Hand Finished"],
-						["Non-Slip Backing", "Stain Resistant", "Ivory and Gray", "Blue and Cream", "Pet Friendly"]
+						["Non-Slip Backing", "Stain Resistant", "Geometric Pattern", "Floral Pattern", "Pet Friendly"]
 					],
 					"features": [
 						"PULLS THE ROOM TOGETHER: Soft underfoot and easy on the eyes.",
@@ -3164,7 +3164,7 @@
 					"names": ["Address Labels", "Shipping Labels", "Name Labels", "File Folder Labels", "Jar Labels"],
 					"details": [
 						["100 Labels", "300 Labels", "500 Labels", "1000 Labels", "2000 Labels"],
-						["White", "Kraft Brown", "Clear", "Water Resistant", "Removable"]
+						["Permanent", "Removable", "Water Resistant", "Matte", "Glossy"]
 					],
 					"features": [
 						"STICKS AND STAYS: Holds on cardboard, plastic and glass.",
@@ -4260,7 +4260,7 @@
 					"icon": "dog", "price": [24.99, 129.99], "options": "home colors",
 					"names": ["Dog Bed", "Orthopedic Dog Bed", "Calming Dog Bed", "Washable Dog Bed", "Elevated Dog Bed"],
 					"details": [
-						["Small", "Medium", "Large", "X-Large", "XX-Large"],
+						["24 inch", "30 inch", "36 inch", "42 inch", "48 inch"],
 						["Removable Cover", "Waterproof", "Non-Slip Bottom", "Chew Resistant", "Cooling Fabric"]
 					],
 					"features": [
@@ -4274,7 +4274,7 @@
 					"icon": "dog", "price": [12.99, 49.99], "options": "gear colors",
 					"names": ["Dog Harness", "No Pull Dog Harness", "Service Dog Harness", "Puppy Harness", "Everyday Dog Harness"],
 					"details": [
-						["X-Small", "Small", "Medium", "Large", "X-Large"],
+						["One Leash Ring", "Two Leash Rings", "With ID Window", "With Seat Belt Strap", "With Matching Leash"],
 						["Reflective Stitching", "Front Clip", "Padded Chest", "With Handle", "Breathable Mesh"]
 					],
 					"features": [
@@ -4288,7 +4288,7 @@
 					"icon": "bone", "price": [6.99, 29.99], "options": "pet treat flavors",
 					"names": ["Dog Chew Toy", "Indestructible Dog Toy", "Tough Dog Bone", "Dog Chew Bone", "Dog Chew Stick"],
 					"details": [
-						["Small Dogs", "Medium Dogs", "Large Dogs", "Extra Large Dogs", "3-Pack"],
+						["4 inch", "6 inch", "8 inch", "2-Pack", "3-Pack"],
 						["Natural Rubber", "Tough Nylon", "Cleans Teeth", "Long Lasting", "Textured"]
 					],
 					"features": [
@@ -4400,7 +4400,7 @@
 					"icon": "dog", "price": [6.99, 34.99], "options": "gear colors",
 					"names": ["Dog Collar", "Reflective Dog Collar", "Leather Dog Collar", "LED Dog Collar", "Martingale Dog Collar"],
 					"details": [
-						["X-Small", "Small", "Medium", "Large", "X-Large"],
+						["5/8 inch Wide", "3/4 inch Wide", "1 inch Wide", "1.5 inch Wide", "2 inch Wide"],
 						["Quick Release Buckle", "Soft Padding", "With Name Tag", "Adjustable", "Strong Leash Ring"]
 					],
 					"features": [
@@ -4512,7 +4512,7 @@
 					"icon": "box", "price": [16.99, 149.99], "options": "home colors",
 					"names": ["Cat Litter Box", "Covered Litter Box", "Enclosed Litter Box", "Hooded Litter Box", "Top Entry Litter Box"],
 					"details": [
-						["Medium", "Large", "X-Large", "Jumbo", "With Sifting Tray"],
+						["18 inch", "20 inch", "22 inch", "24 inch", "With Sifting Tray"],
 						["With Scoop", "High Sides", "Odor Filter", "Easy to Clean", "With Mat"]
 					],
 					"features": [
@@ -4540,7 +4540,7 @@
 					"icon": "luggage", "price": [19.99, 89.99], "options": "gear colors",
 					"names": ["Cat Carrier", "Dog Carrier", "Pet Travel Carrier", "Soft Sided Pet Carrier", "Pet Carrier Backpack"],
 					"details": [
-						["Small", "Medium", "Large", "Expandable", "With Wheels"],
+						["Holds 10 lb", "Holds 15 lb", "Holds 20 lb", "Expandable", "With Wheels"],
 						["Mesh Windows", "Washable Pad", "Shoulder Strap", "Locking Zippers", "Two Openings"]
 					],
 					"features": [
@@ -4554,7 +4554,7 @@
 					"icon": "cloud-snow", "price": [12.99, 49.99], "options": "gear colors",
 					"names": ["Dog Coat", "Dog Winter Jacket", "Dog Raincoat", "Dog Sweater", "Dog Fleece Vest"],
 					"details": [
-						["X-Small", "Small", "Medium", "Large", "X-Large"],
+						["Lightweight", "Midweight", "Warm Lined", "Extra Warm", "Double Layer"],
 						["Reflective", "With Leash Hole", "Easy On", "Machine Washable", "Soft Lining"]
 					],
 					"features": [
@@ -4568,7 +4568,7 @@
 					"icon": "brush", "price": [7.99, 34.99], "options": "device colors",
 					"names": ["Dog Brush", "Cat Brush", "Pet Deshedding Brush", "Self Cleaning Slicker Brush", "Pet Grooming Glove"],
 					"details": [
-						["Short Hair", "Long Hair", "Small Pets", "Large Pets", "Two Sided"],
+						["Short Hair", "Long Hair", "Curly Hair", "Thick Undercoat", "Two Sided"],
 						["Gentle on Skin", "Easy to Clean", "Comfort Grip", "Reduces Shedding", "Rounded Tips"]
 					],
 					"features": [
@@ -4594,7 +4594,7 @@
 				{
 					"path": ["Training & Cleanup", "Training Pads"],
 					"icon": "layers", "price": [9.99, 49.99], "options": "home scents",
-					"names": ["Puppy Pads", "Dog Training Pads", "Puppy Pee Pads", "Extra Large Puppy Pads", "Charcoal Puppy Pads"],
+					"names": ["Puppy Pads", "Dog Training Pads", "Puppy Pee Pads", "Extra Large Puppy Pads", "Overnight Puppy Pads"],
 					"details": [
 						["20 Count", "30 Count", "50 Count", "100 Count", "150 Count"],
 						["Leakproof", "Quick Dry", "Six Layers", "Sticky Corners", "Absorbs Odor"]
@@ -4802,7 +4802,7 @@
 					"icon": "shirt", "price": [14.99, 39.99], "options": "fashion colors",
 					"names": ["Maple Harbor Otters Fan T Shirt", "Copper Canyon Comets Fan T Shirt", "Silver Lake Herons Fan T Shirt", "Granite Bay Bisons Fan T Shirt", "Willow Creek Foxes Fan T Shirt"],
 					"details": [
-						["Youth", "Adult Unisex", "Women's Cut", "Big and Tall"],
+						["Crew Neck", "V-Neck", "Raglan Sleeve", "Long Sleeve", "Hooded"],
 						["Vintage Print", "Cracked Logo", "Soft Cotton", "Game Day Design", "Tagless"]
 					],
 					"features": [
@@ -5010,9 +5010,9 @@
 				{
 					"path": ["Cycling", "Bike Helmets"],
 					"icon": "hard-hat", "price": [19.99, 99.99], "options": "sport colors",
-					"names": ["Bike Helmet", "Road Bike Helmet", "Adult Bike Helmet", "Mountain Bike Helmet", "Commuter Bike Helmet"],
+					"names": ["Bike Helmet", "Road Bike Helmet", "Urban Bike Helmet", "Mountain Bike Helmet", "Commuter Bike Helmet"],
 					"details": [
-						["Small", "Medium", "Large", "X-Large"],
+						["10 Vents", "14 Vents", "18 Vents", "22 Vents", "25 Vents"],
 						["With Rear Light", "Detachable Visor", "Lightweight", "Dial Adjust", "Magnetic Buckle"]
 					],
 					"features": [
@@ -5396,10 +5396,10 @@
 				},
 				{
 					"path": ["Safety & Security", "Personal Protective Equipment", "Work Gloves"],
-					"icon": "hand", "price": [7.99, 29.99], "options": "pack sizes",
+					"icon": "hand", "price": [7.99, 29.99], "options": "gear colors",
 					"names": ["Work Gloves", "Cut Resistant Gloves", "Leather Work Gloves", "Mechanic Gloves", "Winter Work Gloves"],
 					"details": [
-						["Small", "Medium", "Large", "X-Large", "XX-Large"],
+						["1 Pair", "2 Pairs", "3 Pairs", "6 Pairs", "12 Pairs"],
 						["Touchscreen Tips", "Reinforced Palm", "Breathable Back", "Strong Grip", "Water Resistant"]
 					],
 					"features": [
@@ -6222,7 +6222,7 @@
 					"names": ["Washi Tape", "Washi Tape Set", "Scrapbook Stickers", "Journal Stickers", "Decorative Tape"],
 					"details": [
 						["10 Pieces", "24 Pieces", "48 Pieces", "100 Pieces"],
-						["Easy to Peel", "Writable", "No Residue", "Gold Accents", "With Storage Box"]
+						["Easy to Peel", "Writable", "No Residue", "Foil Accents", "With Storage Box"]
 					],
 					"features": [
 						"MAKES A PAGE YOURS: Journals, cards and gifts.",
@@ -6607,10 +6607,10 @@
 				{
 					"path": ["Lights & Lighting Accessories", "Headlight Bulbs"],
 					"icon": "lightbulb", "price": [14.99, 89.99], "options": "headlight sizes",
-					"names": ["Headlight Bulbs", "LED Headlight Bulbs", "Halogen Headlight Bulbs", "Fog Light Bulbs", "High Beam Bulbs"],
+					"names": ["Headlight Bulbs", "LED Headlight Bulbs", "Halogen Headlight Bulbs", "Fog Light Bulbs", "High Beam Bulbs", "Low Beam Bulbs"],
 					"details": [
 						["Single", "2-Pack", "4-Pack"],
-						["Bright White", "Soft Yellow", "Easy Install", "Long Life", "Wide Beam"]
+						["3000K", "6000K", "Fanless", "Easy Install", "Long Life", "Wide Beam"]
 					],
 					"features": [
 						"SEE FARTHER: More road at night.",
@@ -6637,7 +6637,7 @@
 					"icon": "motorbike", "price": [17.99, 89.99], "options": "gear colors",
 					"names": ["Motorcycle Gloves", "Leather Motorcycle Gloves", "Summer Motorcycle Gloves", "Winter Motorcycle Gloves", "Touchscreen Motorcycle Gloves"],
 					"details": [
-						["Small", "Medium", "Large", "X-Large", "XX-Large"],
+						["Short Cuff", "Mid Cuff", "Long Cuff", "Gauntlet Cuff", "With Gel Padding"],
 						["Knuckle Protection", "Padded Palm", "Reflective Trim", "Wrist Strap", "Easy to Pull On"]
 					],
 					"features": [
@@ -6705,9 +6705,9 @@
 				{
 					"path": ["Interior Accessories", "Windshield Sunshades"],
 					"icon": "sun", "price": [9.99, 39.99], "options": "vehicle fits",
-					"names": ["Windshield Sun Shade", "Car Sun Shade", "Foldable Windshield Shade", "Umbrella Windshield Shade", "Front Window Sun Shade"],
+					"names": ["Windshield Sun Shade", "Car Sun Shade", "Foldable Windshield Shade", "Umbrella Windshield Shade", "Front Window Sun Shade", "Magnetic Windshield Shade"],
 					"details": [
-						["Single Layer", "Double Layer", "Triple Layer"],
+						["Single Layer", "Double Layer", "Triple Layer", "Five Layer"],
 						["UV Protection", "Folds Small", "With Storage Pouch", "Keeps Car Cool", "Reflective"]
 					],
 					"features": [
@@ -6831,7 +6831,7 @@
 				{
 					"path": ["Replacement Parts", "Filters", "Cabin Air Filters"],
 					"icon": "wind-arrow-down", "price": [8.99, 39.99], "options": "vehicle fits",
-					"names": ["Cabin Air Filter", "Carbon Cabin Air Filter", "Charcoal Cabin Air Filter", "Replacement Cabin Filter", "Car Air Conditioner Filter"],
+					"names": ["Cabin Air Filter", "Carbon Cabin Air Filter", "HEPA Cabin Air Filter", "Replacement Cabin Filter", "Car Air Conditioner Filter"],
 					"details": [
 						["Single", "2-Pack", "3-Pack", "4-Pack"],
 						["Traps Dust", "Traps Pollen", "Reduces Odor", "Easy Install", "Snug Fit"]
@@ -6917,7 +6917,7 @@
 					"icon": "hard-hat", "price": [59.99, 349.99], "options": "gear colors",
 					"names": ["Motorcycle Helmet", "Full Face Motorcycle Helmet", "Open Face Motorcycle Helmet", "Modular Motorcycle Helmet", "Scooter Helmet"],
 					"details": [
-						["Small", "Medium", "Large", "X-Large"],
+						["With Clear Visor", "With Tinted Visor", "With Sun Visor", "With Two Visors", "Bluetooth Ready"],
 						["Removable Liner", "Quick Release Buckle", "Air Vents", "Lightweight", "With Helmet Bag"]
 					],
 					"features": [

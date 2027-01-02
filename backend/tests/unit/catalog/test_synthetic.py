@@ -2,14 +2,18 @@
 
 Every product is put together from committed vocabulary (``synthetic_vocab.json``) by
 ``edgereco.catalog.synthetic``. These tests pin what that promises: the same seed gives the
-same bytes, the first 720 products never change, no two products share a title, every shelf
-is stocked evenly at prices that fit it, and no real brand is anywhere in the vocabulary.
+same bytes, the first 720 products never change, a million products all differ in more than
+their color, every shelf is stocked evenly at prices that fit it, and no real brand is
+anywhere in the vocabulary. They read the first 100,000 products; the whole million is
+opened in the shipped files (``test_shipped_catalog_is_invented.py``).
 """
 
 from __future__ import annotations
 
+import math
 import re
 from collections import Counter, defaultdict
+from collections.abc import Iterator
 from hashlib import sha256
 from importlib import resources
 from itertools import islice, pairwise
@@ -24,6 +28,7 @@ from edgereco.catalog.synthetic import (
     CSV_COLUMNS,
     DEFAULT_SEED,
     SAMPLE_PRODUCTS,
+    STORE_PRODUCTS,
     TITLE_SEP,
     CatalogRow,
     Category,
@@ -108,6 +113,17 @@ DENY_ANYWHERE: Final = (
 #: Real brands that are also ordinary words ("key ring", "crest of a wave"). These
 #: may appear in prose but never as a product's brand.
 DENY_AS_BRAND: Final = ("Ring", "Nest", "Crest", "Pilot", "Scotch", "Stanley", "Kong", "Lodge")
+#: A shopper who sees two listings that differ only in one of these sees one product twice.
+COLOR_WORDS: Final = (
+    *("Black", "White", "Gray", "Silver", "Graphite", "Charcoal", "Ivory", "Cream", "Beige"),
+    *("Tan", "Khaki", "Brown", "Espresso", "Cognac", "Bronze", "Copper", "Gold", "Yellow"),
+    *("Mustard", "Orange", "Terracotta", "Red", "Burgundy", "Pink", "Blush", "Rose", "Purple"),
+    *("Lavender", "Blue", "Navy", "Teal", "Turquoise", "Green", "Olive", "Sage", "Mint"),
+)
+#: Sizes of things to wear. They come as options of one product, never as products.
+CLOTHING_SIZES: Final = re.compile(
+    r"(\d?X+-?)?(Small|Medium|Large)|(Wide|Narrow) Fit|(Plus|Tall|Petite) Sizes?|Big and Tall"
+)
 #: The old dataset's id shape: a 10-character ASIN starting "B0".
 ASIN: Final = re.compile(r"\bB0[0-9A-Z]{8}\b")
 #: Products the relevance golden set's `negative` segment asserts are NOT in the store.
@@ -116,8 +132,12 @@ ABSENT_PRODUCTS: Final = ("treadmill", "ukulele", "trampoline", "toboggan")
 
 @pytest.fixture(scope="module")
 def store() -> list[CatalogRow]:
-    """Every product, before colors, sizes and packs."""
-    return list(generate_rows(DEFAULT_SEED))
+    """The first 100,000 products: 720, then some 275 from every shelf."""
+    return list(islice(generate_rows(DEFAULT_SEED), 100_000))
+
+
+def _shelves() -> Iterator[tuple[Category, Shelf]]:
+    return ((category, shelf) for category in load_vocab().categories for shelf in category.shelves)
 
 
 @pytest.fixture(scope="module")
@@ -155,9 +175,38 @@ def test_the_first_720_products_never_change(store: list[CatalogRow]) -> None:
 
 
 def test_every_product_has_its_own_id_and_title(store: list[CatalogRow]) -> None:
-    assert len(store) == 100_000
     assert len({row.asin for row in store}) == 100_000
     assert len({row.title for row in store}) == 100_000
+
+
+def test_two_products_never_differ_only_in_their_last_word_group(store: list[CatalogRow]) -> None:
+    """The last part of a name is its color, size or flavor. Brand, name, kind and detail
+    must already make it a different product."""
+    described = {row.title.rpartition(TITLE_SEP)[0] for row in store[720:]}
+    assert len(described) == 100_000 - 720
+
+
+def test_every_shelf_has_words_for_its_share_of_a_million() -> None:
+    share = math.ceil((1_000_000 - 720) / 360)
+    short = [
+        shelf.path
+        for category, shelf in _shelves()
+        if math.prod(map(len, (category.shelf_brands, shelf.names, *shelf.details))) < share
+    ]
+    assert STORE_PRODUCTS == 1_000_000
+    assert short == []
+
+
+def test_a_color_is_never_all_that_tells_two_products_apart() -> None:
+    color = re.compile(rf"\b({'|'.join(COLOR_WORDS)})\b", re.IGNORECASE)
+    for _, shelf in _shelves():
+        for words in (shelf.names, *shelf.details):
+            assert len({color.sub("", word) for word in words}) == len(words), shelf.path
+
+
+def test_a_clothing_size_is_never_a_product() -> None:
+    details = [(s.path, word) for _, s in _shelves() for group in s.details for word in group]
+    assert [found for found in details if CLOTHING_SIZES.fullmatch(found[1])] == []
 
 
 def test_every_shelf_is_stocked_evenly(store: list[CatalogRow]) -> None:
@@ -183,7 +232,7 @@ def test_rows_parse_into_plausible_products(store: list[CatalogRow]) -> None:
             row.model_dump(), pop_min=0, pop_max=1, fresh_min=0, fresh_max=1
         )
         assert product.price is not None
-        assert 0.99 <= product.price <= 999.99
+        assert 0.99 <= product.price <= 1_999.99
         assert 3.8 <= float(row.rating_stars) <= 4.9
         assert int(row.rating_count) >= 10
         assert product.description.count(":") >= 4  # "HEADER: sentence." bullets
@@ -196,20 +245,28 @@ def test_prices_stay_inside_each_shelf_range(store: list[CatalogRow]) -> None:
 
     departments = load_vocab().categories
     leaves = {_crumbs(c, leaf.path): leaf.price for c in departments for leaf in c.leaves}
-    shelves = {_crumbs(c, shelf.path): shelf.price for c in departments for shelf in c.shelves}
+    shelves = {_crumbs(c, shelf.path): _price_range(shelf) for c, shelf in _shelves()}
     assert outside(store[:720], leaves) + outside(store[720:], shelves) == []
+
+
+def _price_range(shelf: Shelf) -> tuple[float, float]:
+    """A dearer option moves the price: a king sheet set costs more than a twin one."""
+    factors = load_vocab().options[shelf.options].values()
+    return shelf.price[0] * min(factors) - 1, shelf.price[1] * max(factors) + 1
 
 
 def test_a_better_kind_never_costs_less(store: list[CatalogRow]) -> None:
     """A shelf lists its kinds from cheapest to dearest, and its prices follow."""
-    prices: defaultdict[tuple[str, str], list[float]] = defaultdict(list)
+    prices: defaultdict[tuple[str, str, str], list[float]] = defaultdict(list)
     for row in store[720:]:
-        kind = row.title.split(TITLE_SEP)[1]
-        prices[row.breadcrumbs, kind].append(float(row.price_value))
-    for category in load_vocab().categories:
-        for shelf in category.shelves:
-            kinds = [prices[_crumbs(category, shelf.path), kind] for kind in shelf.details[0]]
-            assert all(max(cheap) <= min(dear) for cheap, dear in pairwise(kinds)), shelf.path
+        _, kind, _, option = row.title.split(TITLE_SEP)
+        prices[row.breadcrumbs, option, kind].append(float(row.price_value))
+    for category, shelf in _shelves():
+        for option in load_vocab().options[shelf.options]:
+            crumbs = _crumbs(category, shelf.path)
+            kinds = [prices[crumbs, option, kind] for kind in shelf.details[0]]
+            sold = [group for group in kinds if group]
+            assert all(max(cheap) <= min(dear) for cheap, dear in pairwise(sold)), shelf.path
 
 
 def _crumbs(category: Category, path: tuple[str, ...]) -> str:
@@ -230,36 +287,30 @@ def test_no_brand_sells_in_two_departments() -> None:
     assert set(brands.values()) == {1}
 
 
-def test_every_shelf_sells_ten_options_it_does_not_already_describe() -> None:
-    """ "Blue | Blue" would read like a mistake, and a shelf needs ten to fill the store."""
+def test_no_option_repeats_a_detail_of_its_shelf() -> None:
+    """ "Blue | Blue" would read like a mistake."""
     vocab = load_vocab()
-    for category in vocab.categories:
-        for shelf in category.shelves:
-            options = {label.casefold() for label in vocab.options[shelf.options]}
-            described = {detail.casefold() for kind in shelf.details for detail in kind}
-            assert len(options) >= 10, shelf.path
-            assert not options & described, shelf.path
+    for _, shelf in _shelves():
+        options = {label.casefold() for label in vocab.options[shelf.options]}
+        described = {detail.casefold() for kind in shelf.details for detail in kind}
+        assert not options & described, shelf.path
 
 
 def test_every_option_set_is_used() -> None:
-    vocab = load_vocab()
-    used = {shelf.options for category in vocab.categories for shelf in category.shelves}
-    assert used == set(vocab.options)
+    assert {shelf.options for _, shelf in _shelves()} == set(load_vocab().options)
 
 
 def test_no_title_word_carries_a_comma() -> None:
     """The keyword index splits on spaces only, so "Boot, Black" would hide "Boot"."""
-    vocab = load_vocab()
-    shelves = [shelf for category in vocab.categories for shelf in category.shelves]
-    words = [word for s in shelves for word in (*s.names, *s.details[0], *s.details[1])]
-    labels = [label for options in vocab.options.values() for label in options]
+    words = [word for _, s in _shelves() for word in (*s.names, *s.details[0], *s.details[1])]
+    labels = [label for options in load_vocab().options.values() for label in options]
     assert [word for word in (*words, *labels) if "," in word or "|" in word] == []
 
 
 def test_a_shelf_offers_every_combination_once_and_then_refuses() -> None:
     """Running out of words must stop the build, not repeat a product."""
     rows = generate_rows(vocab=_one_shelf())
-    assert len({row.title for row in islice(rows, 48)}) == 48
+    assert len({row.title.rpartition(TITLE_SEP)[0] for row in islice(rows, 48)}) == 48
     with pytest.raises(ValueError, match="Pens has words for only 48 products"):
         next(rows)
 
@@ -272,7 +323,7 @@ def _one_shelf() -> Vocab:
         price=(1.99, 9.99),
         options="colors",
         names=("Gel Pen",),
-        details=(("Fine", "Bold"), ("Blue Ink", "Black Ink")),
+        details=(("Fine", "Bold"), ("Clear Cap", "Soft Grip")),
         features=("SMOOTH: It writes.",),
     )
     office = Category(
