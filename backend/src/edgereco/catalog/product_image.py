@@ -19,10 +19,11 @@ from __future__ import annotations
 import colorsys
 import hashlib
 import json
-import re
 from collections.abc import Mapping
 from enum import StrEnum
 from xml.sax.saxutils import escape, quoteattr
+
+from edgereco.safe_io import is_safe_name
 
 from .models import Product
 from .product_icons import icon_body, icon_for
@@ -46,7 +47,6 @@ class ImageMode(StrEnum):
     REMOTE = "remote"
 
 
-_SAFE_ID = re.compile(r"^[A-Za-z0-9._-]+$")
 _FONT = "system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
 #: Lucide draws on a 24x24 grid; 6.5x makes a 156 px icon inside the studio tile.
 _ICON_SCALE = 6.5
@@ -63,7 +63,7 @@ MAX_SIGNED_CARDS = 720
 
 def _require_safe_id(product_id: str) -> str:
     """Reject anything that could escape the ``images/`` dir or a URL path."""
-    if not _SAFE_ID.match(product_id):
+    if not is_safe_name(product_id):
         raise ValueError(f"unsafe product id for an image path: {product_id!r}")
     return product_id
 

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import errno
 import os
+import re
 import secrets
 import shutil
 import stat
@@ -25,6 +26,13 @@ from typing import BinaryIO, Final
 
 _READ_FLAGS: Final[int] = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
 _TEMP_FLAGS: Final[int] = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+_SAFE_NAME: Final = re.compile(r"(?!\.+\Z)[A-Za-z0-9._-]+")
+
+
+def is_safe_name(name: str) -> bool:
+    """Whether a file and a URL can have this name: ASCII letters, digits and ``._-`` only,
+    and not just dots."""
+    return _SAFE_NAME.fullmatch(name) is not None
 
 
 class UnsafeFileError(ValueError):

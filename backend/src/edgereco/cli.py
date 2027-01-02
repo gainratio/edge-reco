@@ -407,13 +407,17 @@ def _scraped_score_bounds(rows: list[dict[str, str]]) -> tuple[float, float, flo
 
 @app.command(name="build-catalog")
 def build_catalog(
-    input_csv: Annotated[Path, typer.Argument(help="Path to scraped-Amazon products.csv")],
+    input_csv: Annotated[Path, typer.Argument(help="Path to the shop's products.csv")],
     output_jsonl: Annotated[Path, typer.Argument(help="Output products.jsonl path")],
 ) -> None:
-    """Convert a scraped-Amazon CSV to an EdgeReco products.jsonl."""
+    """Turn a shop's product list into the products.jsonl that the next command reads."""
     import csv
 
-    from edgereco.catalog.preprocessor import scraped_row_to_product
+    from edgereco.catalog.preprocessor import (
+        ProductNumberError,
+        require_own_numbers,
+        scraped_row_to_product,
+    )
 
     typer.echo(f"Reading {input_csv}...")
     # stdlib csv (not polars): the scraped dataset has un-doubled inch-mark quotes
@@ -421,6 +425,11 @@ def build_catalog(
     # parser rejects but csv.DictReader recovers from row-by-row.
     with input_csv.open(newline="", encoding="utf-8") as handle:
         rows: list[dict[str, str]] = [dict(r) for r in csv.DictReader(handle)]
+    try:
+        require_own_numbers(rows)
+    except ProductNumberError as exc:
+        typer.echo(f"ERROR: {exc}", err=True)
+        raise typer.Exit(1) from exc
     pop_min, pop_max, fresh_min, fresh_max = _scraped_score_bounds(rows)
 
     output_jsonl.parent.mkdir(parents=True, exist_ok=True)
