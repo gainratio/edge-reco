@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- **A shop's own product list opens in the store.** Since #255 (15 November 2026) a store
+  filled with the documented commands stopped with "wanted path ivf_centroids.f32 is not in
+  the signed manifest": the engine asked every list for a file that only the demo's list
+  has. Four more faults on the same road are fixed. `edgereco index` can write into the
+  folder it reads from. `edgereco bundle` counts the products itself; without
+  `--embedding-count` it used to write a list that no browser could open. It also refuses a
+  wrong number, an index made from another list, and a list too big for a shopper's browser
+  (about 25,000 products). A line separator (U+2028) in a product name no longer stops
+  `index`. A browser test runs the guide in `docs/QUICKSTART.md` word for word and then
+  searches in the store it makes.
+- In a private Safari window the store still opens the whole list. The starter list of 504
+  products opens there only when the whole one doesn't fit in memory.
 - **The site no longer says every demo product is invented.** The footer, README, NOTICE
   and docs kept saying so after the catalog grew to 100,000 products with 99,280 items
   from a public dataset of Amazon listings (#185). In today's 1,000,000-product demo, 720

@@ -27,6 +27,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getSnapshot } from "../metrics/store";
 import { readTasteEvents } from "../signals/tasteLog";
+import { resolveBundleBaseUrl } from "./bundleUrl";
 import {
 	__setRuntimeForTests,
 	bootstrap,
@@ -958,27 +959,52 @@ describe("bootstrapApp — synchronized 100k OPFS boot and guarded one-time reco
 			},
 		});
 		expect(await canUseOpfs()).toBe(false);
+	});
 
-		// When starter is unavailable (404) on limited-OPFS WebKit, falls back to full;
-		// non-recoverable errors (e.g. rollback or string) do not trigger auto-recovery.
-		let callCount = 0;
-		const clear = vi.fn(() => Promise.resolve());
-		__setRuntimeForTests({
-			spawnEngine: () => ({
-				async sync(...args) {
-					callCount += 1;
-					if (callCount === 1) {
-						throw new Error("starter 404");
-					}
-					return base.sync(...args);
+	describe("in a private Safari window, which gives the page no storage", () => {
+		const base = fakeEnginePort();
+		const wholeList = resolveBundleBaseUrl();
+		let asked: string[] = [];
+
+		/** Open the store while the whole list fails with `failure`; the starter list works. */
+		const openWhileWholeListFails = (failure: Error): Promise<void> => {
+			__setRuntimeForTests({
+				spawnEngine: () => ({
+					sync(...args) {
+						asked.push(args[0]);
+						return args[0] === wholeList
+							? Promise.reject(failure)
+							: base.sync(...args);
+					},
+					readFile: (path) => base.readFile(path),
+					clear: () => Promise.resolve(),
+				}),
+				makeEmbedder: () => stubEmbedder,
+			});
+			return bootstrapApp();
+		};
+
+		beforeEach(() => {
+			asked = [];
+			vi.stubGlobal("navigator", {
+				userAgent:
+					"Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15",
+				storage: {
+					getDirectory: () => Promise.reject(new Error("no storage")),
 				},
-				readFile: (path) => base.readFile(path),
-				clear,
-			}),
-			makeEmbedder: () => stubEmbedder,
+			});
 		});
-		await bootstrapApp();
-		expect(callCount).toBe(2);
-		expect(clear).not.toHaveBeenCalled();
+
+		it("opens the starter list only when the whole list doesn't fit in memory", async () => {
+			await openWhileWholeListFails(new RangeError("Failed to allocate"));
+			expect(asked).toEqual([wholeList, `${wholeList}-starter`]);
+		});
+
+		it("never hides another failure of the whole list behind the starter list", async () => {
+			await expect(
+				openWhileWholeListFails(new Error("signature check failed")),
+			).rejects.toThrow("signature check failed");
+			expect(asked).toEqual([wholeList]);
+		});
 	});
 });

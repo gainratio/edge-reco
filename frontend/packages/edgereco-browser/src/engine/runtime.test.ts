@@ -1,4 +1,6 @@
+import { zstdCompressSync } from "node:zlib";
 import {
+	type FetchBytes,
 	type IndexManifest,
 	IntegrityError,
 	MAX_DECOMPRESSED_CHUNK_BYTES,
@@ -6,7 +8,9 @@ import {
 	materializeFile,
 	NetworkError,
 	type SyncResult,
+	sha256Hex,
 	syncIndex,
+	type VersionPointer,
 } from "@gainratio/browser";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -89,6 +93,144 @@ async function syncedEnginePort(): Promise<DisposableEngine> {
 		readFile: (path) => materializeFile(store, manifest, path),
 	});
 }
+
+/** A sync port that runs the library's own sync, so it refuses what the real one refuses. */
+function syncingPort(
+	fetchBytes: FetchBytes,
+): DisposableEngine & { readonly asked: ReadonlyArray<string>[] } {
+	const store = new MemoryCacheStore();
+	const asked: ReadonlyArray<string>[] = [];
+	let manifest: IndexManifest | undefined;
+	const port = enginePort({
+		sync: async (_base, _key, _id, _channel, options) => {
+			const wantedPaths = options?.wantedPaths ?? [];
+			asked.push(wantedPaths);
+			const result = await syncIndex({
+				baseUrl: "/cat",
+				store,
+				fetchBytes,
+				verify: () => Promise.resolve(),
+				sleep: () => Promise.resolve(),
+				wantedPaths,
+			});
+			manifest = readJson(await store.getManifest(result.manifestHash));
+			return result;
+		},
+		readFile: (path) => {
+			if (manifest === undefined) throw new Error("read before sync");
+			return materializeFile(store, manifest, path);
+		},
+	});
+	return { ...port, asked };
+}
+
+const readJson = <T>(bytes: Uint8Array): T =>
+	JSON.parse(new TextDecoder().decode(bytes)) as T;
+
+const jsonBytes = (value: unknown): Uint8Array =>
+	new TextEncoder().encode(JSON.stringify(value));
+
+const GROUPS_FILE = "ivf_centroids.f32";
+
+/** The same signed list with a groups file in it, as the 64-group demo list has one. */
+async function withGroupsFile(
+	fetchBytes: FetchBytes,
+	deliver: (packed: Uint8Array) => Promise<Uint8Array>,
+): Promise<FetchBytes> {
+	const groups = new Uint8Array(new Float32Array([0.5]).buffer);
+	const hash = await sha256Hex(groups);
+	const latest = readJson<VersionPointer>(await fetchBytes("/cat/latest"));
+	const manifest = readJson<IndexManifest>(
+		await fetchBytes(`/cat/manifest/${latest.manifest_hash}`),
+	);
+	const size = groups.byteLength;
+	const entry = { path: GROUPS_FILE, size, file_sha256: hash };
+	const listed = jsonBytes({
+		...manifest,
+		files: [...manifest.files, { ...entry, chunks: [{ hash, size }] }],
+	});
+	const manifestHash = await sha256Hex(listed);
+	return async (url, options) => {
+		if (url.endsWith("/latest")) {
+			return jsonBytes({ ...latest, manifest_hash: manifestHash });
+		}
+		if (url.endsWith(`/manifest/${manifestHash}`)) return listed;
+		if (url.endsWith(`/chunk/${hash}`)) {
+			return deliver(new Uint8Array(zstdCompressSync(groups)));
+		}
+		return fetchBytes(url, options);
+	};
+}
+
+describe("EngineRuntime over a list with and without groups", () => {
+	const shopConfig = { ...config, bundleBaseUrl: "/cat", deferEmbedder: true };
+
+	function runtimeOver(port: EnginePort, fetchBytes: FetchBytes) {
+		return new EngineRuntime({
+			spawnEngine: () => port,
+			makeEmbedder: () => rejectingEmbedder(new Error("must not warm")),
+			fetchBytes,
+		});
+	}
+
+	// The test list is what `edgereco bundle` makes: one file, no groups. The store once
+	// asked every list for the demo's groups file, so no shop could open its own list.
+	it("opens a list that has no groups file, and its updates", async () => {
+		const { fetchBytes } = catalogFetch();
+		const port = syncingPort(fetchBytes);
+		const runtime = runtimeOver(port, fetchBytes);
+
+		const engine = await runtime.bootstrap(shopConfig);
+
+		expect(engine.ntotal).toBeGreaterThan(0);
+		expect(port.asked.at(-1)).not.toContain(GROUPS_FILE);
+		await expect(runtime.syncUpdate(shopConfig)).resolves.toBeNull();
+		await runtime.dispose();
+	});
+
+	it("asks a list with groups only once", async () => {
+		const fetchBytes = await withGroupsFile(
+			catalogFetch().fetchBytes,
+			async (packed) => packed,
+		);
+		const port = syncingPort(fetchBytes);
+		const runtime = runtimeOver(port, fetchBytes);
+
+		await runtime.bootstrap(shopConfig);
+
+		expect(port.asked).toHaveLength(1);
+		expect(port.asked[0]).toContain(GROUPS_FILE);
+		await runtime.dispose();
+	});
+
+	it("fails when a groups file is listed but can't be fetched", async () => {
+		const fetchBytes = await withGroupsFile(catalogFetch().fetchBytes, () =>
+			Promise.reject(new NetworkError("404 for the groups file")),
+		);
+		const port = syncingPort(fetchBytes);
+
+		await expect(
+			runtimeOver(port, fetchBytes).bootstrap(shopConfig),
+		).rejects.toThrow("404 for the groups file");
+		expect(port.asked).toHaveLength(1);
+	});
+
+	it("fails when the list says it has groups but has no groups file", async () => {
+		const { fetchBytes } = catalogFetch();
+		const port = syncingPort(fetchBytes);
+		const readFile = port.readFile;
+		port.readFile = async (path) => {
+			const bytes = await readFile(path);
+			return path === "catalog_meta.json"
+				? jsonBytes({ ...readJson<object>(bytes), ivf_shards: 64 })
+				: bytes;
+		};
+
+		await expect(
+			runtimeOver(port, fetchBytes).bootstrap(shopConfig),
+		).rejects.toThrow(`file ${GROUPS_FILE} not in manifest`);
+	});
+});
 
 describe("EngineRuntime resource lifecycle", () => {
 	it("terminates the sync worker when bundle sync fails", async () => {
@@ -417,30 +559,9 @@ describe("EngineRuntime.clearBundleCache — explicit user recovery only", () =>
 	});
 
 	it("streams verified catalogue.sqlite chunks one by one without calling readFile('catalogue.sqlite') or allocating a full-file buffer", async () => {
-		const store = new MemoryCacheStore();
 		const { fetchBytes } = catalogFetch();
-		const synced = await syncIndex({
-			baseUrl: "/cat",
-			store,
-			fetchBytes,
-			verify: () => Promise.resolve(),
-		});
-		const manifest = JSON.parse(
-			new TextDecoder().decode(await store.getManifest(synced.manifestHash)),
-		) as IndexManifest;
-
-		const readPaths: string[] = [];
-		const syncOptionsSeen: unknown[] = [];
-		const port = enginePort({
-			sync: async (_base, _pub, _id, _ch, opts) => {
-				syncOptionsSeen.push(opts);
-				return synced;
-			},
-			readFile: async (path) => {
-				readPaths.push(path);
-				return materializeFile(store, manifest, path);
-			},
-		});
+		const port = syncingPort(fetchBytes);
+		const readFile = vi.spyOn(port, "readFile");
 
 		const chunkSizes: number[] = [];
 		const realCatalogue = await openCatalogueStore({ dimension: 384 });
@@ -471,16 +592,13 @@ describe("EngineRuntime.clearBundleCache — explicit user recovery only", () =>
 			deferEmbedder: true,
 		});
 		expect(engine.ntotal).toBeGreaterThan(0);
-		expect(readPaths).not.toContain("catalogue.sqlite");
-		expect(syncOptionsSeen[0]).toEqual({
-			wantedPaths: [
-				"catalog_meta.json",
-				"ivf_centroids.f32",
-				"ranking_config.json",
-				"ranking_receipt.json",
-				"cooccurrence.json",
-			],
-		});
+		expect(readFile).not.toHaveBeenCalledWith("catalogue.sqlite");
+		expect(port.asked.at(-1)).toEqual([
+			"catalog_meta.json",
+			"ranking_config.json",
+			"ranking_receipt.json",
+			"cooccurrence.json",
+		]);
 		expect(chunkSizes.length).toBeGreaterThan(1);
 		const totalSqliteBytes = chunkSizes.reduce((acc, n) => acc + n, 0);
 		expect(Math.max(...chunkSizes)).toBeLessThanOrEqual(

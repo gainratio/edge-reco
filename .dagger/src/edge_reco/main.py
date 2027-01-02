@@ -56,6 +56,8 @@ PLAYWRIGHT_INSTALL: Final = (
     "pnpm -C app exec playwright install --with-deps chromium webkit firefox"
     ' && if [ "$(uname -m)" = x86_64 ]; then pnpm -C app exec playwright install --with-deps msedge; fi',
 )
+#: Stands in for a shop owner's home folder (see backend/scripts/run_own_store_guide.py).
+OWN_STORE_HOME: Final = "/own-store"
 FIXTURES: Final = tuple(shell_split("search_parity cooccurrence_parity strategy_parity embedding_parity hybrid_parity"))
 FIXTURE_DIR: Final = "../frontend/packages/edgereco-browser/src/engine/__fixtures__"
 SOURCE_EXCLUDES: Final = list(
@@ -503,7 +505,13 @@ class EdgeReco:
         )
 
     def _browser_e2e(self, source: dagger.Directory) -> dagger.Container:
-        return self._frontend(source).with_exec(["pnpm", "run", "gate:e2e"])
+        browsers = self._frontend(source).with_directory(f"{OWN_STORE_HOME}/my-store", self._own_store(source))
+        return browsers.with_env_variable("OWN_STORE_HOME", OWN_STORE_HOME).with_exec(["pnpm", "run", "gate:e2e"])
+
+    def _own_store(self, source: dagger.Directory) -> dagger.Directory:
+        """What a shop has after the quickstart's own-products guide, which is run word for word."""
+        guide = ["uv", "run", "python", "scripts/run_own_store_guide.py", OWN_STORE_HOME]
+        return self._python(source).with_exec(guide).directory(f"{OWN_STORE_HOME}/my-store")
 
     def _frontend_audit(self, source: dagger.Directory) -> dagger.Container:
         return self._node(source).with_exec(["pnpm", "audit"])
