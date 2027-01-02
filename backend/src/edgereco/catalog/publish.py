@@ -47,6 +47,7 @@ from edgeproc.bundles.signing import Ed25519Signer, Ed25519Verifier, SignatureEr
 from filelock import FileLock, Timeout
 from pydantic import BaseModel
 
+from edgereco.catalog.piece_limit import LimitedChunker
 from edgereco.catalog.product_image import ImageMode, localize_catalog
 from edgereco.catalog.sharded_bundle import IVF_CENTROIDS_NAME, SHARDS_SUBDIR
 from edgereco.catalog.sqlite_bundle import (
@@ -239,10 +240,10 @@ class CatalogMeta(BaseModel):
 
 def _select_chunker(*, sqlite_only: bool, ivf_shards: int | None) -> GearCDC:
     if ivf_shards is not None:
-        return GearCDC(min_size=131072, avg_size=262144, max_size=1048576)
+        return LimitedChunker(min_size=131072, avg_size=262144, max_size=1048576)
     if sqlite_only:
-        return GearCDC(min_size=32768, avg_size=65536, max_size=262144)
-    return GearCDC()
+        return LimitedChunker(min_size=32768, avg_size=65536, max_size=262144)
+    return LimitedChunker()
 
 
 def publish_bundle(

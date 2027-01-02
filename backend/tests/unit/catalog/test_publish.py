@@ -22,6 +22,7 @@ from edgeproc.bundles.signing import (
 )
 from edgeproc.bundles.sync import materialize_file, sync_index
 from tests.signing import save_seed
+from tests.staged import write_index
 from typer.testing import CliRunner
 
 from edgereco.catalog.product_image import ImageMode
@@ -1050,6 +1051,7 @@ def test_signature_fail_closed(tmp_path: Path) -> None:
 
 def test_cli_bundle_end_to_end(tmp_path: Path) -> None:
     staging = _staging(tmp_path)
+    write_index(staging, ["P1"])
     origin = tmp_path / "origin"
     private, public = generate_keypair()
     key_path = tmp_path / "private.key"

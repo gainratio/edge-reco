@@ -203,7 +203,7 @@ EDGEPROC_ALLOW_MODEL_DOWNLOAD=1 uv run edgereco index /tmp/staging /tmp/staging
 
 # 3. sign and publish a content-addressed catalog origin
 uv run edgereco bundle /tmp/staging /tmp/origin examples/keys/private.key \
-    --catalog-id amazon-demo --version v1 --product-count 100000
+    --catalog-id amazon-demo --version v1
 
 # 4. serve by syncing that origin (a filesystem path works too) and verifying the key
 EDGERECO_BUNDLE_BASE_URL=/tmp/origin \
@@ -215,7 +215,9 @@ EDGEPROC_ALLOW_MODEL_DOWNLOAD=1 \
 
 The committed `backend/examples/catalog/` is already such an origin, so step 4 alone,
 pointed at it, serves the demo data. The demo's private key is not committed; generate
-your own key pair as shown in [QUICKSTART.md](QUICKSTART.md#5-index-a-fresh-catalog).
+your own key pair as shown in
+[QUICKSTART.md](QUICKSTART.md#5-put-your-own-products-in-the-store). That page also says
+[how many products fit](QUICKSTART.md#how-many-products-fit) in one list.
 
 ## CLI
 

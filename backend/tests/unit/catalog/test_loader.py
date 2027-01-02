@@ -26,3 +26,10 @@ def test_load_jsonl_empty_file(tmp_path: Path) -> None:
     empty.write_text("")
     products = load_jsonl(empty)
     assert products == []
+
+
+def test_load_jsonl_keeps_a_line_separator_inside_a_name(tmp_path: Path) -> None:
+    """U+2028 is a line break to ``str.splitlines`` but an ordinary letter in JSON."""
+    path = tmp_path / "products.jsonl"
+    path.write_text('{"id":"P1","title":"Warm\u2028socks","category":"Socks"}\n', encoding="utf-8")
+    assert [product.title for product in load_jsonl(path)] == ["Warm\u2028socks"]
