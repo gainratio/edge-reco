@@ -32,7 +32,7 @@ def _admit(*pids: str) -> dict[str, RetrievalEvidence]:
 
 def test_rerank_with_empty_profile_preserves_order() -> None:
     results = [_result("a", 0.9), _result("b", 0.7), _result("c", 0.5)]
-    reranked = rerank_search(results, SessionProfile(), _admit("a", "b", "c"))
+    reranked = rerank_search("", results, SessionProfile(), _admit("a", "b", "c"))
     assert len(reranked) == 3
 
 
@@ -59,7 +59,7 @@ def test_should_keep_strong_retrieval_ahead_of_popularity() -> None:
     results = [_result("relevant", 99.0, pop=0.6), _result("popular", 1.0, pop=0.8)]
 
     # When
-    reranked = rerank_search(results, SessionProfile(), _admit("relevant", "popular"))
+    reranked = rerank_search("", results, SessionProfile(), _admit("relevant", "popular"))
 
     # Then
     assert [result.product.id for result in reranked] == ["relevant", "popular"]
@@ -80,7 +80,9 @@ def test_should_rank_stadium_seat_first_when_a_seat_cover_is_more_popular() -> N
         _result("NB-00667", 0.0294, pop=0.8414),
         _result("NB-00408", 0.0286, pop=0.5388),
     ]
-    reranked = rerank_search(results, SessionProfile(), _admit("NB-00533", "NB-00667", "NB-00408"))
+    reranked = rerank_search(
+        "", results, SessionProfile(), _admit("NB-00533", "NB-00667", "NB-00408")
+    )
     assert reranked[0].product.id == "NB-00533"
 
 
@@ -90,7 +92,7 @@ def test_should_span_retrieval_zero_to_one_when_scores_differ() -> None:
     results = [_result("best", 0.04), _result("mid", 0.03), _result("worst", 0.02)]
 
     # When
-    reranked = rerank_search(results, SessionProfile(), _admit("best", "mid", "worst"))
+    reranked = rerank_search("", results, SessionProfile(), _admit("best", "mid", "worst"))
 
     # Then
     retrieval = {r.product.id: r.score_components["retrieval"] for r in reranked}
@@ -104,7 +106,7 @@ def test_should_give_full_weight_when_fused_scores_tie() -> None:
     results = [_result("a", 0.02), _result("b", 0.02)]
 
     # When
-    reranked = rerank_search(results, SessionProfile(), _admit("a", "b"))
+    reranked = rerank_search("", results, SessionProfile(), _admit("a", "b"))
 
     # Then
     assert [r.score_components["retrieval"] for r in reranked] == [1.0, 1.0]
@@ -119,6 +121,45 @@ def test_should_match_browser_relevance_weight_when_reading_reranker_ts() -> Non
     weight = re.search(r"SEARCH_RELEVANCE_WEIGHT = ([\d.]+);", source)
     assert weight is not None, "reranker.ts no longer declares SEARCH_RELEVANCE_WEIGHT"
     assert float(weight.group(1)) == 1.0
+
+
+_CRATE = "Barnaby Wags Metal Dog Crate | 30 inch | With Divider"
+
+
+@pytest.mark.parametrize(
+    ("title", "look_alike"),
+    [
+        (_CRATE, f"{_CRATE} | Black"),
+        ("Hose for Garden Use 50 ft", "Garden Hose 50 ft Use"),
+        ("The Car Tool Kit", "Car Tool Kit"),
+    ],
+)
+def test_should_put_a_wholly_typed_name_first_when_all_else_speaks_for_its_look_alike(
+    title: str, look_alike: str
+) -> None:
+    # Given: fusion, popularity and the shopper's taste prefer the look-alike
+    liked = Product(id="liked", title=look_alike, category="Pet Supplies", popularity_score=0.9)
+    fused = [
+        SearchResult(product=liked, score=2.0),
+        SearchResult(product=Product(id="named", title=title, category=""), score=1.0),
+    ]
+    taste = SessionProfile(category_affinity={"Pet Supplies": 1.0})
+
+    # When
+    page = rerank_search(title.lower(), fused, taste, _admit("liked", "named"))
+
+    # Then
+    assert [r.product.id for r in page] == ["named", "liked"]
+
+
+def test_should_rank_as_fusion_did_when_only_part_of_a_name_is_typed() -> None:
+    sizes = ["36 inch", "30 inch", "24 inch"]
+    crates = [
+        Product(id=size, title=f"Barnaby Wags Dog Crate | {size}", category="") for size in sizes
+    ]
+    fused = [SearchResult(product=crate, score=3.0 - n) for n, crate in enumerate(crates)]
+    page = rerank_search("barnaby crate 30", fused, SessionProfile(), _admit(*sizes))
+    assert [r.product.id for r in page] == sizes
 
 
 def test_the_floor_is_the_measured_noise_ceiling() -> None:
@@ -170,7 +211,7 @@ def test_a_set_whose_best_hit_is_junk_returns_nothing() -> None:
         "a": RetrievalEvidence(semantic=0.397, lexical=None),
         "b": RetrievalEvidence(semantic=0.21, lexical=None),
     }
-    assert rerank_search(results, SessionProfile(), evidence) == []
+    assert rerank_search("", results, SessionProfile(), evidence) == []
 
 
 def test_retrieval_is_renormalized_over_the_survivors() -> None:
@@ -179,7 +220,7 @@ def test_retrieval_is_renormalized_over_the_survivors() -> None:
         "dropped": RetrievalEvidence(semantic=0.1, lexical=None),
         "kept": RetrievalEvidence(semantic=0.9, lexical=None),
     }
-    reranked = rerank_search(results, SessionProfile(), evidence)
+    reranked = rerank_search("", results, SessionProfile(), evidence)
     assert [result.product.id for result in reranked] == ["kept"]
     assert reranked[0].score_components["retrieval"] == 1.0
 
@@ -192,7 +233,7 @@ def test_admitted_results_with_no_retrieval_signal_score_zero_retrieval() -> Non
     a division by zero.
     """
     results = [_result("a", 0.0), _result("b", 0.0)]
-    reranked = rerank_search(results, SessionProfile(), _admit("a", "b"))
+    reranked = rerank_search("", results, SessionProfile(), _admit("a", "b"))
     assert [r.score_components["retrieval"] for r in reranked] == [0.0, 0.0]
 
 

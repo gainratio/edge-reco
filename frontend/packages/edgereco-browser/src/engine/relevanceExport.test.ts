@@ -40,7 +40,6 @@ import {
 import { describe, expect, it } from "vitest";
 import {
 	CATALOG_ID,
-	ftsTokens,
 	GOLDEN_QUERIES,
 	type GoldenQuery,
 	LABEL_METHOD,
@@ -56,6 +55,7 @@ import { createEmbedder, type Embedder } from "./embedder";
 import { catalogFetch } from "./fixtures";
 import { createSearchEngine, type SearchEngine } from "./searchEngine";
 import type { VectorIndexFiles } from "./vectorIndex";
+import { ftsTokens } from "./wordMatch";
 
 const SKIP = process.env.EDGE_RECO_SKIP_EMBEDDING_PARITY === "1";
 const TIMEOUT_MS = 300_000;
@@ -85,6 +85,14 @@ const EXPORT_DESCRIPTION =
 	"drawn from `description` (held out of both retrieval representations), `taxonomy-word` " +
 	"queries are the breadcrumb labels themselves (the leaky control group), and `negative` " +
 	"queries have no answer in the catalog at all. Never average across segments.";
+
+/** Names with characters the demo's don't have. backend test_word_match.py has more. */
+const OTHER_NAMES = [
+	"Salt & Pepper Mill, Set of 2 (Matte-Black) | 5/8 in.",
+	"Women\u2019s Crème Brûlée T-Shirt | ½ oz",
+	"हिन्दी सीखें किताब | भाग २",
+	"Мой чайник | 한국어 | がま口",
+];
 
 /** One exported query — the contract the Python scorer consumes. */
 interface ExportedQuery {
@@ -168,7 +176,14 @@ describe("relevance golden set: the labels are independent of the ranker", () =>
 	it(
 		"restates the keyword index's tokenizer exactly (ftsTokens == FTS5)",
 		async () => {
-			const products = await catalogProducts();
+			const shipped = await catalogProducts();
+			const products = shipped.concat(
+				OTHER_NAMES.map((title, row) => ({
+					...(shipped[0] as Product),
+					id: `other-${row}`,
+					title,
+				})),
+			);
 			const sql = await openCatalogueSql();
 			const catalogue = await CatalogueDb.open(sql, 1);
 			await catalogue.replace({

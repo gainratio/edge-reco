@@ -5,7 +5,9 @@ from __future__ import annotations
 import json
 import sqlite3
 import tempfile
+from collections.abc import Sequence
 from contextlib import closing
+from itertools import batched
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +16,7 @@ import zstandard as zstd
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from edgereco.catalog.publish import publish_bundle
+from edgereco.catalog.shard_words import SHARD_WORDS_NAME
 from edgereco.catalog.sharded_bundle import (
     IVF_CENTROIDS_NAME,
     ProductRow,
@@ -40,6 +43,15 @@ def _sample_row(rowid: int, product_id: str, category: str = "Electronics") -> P
         "/images/NB-00001.svg",
         b"",
     )
+
+
+def _shard(*products: tuple[str, str, str, str]) -> bytes:
+    """A shard of products given as title, category, tags and brand."""
+    rows = [
+        (row, f"S00-{row}", title, "", category, tags, "[]", brand, 9.99, 0.5, 0.5, "", b"")
+        for row, (title, category, tags, brand) in enumerate(products)
+    ]
+    return build_shard_sqlite(rows, np.ones((len(rows), 384), dtype=np.float32))
 
 
 def test_shard_relpath_and_id_routing() -> None:
@@ -87,46 +99,78 @@ def test_build_shard_sqlite_rejects_mismatched_lengths() -> None:
         build_shard_sqlite(rows, vecs)
 
 
-def test_publish_bundle_sharded_sqlite_only(tmp_path: Path) -> None:
-    staging = tmp_path / "staging"
+def _stage(staging: Path, shards: Sequence[bytes]) -> None:
+    """Write what a sharded publish starts from."""
     (staging / "shards").mkdir(parents=True)
-    (staging / "images").mkdir(parents=True)
+    (staging / "images").mkdir()
+    for index, shard in enumerate(shards):
+        (staging / shard_relpath(index)).write_bytes(shard)
+    centroids = np.ones((len(shards), 384), dtype=np.float32)
+    (staging / IVF_CENTROIDS_NAME).write_bytes(centroids.tobytes())
+    (staging / "images" / "NB-00001.svg").write_bytes(b"<svg/>")
+
+
+def _published(origin: Path) -> dict[str, bytes]:
+    """Every file of the signed bundle at ``origin``, by path."""
+    latest = json.loads((origin / "latest").read_text(encoding="utf-8"))
+    manifest = json.loads((origin / "manifest" / latest["manifest_hash"]).read_bytes())
+    unpack = zstd.ZstdDecompressor().decompress
+    return {
+        entry["path"]: b"".join(
+            unpack((origin / "chunk" / chunk["hash"]).read_bytes()) for chunk in entry["chunks"]
+        )
+        for entry in manifest["files"]
+    }
+
+
+def _publish(tmp_path: Path, shards: Sequence[bytes], *, products: int) -> dict[str, bytes]:
+    _stage(tmp_path / "staging", shards)
     key_path = tmp_path / "private.key"
     key_path.write_bytes(Ed25519PrivateKey.generate().private_bytes_raw())
     key_path.chmod(0o600)
-    vecs = np.ones((4, 384), dtype=np.float32)
-    shard_bytes = build_shard_sqlite(
-        [_sample_row(i, f"S00-{i}") for i in range(4)],
-        vecs,
-        global_counts={"": 8},
-    )
-    (staging / "shards" / "shard_00.sqlite").write_bytes(shard_bytes)
-    (staging / "shards" / "shard_01.sqlite").write_bytes(shard_bytes)
-    (staging / IVF_CENTROIDS_NAME).write_bytes(np.ones((2, 384), dtype=np.float32).tobytes())
-    (staging / "images" / "NB-00001.svg").write_bytes(b"<svg/>")
-    origin = tmp_path / "origin"
     publish_bundle(
-        staging_dir=staging,
-        origin_dir=origin,
+        staging_dir=tmp_path / "staging",
+        origin_dir=tmp_path / "origin",
         private_key_path=key_path,
         catalog_id="sharded-test",
         version="v1",
         embedding_model="test-model",
         embedding_dim=384,
-        embedding_count=8,
-        product_count=8,
+        embedding_count=products,
+        product_count=products,
         sqlite_only=True,
-        ivf_shards=2,
+        ivf_shards=len(shards),
     )
-    latest = json.loads((origin / "latest").read_text(encoding="utf-8"))
-    manifest = json.loads((origin / "manifest" / latest["manifest_hash"]).read_bytes())
-    by_path = {entry["path"]: entry for entry in manifest["files"]}
-    assert IVF_CENTROIDS_NAME in by_path
-    assert "shards/shard_00.sqlite" in by_path
-    assert "shards/shard_01.sqlite" in by_path
-    dctx = zstd.ZstdDecompressor()
-    meta_chunks = by_path["catalog_meta.json"]["chunks"]
-    meta_raw = b"".join(
-        dctx.decompress((origin / "chunk" / c["hash"]).read_bytes()) for c in meta_chunks
-    )
-    assert json.loads(meta_raw)["ivf_shards"] == 2
+    return _published(tmp_path / "origin")
+
+
+def test_publish_bundle_sharded_sqlite_only(tmp_path: Path) -> None:
+    rows = [_sample_row(i, f"S00-{i}") for i in range(4)]
+    shard = build_shard_sqlite(rows, np.ones((4, 384), dtype=np.float32), global_counts={"": 8})
+    files = _publish(tmp_path, [shard, shard], products=8)
+    assert {IVF_CENTROIDS_NAME, shard_relpath(0), shard_relpath(1)} <= files.keys()
+    assert json.loads(files["catalog_meta.json"])["ivf_shards"] == 2
+
+
+def test_the_published_word_table_counts_the_products_of_each_shard(tmp_path: Path) -> None:
+    """A word counts once per product, wherever the keyword index looks, in shard order."""
+    shards = [
+        _shard(("Copper Kettle, Kettle Only", "Kitchen", "stove", "Talvi")),
+        _shard(("Brass Lamp", "Kitchen", "desk", "Mond"), ("Copper Lamp", "Office", "", "Mond")),
+    ]
+    words, _, cells = _publish(tmp_path, shards, products=3)[SHARD_WORDS_NAME].partition(b"\0")
+    none, one, two = 0, 128, 132
+    assert dict(zip(words.decode().split("\n"), batched(cells, 2, strict=True), strict=True)) == {
+        "": (one, two),
+        "brass": (none, one),
+        "copper": (one, one),
+        "desk": (none, one),
+        "kettle": (one, none),
+        "kitchen": (one, one),
+        "lamp": (none, two),
+        "mond": (none, two),
+        "office": (none, one),
+        "only": (one, none),
+        "stove": (one, none),
+        "talvi": (one, none),
+    }
