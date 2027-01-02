@@ -314,11 +314,21 @@ def test_every_option_set_is_used() -> None:
     assert {shelf.options for _, shelf in _shelves()} == set(load_vocab().options)
 
 
-def test_no_title_word_carries_a_comma() -> None:
+def _parts_of_names() -> list[str]:
+    """Everything that may stand between two separators of a name, without its brand."""
+    words = [part for _, s in _shelves() for part in (*s.names, *s.details[0], *s.details[1])]
+    return words + [label for options in load_vocab().options.values() for label in options]
+
+
+def test_no_part_of_a_name_carries_a_comma() -> None:
     """The keyword index splits on spaces only, so "Boot, Black" would hide "Boot"."""
-    words = [word for _, s in _shelves() for word in (*s.names, *s.details[0], *s.details[1])]
-    labels = [label for options in load_vocab().options.values() for label in options]
-    assert [word for word in (*words, *labels) if "," in word or "|" in word] == []
+    assert [part for part in _parts_of_names() if "," in part or "|" in part] == []
+
+
+def test_a_hyphen_only_stands_before_a_number() -> None:
+    """People type "2 pack" and "14 inch laptop". The browser's word index takes "2-Pack" for
+    one word, which is neither "2" nor "pack". Ranges keep theirs: "0-3 Months", "5W-30"."""
+    assert [part for part in _parts_of_names() if re.search(r"-\D", part)] == []
 
 
 def test_a_shelf_offers_every_combination_once_and_then_refuses() -> None:

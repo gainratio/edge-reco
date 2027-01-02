@@ -1,7 +1,7 @@
 {
 	"about": "Vocabulary for the synthetic Nimbus demo catalog (MIT, part of edge-reco). Every brand is invented; every title part and feature sentence was written for this file. Category paths are plain descriptive shelf names. Consumed by edgereco.catalog.synthetic; edit here, then run scripts/generate_catalog.py.",
 	"options": {
-		"phone sizes": {"Fits 5.4-inch Phones": 1, "Fits 5.8-inch Phones": 1, "Fits 6.1-inch Phones": 1, "Fits 6.2-inch Phones": 1, "Fits 6.3-inch Phones": 1, "Fits 6.4-inch Phones": 1, "Fits 6.5-inch Phones": 1, "Fits 6.6-inch Phones": 1, "Fits 6.7-inch Phones": 1, "Fits 6.8-inch Phones": 1},
+		"phone sizes": {"Fits 5.4 inch Phones": 1, "Fits 5.8 inch Phones": 1, "Fits 6.1 inch Phones": 1, "Fits 6.2 inch Phones": 1, "Fits 6.3 inch Phones": 1, "Fits 6.4 inch Phones": 1, "Fits 6.5 inch Phones": 1, "Fits 6.6 inch Phones": 1, "Fits 6.7 inch Phones": 1, "Fits 6.8 inch Phones": 1},
 		"device colors": {"Black": 1, "White": 1, "Silver": 1, "Graphite": 1, "Navy": 1, "Red": 1, "Forest Green": 1, "Rose Gold": 1, "Lavender": 1, "Cream": 1},
 		"fashion colors": {"Black": 1, "White": 1, "Navy": 1, "Gray": 1, "Olive": 1, "Burgundy": 1, "Tan": 1, "Teal": 1, "Charcoal": 1, "Dusty Rose": 1},
 		"gear colors": {"Black": 1, "Gray": 1, "Navy": 1, "Olive": 1, "Red": 1, "Royal Blue": 1, "Orange": 1, "Forest Green": 1, "Khaki": 1, "Teal": 1},
@@ -17,13 +17,13 @@
 		"baby sizes": {"Newborn": 1, "0-3 Months": 1, "3-6 Months": 1, "6-9 Months": 1, "9-12 Months": 1, "12-18 Months": 1, "18-24 Months": 1, "2T": 1, "3T": 1, "4T": 1},
 		"denim washes": {"Dark Wash": 1, "Medium Wash": 1, "Light Wash": 1, "Rinse Wash": 1, "Stone Wash": 1, "Black": 1, "Gray": 1, "White": 1, "Indigo": 1, "Vintage Blue": 1},
 		"print patterns": {"Floral": 1, "Striped": 1, "Plaid": 1, "Polka Dot": 1, "Geometric": 1, "Botanical": 1, "Solid Navy": 1, "Solid Black": 1, "Solid Gray": 1, "Solid Burgundy": 1},
-		"jewelry finishes": {"Gold Tone": 1, "Rose Gold Tone": 1, "Silver Tone": 1, "Two-Tone": 1, "Champagne Gold": 1, "Antique Gold": 1, "White Gold Tone": 1, "Gunmetal": 1, "Stainless Steel": 1, "Antique Silver": 1},
-		"pack sizes": {"2-Pack": 1.85, "3-Pack": 2.65, "4-Pack": 3.45, "5-Pack": 4.2, "6-Pack": 4.9, "8-Pack": 6.3, "9-Pack": 7, "10-Pack": 7.7, "12-Pack": 9, "15-Pack": 11},
+		"jewelry finishes": {"Gold Tone": 1, "Rose Gold Tone": 1, "Silver Tone": 1, "Two Tone": 1, "Champagne Gold": 1, "Antique Gold": 1, "White Gold Tone": 1, "Gunmetal": 1, "Stainless Steel": 1, "Antique Silver": 1},
+		"pack sizes": {"2 Pack": 1.85, "3 Pack": 2.65, "4 Pack": 3.45, "5 Pack": 4.2, "6 Pack": 4.9, "8 Pack": 6.3, "9 Pack": 7, "10 Pack": 7.7, "12 Pack": 9, "15 Pack": 11},
 		"tv bundles": {"With Wall Mount": 1.08, "With HDMI Cable": 1.03, "With Sound Bar": 1.35, "With Streaming Remote": 1.05, "With Surge Protector": 1.06, "With Screen Cleaner": 1.03, "With TV Stand": 1.25, "With Antenna": 1.08, "With LED Backlight": 1.06, "With Two Year Warranty": 1.12},
 		"mount loads": {"Holds 55 lbs": 0.9, "Holds 66 lbs": 0.95, "Holds 77 lbs": 1, "Holds 88 lbs": 1.05, "Holds 99 lbs": 1.1, "Holds 110 lbs": 1.15, "Holds 121 lbs": 1.2, "Holds 132 lbs": 1.25, "Holds 143 lbs": 1.3, "Holds 165 lbs": 1.4},
-		"camera kits": {"2-Pack": 1.8, "3-Pack": 2.6, "4-Pack": 3.3, "5-Pack": 4, "6-Pack": 4.7, "8-Pack": 6.1, "With 64GB Card": 1.15, "With 128GB Card": 1.25, "With Wall Bracket": 1.1, "With Extra Power Cable": 1.1},
+		"camera kits": {"2 Pack": 1.8, "3 Pack": 2.6, "4 Pack": 3.3, "5 Pack": 4, "6 Pack": 4.7, "8 Pack": 6.1, "With 64GB Card": 1.15, "With 128GB Card": 1.25, "With Wall Bracket": 1.1, "With Extra Power Cable": 1.1},
 		"dash cam kits": {"With 32GB Card": 1.05, "With 64GB Card": 1.1, "With 128GB Card": 1.2, "With 256GB Card": 1.35, "With Hardwire Kit": 1.12, "With Extra Mount": 1.05, "With Suction Mount": 1.05, "With Long Power Cable": 1.05, "With Carry Case": 1.06, "With Two Year Warranty": 1.1},
-		"metal finishes": {"Matte Black": 1, "Brushed Nickel": 1, "Polished Chrome": 1, "Oil-Rubbed Bronze": 1, "Satin Brass": 1, "Antique Brass": 1, "Gunmetal": 1, "Pewter": 1, "Copper": 1, "White": 1},
+		"metal finishes": {"Matte Black": 1, "Brushed Nickel": 1, "Polished Chrome": 1, "Oil Rubbed Bronze": 1, "Satin Brass": 1, "Antique Brass": 1, "Gunmetal": 1, "Pewter": 1, "Copper": 1, "White": 1},
 		"frame colors": {"Black": 1, "White": 1, "Gray": 1, "Bronze": 1, "Silver": 1, "Cream": 1, "Walnut": 1, "Brown": 1, "Rose Gold": 1, "Navy": 1},
 		"cable lengths": {"1 ft": 0.8, "3 ft": 0.9, "6 ft": 1.1, "10 ft": 1.3, "15 ft": 1.6, "25 ft": 2.1, "35 ft": 2.6, "50 ft": 3.2, "75 ft": 4.3, "100 ft": 5.4},
 		"strap lengths": {"10 ft": 0.8, "12 ft": 0.85, "15 ft": 0.9, "16 ft": 0.95, "20 ft": 1, "25 ft": 1.15, "30 ft": 1.3, "33 ft": 1.35, "40 ft": 1.6, "50 ft": 1.9},
@@ -44,7 +44,7 @@
 		"bed sizes": {"Twin": 0.8, "Twin XL": 0.85, "Full": 0.95, "Full XL": 1, "Queen": 1.1, "RV Queen": 1.05, "King": 1.3, "California King": 1.3, "Split King": 1.4, "Daybed": 0.85},
 		"pillow sizes": {"Toddler": 0.6, "Travel": 0.6, "Boudoir": 0.7, "Standard": 0.9, "Super Standard": 1, "Queen": 1, "King": 1.2, "Jumbo": 1.15, "Euro": 0.95, "Body Pillow": 1.4},
 		"rug sizes": {"2 x 3 ft": 0.3, "2 x 6 ft Runner": 0.45, "2 x 8 ft Runner": 0.55, "3 x 5 ft": 0.6, "4 x 6 ft": 0.9, "5 x 7 ft": 1.2, "6 x 9 ft": 1.7, "8 x 10 ft": 2.6, "9 x 12 ft": 3.4, "6 ft Round": 1.4},
-		"card occasions": {"Birthday": 1, "Thank You": 1, "Congratulations": 1, "Get Well": 1, "Wedding": 1, "New Baby": 1, "Sympathy": 1, "Anniversary": 1, "Graduation": 1, "Thinking of You": 1},
+		"card designs": {"Floral": 1, "Balloons": 1, "Confetti": 1, "Botanical": 1, "Gold Stars": 1, "Rainbow": 1, "Animals": 1, "Polka Dots": 1, "Landscapes": 1, "Plain Kraft": 1},
 		"highlighter shades": {"Yellow": 1, "Pink": 1, "Orange": 1, "Green": 1, "Blue": 1, "Purple": 1, "Assorted Neon": 1, "Assorted Pastel": 1, "Earth Tones": 1, "Turquoise": 1},
 		"ream counts": {"100 Sheets": 0.3, "250 Sheets": 0.6, "1 Ream": 1, "2 Reams": 1.9, "3 Reams": 2.7, "4 Reams": 3.5, "5 Reams": 4.2, "6 Reams": 4.9, "8 Reams": 6.1, "10 Reams": 7.2},
 		"mailer sizes": {"4 x 8 in": 0.7, "5 x 10 in": 0.8, "6 x 9 in": 0.8, "6 x 10 in": 0.85, "7 x 12 in": 0.95, "8.5 x 12 in": 1, "9 x 12 in": 1.05, "10 x 13 in": 1.2, "12 x 15 in": 1.4, "14 x 17 in": 1.6},
@@ -203,8 +203,8 @@
 					"icon": "shield-check", "price": [5.99, 18.99], "options": "phone sizes",
 					"names": ["Tempered Glass Screen Protector", "Privacy Screen Protector", "Matte Screen Protector", "Blue Light Screen Protector", "Full Coverage Screen Protector"],
 					"details": [
-						["2-Pack", "3-Pack", "4-Pack", "With Cleaning Kit", "With Alignment Frame"],
-						["Bubble-Free Install", "9H Hardness", "Fingerprint Resistant", "Case Friendly", "Scratch Resistant"]
+						["2 Pack", "3 Pack", "4 Pack", "With Cleaning Kit", "With Alignment Frame"],
+						["Bubble Free Install", "9H Hardness", "Fingerprint Resistant", "Case Friendly", "Scratch Resistant"]
 					],
 					"features": [
 						"TOUGH GLASS: Tempered glass takes the knocks and scratches so the phone screen underneath stays whole.",
@@ -217,7 +217,7 @@
 					"icon": "aperture", "price": [12.99, 49.99], "options": "device colors",
 					"names": ["Phone Camera Lens Kit", "Macro Phone Lens", "Wide Angle Phone Lens", "Telephoto Phone Lens", "Fisheye Phone Lens"],
 					"details": [
-						["Clip-On", "Universal Clip", "Aluminum Barrel", "Coated Glass", "4K Clarity"],
+						["Clip On", "Universal Clip", "Aluminum Barrel", "Coated Glass", "4K Clarity"],
 						["With Travel Case", "With Lens Caps", "With Cleaning Cloth", "Pocket Size", "Scratch Resistant"]
 					],
 					"features": [
@@ -246,7 +246,7 @@
 					"names": ["Phone Repair Tool Kit", "Phone Screen Repair Kit", "Phone Opening Tool Kit", "Precision Repair Kit", "Electronics Repair Kit"],
 					"details": [
 						["24 Pieces", "38 Pieces", "50 Pieces", "80 Pieces", "120 Pieces"],
-						["Magnetic Mat", "Anti-Static Tweezers", "Zip Case", "Suction Cups", "Step-by-Step Guide"]
+						["Magnetic Mat", "Anti Static Tweezers", "Zip Case", "Suction Cups", "Step by Step Guide"]
 					],
 					"features": [
 						"FIX IT YOURSELF: The right bits and picks to open a phone without marking it.",
@@ -288,7 +288,7 @@
 					"names": ["Clear Phone Case", "Shockproof Phone Case", "Slim Silicone Phone Case", "Rugged Phone Case", "Magnetic Phone Case"],
 					"details": [
 						["Slim Fit", "Soft Grip Sides", "Raised Camera Edge", "Wireless Charging Ready", "Drop Tested to 10 ft"],
-						["With Screen Protector", "With Wrist Strap", "With Kickstand", "Anti-Slip Back", "Dust-Tight Ports"]
+						["With Screen Protector", "With Wrist Strap", "With Kickstand", "Anti Slip Back", "Dust Tight Ports"]
 					],
 					"features": [
 						"DROP PROTECTION: Cushioned corners take the hit when the phone slips out of your hand.",
@@ -302,7 +302,7 @@
 					"names": ["Unlocked Smartphone", "5G Smartphone", "Dual SIM Smartphone", "Rugged Smartphone", "Unlocked Cell Phone"],
 					"details": [
 						["64GB Storage", "128GB Storage", "256GB Storage", "512GB Storage"],
-						["6.1-inch Display", "6.5-inch Display", "6.7-inch Display", "50MP Camera", "5000mAh Battery"]
+						["6.1 inch Display", "6.5 inch Display", "6.7 inch Display", "50MP Camera", "5000mAh Battery"]
 					],
 					"features": [
 						"UNLOCKED: Bring your own SIM card and use the smartphone with the carrier you like.",
@@ -329,7 +329,7 @@
 					"icon": "waves", "price": [7.99, 24.99], "options": "sport colors",
 					"names": ["Waterproof Phone Pouch", "Floating Phone Pouch", "Underwater Phone Case", "Beach Phone Pouch", "Dry Bag Phone Holder"],
 					"details": [
-						["Snap and Lock", "Double Seal", "Clear Both Sides", "IPX8 Rated", "2-Pack"],
+						["Snap and Lock", "Double Seal", "Clear Both Sides", "IPX8 Rated", "2 Pack"],
 						["With Neck Lanyard", "With Armband", "Extra Wide", "Touch Friendly Window", "Fits Phones up to 7 inches"]
 					],
 					"features": [
@@ -343,7 +343,7 @@
 					"icon": "briefcase", "price": [11.99, 34.99], "options": "leather colors",
 					"names": ["Phone Belt Holster", "Leather Phone Holster", "Belt Clip Phone Pouch", "Vertical Phone Holster", "Nylon Phone Belt Case"],
 					"details": [
-						["Belt Loop", "Metal Clip", "360-Degree Clip", "Magnetic Closure", "Double Stitched"],
+						["Belt Loop", "Metal Clip", "360 Degree Clip", "Magnetic Closure", "Double Stitched"],
 						["Fits Phones with Cases", "Extra Large", "Card Slot", "Reinforced Seams", "Soft Lining"]
 					],
 					"features": [
@@ -358,7 +358,7 @@
 					"names": ["Battery Phone Case", "Charging Phone Case", "Extended Battery Case", "Slim Battery Case", "Rugged Battery Case"],
 					"details": [
 						["5000mAh", "6000mAh", "7000mAh", "8000mAh", "10000mAh"],
-						["Fits 6.1-inch Phones", "Fits 6.7-inch Phones", "Raised Edges", "Pass-Through Charging", "LED Battery Lights"]
+						["Fits 6.1 inch Phones", "Fits 6.7 inch Phones", "Raised Edges", "Pass Through Charging", "LED Battery Lights"]
 					],
 					"features": [
 						"POWER THAT COMES ALONG: The case charges the phone in your pocket.",
@@ -399,8 +399,8 @@
 					"icon": "link", "price": [5.99, 19.99], "options": "fashion colors",
 					"names": ["Phone Lanyard", "Crossbody Phone Strap", "Phone Wrist Strap", "Beaded Phone Strap", "Adjustable Phone Lanyard"],
 					"details": [
-						["With Tether Tab", "Lightweight", "Quick Release Clip", "Metal Hardware", "2-Pack"],
-						["Fits Most Cases", "Adjustable Length", "Anti-Theft Clip", "Handmade Look", "Everyday Carry"]
+						["With Tether Tab", "Lightweight", "Quick Release Clip", "Metal Hardware", "2 Pack"],
+						["Fits Most Cases", "Adjustable Length", "Anti Theft Clip", "Handmade Look", "Everyday Carry"]
 					],
 					"features": [
 						"NEVER DROP IT: The strap keeps the phone close when your hands are full.",
@@ -414,7 +414,7 @@
 					"names": ["Running Phone Armband", "Workout Phone Armband", "Rotating Phone Armband", "Sports Phone Holder", "Running Phone Belt"],
 					"details": [
 						["Breathable Strap", "Key Pocket", "Reflective Strip", "Touch Friendly Window", "With Extension Strap"],
-						["Sweat Resistant", "Fits 6.1-inch Phones", "Fits 6.7-inch Phones", "Fits Most Phones", "No Bounce"]
+						["Sweat Resistant", "Fits 6.1 inch Phones", "Fits 6.7 inch Phones", "Fits Most Phones", "No Bounce"]
 					],
 					"features": [
 						"STAYS PUT: A wide strap keeps the phone still from the first mile to the last.",
@@ -441,7 +441,7 @@
 					"icon": "watch", "price": [8.99, 34.99], "options": "device colors",
 					"names": ["Smartwatch Charger", "Magnetic Watch Charger", "Portable Watch Charger", "USB C Watch Charger", "Watch Charging Stand"],
 					"details": [
-						["3.3 ft Cable", "6 ft Cable", "Fast Charging", "2-Pack", "Aluminum Body"],
+						["3.3 ft Cable", "6 ft Cable", "Fast Charging", "2 Pack", "Aluminum Body"],
 						["Compact", "Strong Magnet", "Travel Friendly", "Nightstand Mode", "Overcharge Protection"]
 					],
 					"features": [
@@ -453,7 +453,7 @@
 				{
 					"path": ["Accessories", "Chargers & Power Adapters", "Wall Chargers"],
 					"icon": "plug-zap", "price": [8.99, 39.99], "options": "device colors",
-					"names": ["USB C Charger Block", "USB C Wall Charger", "Fast Phone Charger", "Dual Port USB Charger", "GaN Fast Charger"],
+					"names": ["USB C Charger", "USB C Wall Charger", "Fast Phone Charger", "Dual Port USB Charger", "GaN Fast Charger"],
 					"details": [
 						["20W", "30W", "45W", "65W", "100W"],
 						["Foldable Plug", "With 6 ft Cable", "Compact Size", "Travel Ready", "Overheat Protection"]
@@ -470,7 +470,7 @@
 					"names": ["Portable Charger Power Bank", "USB C Power Bank", "Magnetic Power Bank", "Solar Power Bank", "Slim Power Bank"],
 					"details": [
 						["5000mAh", "10000mAh", "20000mAh", "26800mAh", "30000mAh"],
-						["Fast Charging", "Digital Display", "Built-In Cable", "3 Outputs", "LED Flashlight"]
+						["Fast Charging", "Digital Display", "Built In Cable", "3 Outputs", "LED Flashlight"]
 					],
 					"features": [
 						"EXTRA POWER: Carry enough charge to fill a phone again while you are out.",
@@ -484,7 +484,7 @@
 					"names": ["USB C Cable", "USB C to USB C Cable", "Braided Phone Charger Cable", "Right Angle USB C Cable", "Magnetic Charging Cable"],
 					"details": [
 						["1 ft", "3 ft", "6 ft", "10 ft"],
-						["60W Fast Charging", "100W Fast Charging", "2-Pack", "3-Pack", "Tangle Free"]
+						["60W Fast Charging", "100W Fast Charging", "2 Pack", "3 Pack", "Tangle Free"]
 					],
 					"features": [
 						"BUILT TO BEND: Reinforced ends stand up to years of plugging and unplugging.",
@@ -498,7 +498,7 @@
 					"names": ["USB C Car Charger", "Fast Car Charger", "Dual Port Car Charger", "Metal Car Charger Adapter", "Retractable Car Charger"],
 					"details": [
 						["30W", "45W", "60W", "90W", "120W"],
-						["Voltage Display", "Flush Fit", "With USB C Cable", "Soft Blue LED", "Quick Charge"]
+						["Voltage Display", "Flush Fit", "With 3 ft Cable", "Soft Blue LED", "Quick Charge"]
 					],
 					"features": [
 						"CHARGE ON THE ROAD: Plugs into the car socket and fills the phone while you drive.",
@@ -512,7 +512,7 @@
 					"names": ["Wireless Charger Pad", "Wireless Charging Stand", "Magnetic Wireless Charger", "Fast Wireless Charger", "Bedside Wireless Charger"],
 					"details": [
 						["7.5W", "10W", "15W", "20W", "25W"],
-						["Case Friendly", "Non-Slip Base", "Sleep Friendly Light", "Foldable", "With Adapter"]
+						["Case Friendly", "Non Slip Base", "Sleep Friendly Light", "Foldable", "With Adapter"]
 					],
 					"features": [
 						"SET IT DOWN: Lay the phone on the charger and it starts on its own.",
@@ -539,7 +539,7 @@
 					"icon": "car-front", "price": [9.99, 34.99], "options": "device colors",
 					"names": ["Car Phone Mount", "Dashboard Phone Holder", "Air Vent Phone Mount", "Magnetic Phone Car Mount", "Cup Holder Phone Mount"],
 					"details": [
-						["Easy Install", "360-Degree Rotation", "One-Hand Release", "Adjustable Arm", "Vibration Free"],
+						["Easy Install", "360 Degree Rotation", "One Hand Release", "Adjustable Arm", "Vibration Free"],
 						["Fits Most Phones", "Case Friendly", "Strong Hold", "No Residue", "Wide Grip"]
 					],
 					"features": [
@@ -553,8 +553,8 @@
 					"icon": "tablet-smartphone", "price": [6.99, 29.99], "options": "device colors",
 					"names": ["Phone Stand", "Adjustable Phone Stand", "Desk Phone Holder", "Foldable Phone Stand", "Gooseneck Phone Holder"],
 					"details": [
-						["Anti-Slip Pads", "Cable Slot", "Angle Adjustable", "Height Adjustable", "Aluminum Alloy"],
-						["Weighted Base", "Charging Friendly", "Fits Phones and Tablets", "Folds Flat", "360-Degree Rotation"]
+						["Anti Slip Pads", "Cable Slot", "Angle Adjustable", "Height Adjustable", "Aluminum Alloy"],
+						["Weighted Base", "Charging Friendly", "Fits Phones and Tablets", "Folds Flat", "360 Degree Rotation"]
 					],
 					"features": [
 						"HANDS FREE: Holds the phone at eye level for calls, recipes and shows.",
@@ -567,8 +567,8 @@
 					"icon": "hand-grab", "price": [5.99, 19.99], "options": "device colors",
 					"names": ["Phone Grip", "Collapsible Phone Grip", "Magnetic Phone Grip", "Phone Grip Strap", "Kickstand Phone Grip"],
 					"details": [
-						["Strong Adhesive", "Slim Profile", "Removable", "Swappable Top", "2-Pack"],
-						["Wireless Charging Friendly", "Glossy Finish", "Soft Touch Finish", "Comfort Fit", "One-Hand Use"]
+						["Strong Adhesive", "Slim Profile", "Removable", "Swappable Top", "2 Pack"],
+						["Wireless Charging Friendly", "Glossy Finish", "Soft Touch Finish", "Comfort Fit", "One Hand Use"]
 					],
 					"features": [
 						"HOLD ON: Gives two fingers a place to rest so the phone does not slip.",
@@ -593,7 +593,7 @@
 				{
 					"path": ["Accessories", "Phone Coolers"],
 					"icon": "fan", "price": [15.99, 49.99], "options": "device colors",
-					"names": ["Phone Cooler", "Magnetic Phone Cooler", "Gaming Phone Cooling Fan", "Clip-On Phone Cooler", "Phone Radiator Fan"],
+					"names": ["Phone Cooler", "Magnetic Phone Cooling Fan", "Gaming Phone Cooling Fan", "Clip On Phone Fan", "Phone Radiator Fan"],
 					"details": [
 						["Quiet Fan", "Two Speeds", "RGB Lights", "Temperature Display", "Semiconductor Cooling"],
 						["USB C Powered", "Fits Most Phones", "Lightweight", "Fast Cooldown", "Foldable Clip"]
@@ -609,8 +609,8 @@
 					"icon": "bike", "price": [12.99, 44.99], "options": "gear colors",
 					"names": ["Bike Phone Mount", "Motorcycle Phone Mount", "Handlebar Phone Holder", "Scooter Phone Mount", "Stroller Phone Mount"],
 					"details": [
-						["Tool-Free Install", "One-Hand Release", "360-Degree Rotation", "Aluminum Arms", "Vibration Dampener"],
-						["Anti-Shake", "Secure Lock", "Rain Ready", "Fits 4.7-7 inch Phones", "Quick Release"]
+						["Tool Free Install", "One Hand Release", "360 Degree Rotation", "Aluminum Arms", "Vibration Dampener"],
+						["Anti Shake", "Secure Lock", "Rain Ready", "Fits 4.7-7 inch Phones", "Quick Release"]
 					],
 					"features": [
 						"LOCKS IN: Four corners hold the phone over potholes and curbs.",
@@ -773,8 +773,8 @@
 					"icon": "shirt", "price": [9.99, 34.99], "options": "fashion colors",
 					"names": ["Men's Crew Neck T Shirt", "Men's Cotton Tee", "Men's V Neck T Shirt", "Women's Cotton T Shirt", "Women's V Neck Tee", "Women's Long Sleeve Tee"],
 					"details": [
-						["Lightweight", "Classic Fit", "Relaxed Fit", "Heavyweight", "3-Pack"],
-						["Tagless", "Pre-Shrunk Cotton", "Moisture Wicking", "Soft Stretch", "Breathable"]
+						["Lightweight", "Classic Fit", "Relaxed Fit", "Heavyweight", "3 Pack"],
+						["Tagless", "Pre Shrunk Cotton", "Moisture Wicking", "Soft Stretch", "Breathable"]
 					],
 					"features": [
 						"SOFT FROM DAY ONE: Combed cotton feels broken in the first time you wear it.",
@@ -827,9 +827,9 @@
 				{
 					"path": ["Jackets & Coats"],
 					"icon": "cloud-rain", "price": [39.99, 149.99], "options": "fashion colors",
-					"names": ["Women's Rain Jacket", "Men's Rain Jacket", "Women's Puffer Jacket", "Men's Puffer Jacket", "Women's Winter Coat", "Men's Winter Coat"],
+					"names": ["Women's Rain Jacket", "Men's Rain Jacket", "Women's Puffer Jacket", "Men's Puffer Jacket", "Women's Winter Coat", "Men's Winter Coat", "Women's Winter Jacket", "Men's Winter Jacket"],
 					"details": [
-						["Packable", "Windproof", "Water Resistant", "Insulated", "Seam-Sealed"],
+						["Packable", "Windproof", "Water Resistant", "Insulated", "Seam Sealed"],
 						["With Hood", "Zip Pockets", "Adjustable Cuffs", "Relaxed Fit", "Chin Guard"]
 					],
 					"features": [
@@ -857,7 +857,7 @@
 					"icon": "baby", "price": [9.99, 29.99], "options": "baby sizes",
 					"names": ["Baby Bodysuits", "Baby Short Sleeve Bodysuits", "Baby Long Sleeve Bodysuits", "Organic Cotton Baby Bodysuits", "Baby Snap Bodysuits", "Baby Sleeveless Bodysuits"],
 					"details": [
-						["3-Pack", "4-Pack", "5-Pack", "6-Pack"],
+						["3 Pack", "4 Pack", "5 Pack", "6 Pack"],
 						["Stripes", "Animal Prints", "Solid Colors", "Florals", "Woodland Print"]
 					],
 					"features": [
@@ -885,7 +885,7 @@
 					"icon": "moon-star", "price": [11.99, 34.99], "options": "baby sizes",
 					"names": ["Baby Footed Pajamas", "Baby Sleep and Play Suit", "Baby Zip Pajamas", "Fleece Baby Pajamas", "Cotton Baby Sleeper"],
 					"details": [
-						["Tagless", "Snug Fit", "Fold-Over Cuffs", "2-Way Zipper", "2-Pack"],
+						["Tagless", "Snug Fit", "Fold Over Cuffs", "2 Way Zipper", "2 Pack"],
 						["Dinosaur Print", "Star Print", "Floral Print", "Bear Print", "Stripes"]
 					],
 					"features": [
@@ -900,7 +900,7 @@
 					"names": ["Women's Memory Foam Slippers", "Men's Memory Foam Slippers", "Women's Fuzzy Slippers", "Men's Moccasin Slippers", "House Slippers"],
 					"details": [
 						["Slip On", "Cozy Lining", "Hard Sole", "Arch Support", "Sherpa Lined"],
-						["Indoor and Outdoor", "Non-Slip Sole", "Machine Washable", "Plush Collar", "Closed Back"]
+						["Indoor and Outdoor", "Non Slip Sole", "Machine Washable", "Plush Collar", "Closed Back"]
 					],
 					"features": [
 						"WARM AND SOFT: The lining wraps your feet on cold floors.",
@@ -927,7 +927,7 @@
 					"icon": "luggage", "price": [49.99, 249.99], "options": "fashion colors",
 					"names": ["Hardside Luggage", "Spinner Suitcase", "Softside Luggage", "Rolling Suitcase", "Travel Luggage"],
 					"details": [
-						["Carry On 20 inch", "Medium 24 inch", "Large 28 inch", "2-Piece Set", "3-Piece Set"],
+						["Carry On 20 inch", "Medium 24 inch", "Large 28 inch", "2 Piece Set", "3 Piece Set"],
 						["Lightweight", "Combination Lock", "Expandable", "Scratch Resistant", "Spinner Wheels"]
 					],
 					"features": [
@@ -942,7 +942,7 @@
 					"names": ["Women's Walking Sneakers", "Women's Slip On Sneakers", "Women's Platform Sneakers", "Men's Walking Sneakers", "Men's Casual Sneakers", "Men's Slip On Sneakers"],
 					"details": [
 						["Lightweight", "Flexible Sole", "Cushioned Sole", "Memory Foam", "Arch Support"],
-						["Padded Collar", "Machine Washable", "Breathable Mesh", "All-Day Comfort", "Non-Slip"]
+						["Padded Collar", "Machine Washable", "Breathable Mesh", "All Day Comfort", "Non Slip"]
 					],
 					"features": [
 						"ON YOUR FEET ALL DAY: Soft cushioning takes the sting out of walking on hard floors.",
@@ -953,7 +953,7 @@
 				{
 					"path": ["Shoes", "Running Shoes"],
 					"icon": "sport-shoe", "price": [39.99, 129.99], "options": "sport colors",
-					"names": ["Men's Running Shoes", "Women's Running Shoes", "Men's Trail Running Shoes", "Women's Trail Running Shoes", "Kids' Running Shoes", "Road Running Shoes"],
+					"names": ["Men's Running Shoes", "Women's Running Shoes", "Men's Trail Running Shoes", "Women's Trail Running Shoes", "Kids Running Shoes", "Road Running Shoes"],
 					"details": [
 						["Lightweight", "Breathable Mesh", "Cushioned", "Stability Support", "Long Distance"],
 						["Padded Tongue", "Reflective Heel", "Heel Cushion", "Rubber Outsole", "Removable Insole"]
@@ -967,9 +967,9 @@
 				{
 					"path": ["Shoes", "Hiking Boots"],
 					"icon": "mountain", "price": [59.99, 169.99], "options": "leather colors",
-					"names": ["Men's Waterproof Hiking Boots", "Women's Waterproof Hiking Boots", "Men's Hiking Boots", "Women's Hiking Boots", "Kids' Hiking Boots", "Lightweight Hiking Boots"],
+					"names": ["Men's Waterproof Hiking Boots", "Women's Waterproof Hiking Boots", "Men's Hiking Boots", "Women's Hiking Boots", "Kids Hiking Boots", "Lightweight Hiking Boots"],
 					"details": [
-						["Mid Height", "Ankle Support", "Speed Lacing", "Seam-Sealed", "Leather Upper"],
+						["Mid Height", "Ankle Support", "Speed Lacing", "Seam Sealed", "Leather Upper"],
 						["Lug Outsole", "Padded Collar", "Toe Guard", "Cushioned Insole", "Breathable Lining"]
 					],
 					"features": [
@@ -984,7 +984,7 @@
 					"names": ["Women's Platform Sandals", "Women's Slide Sandals", "Men's Sport Sandals", "Men's Slide Sandals", "Women's Strappy Sandals"],
 					"details": [
 						["Soft Footbed", "Adjustable Straps", "Arch Support", "Cork Sole", "Genuine Leather"],
-						["Lightweight", "Non-Slip", "Open Toe", "Water Friendly", "All-Day Comfort"]
+						["Lightweight", "Non Slip", "Open Toe", "Water Friendly", "All Day Comfort"]
 					],
 					"features": [
 						"READY FOR SUMMER: Easy to slip on for the beach, the market or the yard.",
@@ -997,8 +997,8 @@
 					"icon": "footprints", "price": [39.99, 129.99], "options": "leather colors",
 					"names": ["Men's Oxford Dress Shoes", "Men's Leather Loafers", "Women's Pumps", "Women's Ballet Flats", "Men's Chelsea Boots"],
 					"details": [
-						["Cushioned Insole", "Flexible Sole", "Non-Slip", "Genuine Leather", "Hand Finished"],
-						["Padded Collar", "Almond Toe", "All-Day Comfort", "Lightweight", "Scuff Resistant"]
+						["Cushioned Insole", "Flexible Sole", "Non Slip", "Genuine Leather", "Hand Finished"],
+						["Padded Collar", "Almond Toe", "All Day Comfort", "Lightweight", "Scuff Resistant"]
 					],
 					"features": [
 						"POLISHED LOOK: Clean stitching suits a wedding, an interview or the office.",
@@ -1009,10 +1009,10 @@
 				{
 					"path": ["Shoes", "Snow Boots"],
 					"icon": "snowflake", "price": [39.99, 129.99], "options": "leather colors",
-					"names": ["Women's Snow Boots", "Men's Snow Boots", "Kids' Snow Boots", "Women's Winter Boots", "Men's Insulated Winter Boots"],
+					"names": ["Women's Snow Boots", "Men's Snow Boots", "Kids Snow Boots", "Women's Winter Boots", "Men's Insulated Winter Boots"],
 					"details": [
 						["Faux Fur Lining", "Fleece Lining", "Waterproof", "Rated to 0F", "Rated to -25F"],
-						["Zip Side", "Anti-Slip Sole", "Mid Calf", "Pull Tab", "Lightweight"]
+						["Zip Side", "Anti Slip Sole", "Mid Calf", "Pull Tab", "Lightweight"]
 					],
 					"features": [
 						"WARM IN DEEP COLD: Insulation holds heat on long days in the snow.",
@@ -1040,7 +1040,7 @@
 					"names": ["High Waisted Leggings", "Yoga Leggings with Pockets", "Workout Leggings", "Fleece Lined Leggings", "Capri Leggings"],
 					"details": [
 						["Buttery Soft", "Brushed Fabric", "Seamless", "Tummy Control", "Compression Fit"],
-						["Squat Proof", "4-Way Stretch", "Moisture Wicking", "No Front Seam", "Wide Waistband"]
+						["Squat Proof", "4 Way Stretch", "Moisture Wicking", "No Front Seam", "Wide Waistband"]
 					],
 					"features": [
 						"STAYS UP: The wide waistband does not roll when you bend.",
@@ -1053,7 +1053,7 @@
 					"icon": "tag", "price": [12.99, 44.99], "options": "fashion colors",
 					"names": ["Men's Boxer Briefs", "Men's Cotton Briefs", "Women's Cotton Underwear", "Women's Seamless Underwear", "Men's Trunks"],
 					"details": [
-						["3-Pack", "4-Pack", "5-Pack", "6-Pack", "8-Pack"],
+						["3 Pack", "4 Pack", "5 Pack", "6 Pack", "8 Pack"],
 						["Tagless", "No Ride Up", "Breathable", "Moisture Wicking", "Soft Waistband"]
 					],
 					"features": [
@@ -1096,7 +1096,7 @@
 					"names": ["Women's One Piece Swimsuit", "Women's Bikini Set", "Men's Swim Trunks", "Girls' Swimsuit", "Boys' Swim Trunks"],
 					"details": [
 						["Quick Dry", "Soft Lining", "Chlorine Resistant", "UPF 50 Protection", "Recycled Fabric"],
-						["Four-Way Stretch", "Lightweight", "Fade Resistant", "Comfort Seams", "Pool and Beach"]
+						["Four Way Stretch", "Lightweight", "Fade Resistant", "Comfort Seams", "Pool and Beach"]
 					],
 					"features": [
 						"DRIES FAST: From the water to lunch without a change.",
@@ -1110,7 +1110,7 @@
 					"names": ["Pendant Necklace", "Initial Necklace", "Birthstone Necklace", "Heart Pendant Necklace", "Layered Necklace Set"],
 					"details": [
 						["Gift Box Included", "Hypoallergenic", "Cubic Zirconia", "Freshwater Pearl", "Engraved"],
-						["16-inch Chain", "18-inch Chain", "20-inch Chain", "Adjustable Chain", "Dainty Design"]
+						["16 inch Chain", "18 inch Chain", "20 inch Chain", "Adjustable Chain", "Dainty Design"]
 					],
 					"features": [
 						"WEAR IT DAILY: A light pendant that suits a T shirt or a dress.",
@@ -1166,7 +1166,7 @@
 					"names": ["Crossbody Bag", "Leather Tote Bag", "Shoulder Bag", "Canvas Tote Bag", "Mini Backpack Purse"],
 					"details": [
 						["Zip Closure", "Inner Pockets", "Adjustable Strap", "Outside Pocket", "Metal Hardware"],
-						["Lightweight", "Water Resistant", "Everyday Carry", "Roomy", "Anti-Theft Pocket"]
+						["Lightweight", "Water Resistant", "Everyday Carry", "Roomy", "Anti Theft Pocket"]
 					],
 					"features": [
 						"A PLACE FOR EVERYTHING: Pockets for a phone, keys and a water bottle.",
@@ -1180,7 +1180,7 @@
 					"names": ["Polarized Sunglasses", "Women's Oversized Sunglasses", "Men's Sport Sunglasses", "Retro Round Sunglasses", "Aviator Sunglasses"],
 					"details": [
 						["UV400 Protection", "Mirrored Lenses", "Gradient Lenses", "Metal Hinges", "Scratch Resistant"],
-						["Lightweight Frame", "With Hard Case", "2-Pack", "Unisex", "Anti-Glare"]
+						["Lightweight Frame", "With Hard Case", "2 Pack", "Unisex", "Anti Glare"]
 					],
 					"features": [
 						"LESS GLARE: Easier driving, fishing and beach days.",
@@ -1354,10 +1354,10 @@
 				{
 					"path": ["Computers & Accessories", "Computers & Tablets", "Laptops", "Traditional Laptops"],
 					"icon": "laptop", "price": [279.99, 999.99], "options": "device colors",
-					"names": ["14-inch Laptop", "15.6-inch Laptop", "17-inch Laptop", "Student Laptop", "Thin and Light Laptop"],
+					"names": ["14 inch Laptop", "15.6 inch Laptop", "17 inch Laptop", "Student Laptop", "Thin and Light Laptop"],
 					"details": [
 						["8GB RAM 128GB SSD", "8GB RAM 256GB SSD", "16GB RAM 512GB SSD", "16GB RAM 1TB SSD", "32GB RAM 1TB SSD"],
-						["Full HD Display", "Backlit Keyboard", "Fingerprint Reader", "All-Day Battery", "Webcam and Mic"]
+						["Full HD Display", "Backlit Keyboard", "Fingerprint Reader", "All Day Battery", "Webcam and Mic"]
 					],
 					"features": [
 						"READY FOR CLASS: This laptop handles papers, video calls and dozens of open tabs.",
@@ -1371,7 +1371,7 @@
 					"names": ["Computer Monitor", "Gaming Monitor", "Curved Monitor", "Portable Monitor", "USB C Monitor"],
 					"details": [
 						["Full HD 1080p", "100Hz Full HD", "QHD 1440p", "165Hz QHD", "4K UHD"],
-						["Thin Bezel", "Height Adjustable Stand", "Built-In Speakers", "Eye Care Mode", "HDMI and DisplayPort"]
+						["Thin Bezel", "Height Adjustable Stand", "Built In Speakers", "Eye Care Mode", "HDMI and DisplayPort"]
 					],
 					"features": [
 						"MORE ROOM TO WORK: Keep two windows side by side without squinting.",
@@ -1384,7 +1384,7 @@
 					"icon": "watch", "price": [29.99, 249.99], "options": "device colors",
 					"names": ["Smart Fitness Watch", "Fitness Tracker", "Smart Watch", "GPS Running Watch", "Sleep and Fitness Tracker"],
 					"details": [
-						["7-Day Battery", "10-Day Battery", "14-Day Battery", "Always-On Display", "AMOLED Display"],
+						["7 Day Battery", "10 Day Battery", "14 Day Battery", "Always On Display", "AMOLED Display"],
 						["Heart Rate Monitor", "Sleep Tracking", "Swim Proof", "Call and Text Alerts", "100 Sport Modes"]
 					],
 					"features": [
@@ -1398,7 +1398,7 @@
 					"icon": "keyboard", "price": [19.99, 129.99], "options": "device colors",
 					"names": ["Mechanical Gaming Keyboard", "Wireless Keyboard", "Mechanical Keyboard", "Ergonomic Keyboard", "Bluetooth Keyboard"],
 					"details": [
-						["Quiet Keys", "White Backlit", "RGB Backlit", "Hot-Swappable Switches", "Aluminum Frame"],
+						["Quiet Keys", "White Backlit", "RGB Backlit", "Hot Swappable Switches", "Aluminum Frame"],
 						["Full Size", "75% Layout", "Number Pad", "Rechargeable", "With Wrist Rest"]
 					],
 					"features": [
@@ -1413,7 +1413,7 @@
 					"names": ["Wireless Mouse", "Gaming Mouse", "Ergonomic Mouse", "Bluetooth Mouse", "Vertical Mouse"],
 					"details": [
 						["Silent Click", "USB C Rechargeable", "Adjustable DPI", "7 Programmable Buttons", "12 Programmable Buttons"],
-						["Comfort Grip", "Side Buttons", "Works on Glass", "18-Month Battery", "Lightweight"]
+						["Comfort Grip", "Side Buttons", "Works on Glass", "18 Month Battery", "Lightweight"]
 					],
 					"features": [
 						"FITS YOUR HAND: A shape that keeps the wrist relaxed.",
@@ -1438,7 +1438,7 @@
 				{
 					"path": ["Computers & Accessories", "Computers & Tablets", "Tablets"],
 					"icon": "tablet", "price": [79.99, 449.99], "options": "device colors",
-					"names": ["10-inch Tablet", "11-inch Tablet", "8-inch Tablet", "Kids Tablet", "Drawing Tablet with Screen"],
+					"names": ["10 inch Tablet", "11 inch Tablet", "8 inch Tablet", "Kids Tablet", "Drawing Tablet with Screen"],
 					"details": [
 						["32GB Storage", "64GB Storage", "128GB Storage", "256GB Storage"],
 						["With Keyboard Case", "With Stylus", "Full HD Display", "12H Battery", "Dual Cameras"]
@@ -1455,7 +1455,7 @@
 					"names": ["USB Flash Drive", "USB C Flash Drive", "Thumb Drive", "Dual USB Flash Drive", "Metal Flash Drive"],
 					"details": [
 						["32GB", "64GB", "128GB", "256GB", "512GB"],
-						["USB 3.2", "2-Pack", "Keyring Loop", "Swivel Cap", "Fast Transfer"]
+						["USB 3.2", "2 Pack", "Keyring Loop", "Swivel Cap", "Fast Transfer"]
 					],
 					"features": [
 						"MOVE FILES FAST: Copies a folder of photos in seconds.",
@@ -1469,7 +1469,7 @@
 					"names": ["Portable SSD", "External Hard Drive", "External SSD", "USB C Portable Drive", "Rugged External Drive"],
 					"details": [
 						["500GB", "1TB", "2TB", "4TB", "5TB"],
-						["1000MB/s Speed", "Shock Resistant", "With USB C Cable", "Password Protection", "Pocket Size"]
+						["1000MB/s Speed", "Shock Resistant", "With Short Cable", "Password Protection", "Pocket Size"]
 					],
 					"features": [
 						"BACK IT ALL UP: Room for every photo, video and project.",
@@ -1483,7 +1483,7 @@
 					"names": ["Micro SD Card", "SD Card", "Micro SD Card with Adapter", "High Speed SD Card", "Memory Card"],
 					"details": [
 						["32GB", "64GB", "128GB", "256GB", "512GB"],
-						["4K Video Ready", "2-Pack", "Waterproof", "100MB/s Speed", "Works in Cameras and Tablets"]
+						["4K Video Ready", "2 Pack", "Waterproof", "100MB/s Speed", "Works in Cameras and Tablets"]
 					],
 					"features": [
 						"NO MISSED SHOTS: Keeps up with burst photos and 4K video.",
@@ -1525,7 +1525,7 @@
 					"names": ["Smart TV", "4K Smart TV", "Quantum Dot Smart TV", "LED TV", "HDR Smart TV"],
 					"details": [
 						["32 inch", "43 inch", "50 inch", "55 inch", "65 inch"],
-						["Voice Remote", "Built-In Streaming", "Game Mode", "Slim Bezel", "Bluetooth Audio"]
+						["Voice Remote", "Built In Streaming", "Game Mode", "Slim Bezel", "Bluetooth Audio"]
 					],
 					"features": [
 						"EVERY SHOW IN ONE PLACE: Popular streaming apps are ready on the home screen.",
@@ -1539,7 +1539,7 @@
 					"names": ["Mini Projector", "Portable Projector", "Home Theater Projector", "Outdoor Movie Projector", "WiFi Projector"],
 					"details": [
 						["720p", "1080p", "1080p with 4K Support", "Short Throw 1080p", "4K UHD"],
-						["With Tripod", "With 100 inch Screen", "Built-In Speakers", "Auto Focus", "Bluetooth Audio"]
+						["With Tripod", "With 100 inch Screen", "Built In Speakers", "Auto Focus", "Bluetooth Audio"]
 					],
 					"features": [
 						"MOVIE NIGHT ANYWHERE: Point it at a wall or a sheet and press play.",
@@ -1567,7 +1567,7 @@
 					"names": ["Video Doorbell Camera", "Wireless Video Doorbell", "Smart Doorbell Camera", "Battery Video Doorbell", "Wired Video Doorbell"],
 					"details": [
 						["1080p HD", "2K Resolution", "With Chime", "Dual Camera", "4K Resolution"],
-						["Two-Way Talk", "Night Vision", "Package Alerts", "Head-to-Toe View", "No Monthly Fee"]
+						["Two Way Talk", "Night Vision", "Package Alerts", "Head to Toe View", "No Monthly Fee"]
 					],
 					"features": [
 						"SEE WHO IS THERE: The camera shows the front door on your phone.",
@@ -1581,7 +1581,7 @@
 					"names": ["HDMI Cable", "4K HDMI Cable", "8K HDMI Cable", "Braided HDMI Cable", "High Speed HDMI Cable"],
 					"details": [
 						["Gold Plated Ends", "Flexible Cord", "Slim Design", "Right Angle Plug", "Ultra High Speed"],
-						["ARC Support", "60Hz", "120Hz", "2-Pack", "Low Loss"]
+						["ARC Support", "60Hz", "120Hz", "2 Pack", "Low Loss"]
 					],
 					"features": [
 						"CLEAN PICTURE: No flicker and no dropouts.",
@@ -1623,7 +1623,7 @@
 					"names": ["Wireless Bluetooth Headphones", "Noise Cancelling Headphones", "Over Ear Headphones", "Foldable Bluetooth Headphones", "Kids Headphones"],
 					"details": [
 						["40H Playtime", "50H Playtime", "60H Playtime", "70H Playtime", "90H Playtime"],
-						["Soft Ear Cushions", "Wired and Wireless", "Travel Case Included", "Deep Bass", "Built-In Mic"]
+						["Soft Ear Cushions", "Wired and Wireless", "Travel Case Included", "Deep Bass", "Built In Mic"]
 					],
 					"features": [
 						"QUIET ON DEMAND: Cushions seal out the office, the bus and the plane.",
@@ -1690,10 +1690,10 @@
 				{
 					"path": ["Camera & Photo", "Video Surveillance", "Surveillance Cameras", "Dome Cameras"],
 					"icon": "cctv", "price": [19.99, 99.99], "options": "camera kits",
-					"names": ["Indoor Security Camera", "WiFi Security Camera", "Pan and Tilt Camera", "Baby and Pet Camera", "360-Degree Camera"],
+					"names": ["Indoor Security Camera", "WiFi Security Camera", "Pan and Tilt Camera", "Baby and Pet Camera", "360 Degree Camera"],
 					"details": [
 						["1080p HD", "2K Resolution", "3K Resolution", "4K Resolution"],
-						["Night Vision", "Two-Way Audio", "Motion Alerts", "Privacy Shutter", "Local Storage"]
+						["Night Vision", "Two Way Audio", "Motion Alerts", "Privacy Shutter", "Local Storage"]
 					],
 					"features": [
 						"CHECK IN ANYTIME: The camera shows your living room from anywhere.",
@@ -1721,7 +1721,7 @@
 					"names": ["Instant Camera", "Instant Film Camera", "Instant Print Camera", "Kids Instant Camera", "Instant Camera and Printer"],
 					"details": [
 						["Camera Only", "With Carry Case", "With Photo Album", "With 20 Sheets", "With 40 Sheets"],
-						["Selfie Mirror", "Auto Exposure", "Built-In Flash", "Pocket Prints", "Wide Prints"]
+						["Selfie Mirror", "Auto Exposure", "Built In Flash", "Pocket Prints", "Wide Prints"]
 					],
 					"features": [
 						"PHOTOS IN YOUR HAND: Press the button and the print slides out in a minute.",
@@ -1937,7 +1937,7 @@
 				{
 					"path": ["Health Care", "Sleep & Snoring", "Snore Reducing Aids"],
 					"icon": "moon", "price": [9.99, 59.99], "options": "pack sizes",
-					"names": ["Anti Snoring Nose Vents", "Anti Snore Mouth Guard", "Anti Snoring Chin Strap", "Nasal Strips", "Snoring Relief Mouthpiece"],
+					"names": ["Anti Snoring Nose Vents", "Anti Snore Mouth Guard", "Anti Snoring Chin Strap", "Nasal Strips", "Anti Snoring Device"],
 					"details": [
 						["Starter Kit", "Everyday Use", "Extra Hold", "Travel Kit", "Complete Kit"],
 						["With Travel Case", "Gentle on Skin", "Drug Free", "Comfort Fit", "Easy to Use"]
@@ -1953,7 +1953,7 @@
 					"icon": "glasses", "price": [9.99, 39.99], "options": "lens strengths",
 					"names": ["Blue Light Reading Glasses", "Women's Reading Glasses", "Men's Reading Glasses", "Computer Reading Glasses", "Foldable Reading Glasses"],
 					"details": [
-						["Spring Hinges", "Anti-Glare", "Lightweight Frame", "3-Pack", "5-Pack"],
+						["Spring Hinges", "Anti Glare", "Lightweight Frame", "3 Pack", "5 Pack"],
 						["Round Frames", "Square Frames", "Metal Frames", "Thin Frames", "With Soft Pouch"]
 					],
 					"features": [
@@ -1995,7 +1995,7 @@
 					"icon": "thermometer", "price": [9.99, 49.99], "options": "device colors",
 					"names": ["Digital Thermometer", "Forehead Thermometer", "Ear Thermometer", "No Touch Thermometer", "Baby Thermometer"],
 					"details": [
-						["10-Second Reading", "3-Second Reading", "1-Second Reading", "Dual Mode", "Bluetooth"],
+						["10 Second Reading", "3 Second Reading", "1 Second Reading", "Dual Mode", "Bluetooth"],
 						["Fever Alert", "Backlit Display", "35 Reading Memory", "Quiet Mode", "Batteries Included"]
 					],
 					"features": [
@@ -2009,7 +2009,7 @@
 					"icon": "bone", "price": [11.99, 49.99], "options": "gear colors",
 					"names": ["Knee Brace", "Back Brace", "Ankle Brace", "Wrist Brace", "Posture Corrector"],
 					"details": [
-						["Light Support", "Moderate Support", "Firm Support", "Maximum Support", "2-Pack"],
+						["Light Support", "Moderate Support", "Firm Support", "Maximum Support", "2 Pack"],
 						["Adjustable Straps", "Breathable", "Side Stabilizers", "Fits Under Clothes", "Machine Washable"]
 					],
 					"features": [
@@ -2038,7 +2038,7 @@
 					"names": ["Electric Toothbrush", "Sonic Electric Toothbrush", "Rechargeable Toothbrush", "Kids Electric Toothbrush", "Rotating Electric Toothbrush"],
 					"details": [
 						["2 Brush Heads", "4 Brush Heads", "6 Brush Heads", "8 Brush Heads", "2 Handle Set"],
-						["2-Minute Timer", "Pressure Sensor", "5 Modes", "Travel Case", "60-Day Battery"]
+						["2 Minute Timer", "Pressure Sensor", "5 Modes", "Travel Case", "60 Day Battery"]
 					],
 					"features": [
 						"DENTIST CLEAN: Thousands of small strokes reach along the gum line.",
@@ -2066,7 +2066,7 @@
 					"names": ["Hair Dryer", "Blow Dryer", "Hair Dryer Brush", "Hair Straightener", "Curling Iron"],
 					"details": [
 						["Two Heat Settings", "Three Heat Settings", "Ceramic Coating", "Ionic Technology", "With Travel Case"],
-						["Lightweight", "Long Cord", "Fast Heat Up", "Auto Shut-Off", "Dual Voltage"]
+						["Lightweight", "Long Cord", "Fast Heat Up", "Auto Shut Off", "Dual Voltage"]
 					],
 					"features": [
 						"DONE IN MINUTES: Strong, even heat that does not scorch.",
@@ -2108,7 +2108,7 @@
 					"names": ["Freezer Bags", "Zipper Sandwich Bags", "Food Storage Bags", "Heavy Duty Freezer Bags", "Slider Storage Bags"],
 					"details": [
 						["Snack Size", "Sandwich Size", "Quart Size", "Gallon Size", "2 Gallon Size"],
-						["Leakproof", "Double Zipper", "Write-On Label", "Stand-Up Base", "Freezer Safe"]
+						["Leakproof", "Double Zipper", "Write On Label", "Stand Up Base", "Freezer Safe"]
 					],
 					"features": [
 						"LOCKS IN FRESHNESS: A tight zipper keeps leftovers from drying out.",
@@ -2135,7 +2135,7 @@
 					"icon": "brush-cleaning", "price": [6.99, 29.99], "options": "sport colors",
 					"names": ["Microfiber Cleaning Cloths", "Microfiber Towels", "Glass Cleaning Cloths", "Kitchen Cleaning Cloths", "Dusting Cloths"],
 					"details": [
-						["6-Pack", "12-Pack", "24-Pack", "36-Pack", "50-Pack"],
+						["6 Pack", "12 Pack", "24 Pack", "36 Pack", "50 Pack"],
 						["Lint Free", "Streak Free", "12 x 12 in", "16 x 16 in", "Extra Absorbent"]
 					],
 					"features": [
@@ -2149,7 +2149,7 @@
 					"icon": "scroll", "price": [9.99, 44.99], "options": "roll counts",
 					"names": ["Paper Towels", "Toilet Paper", "Bamboo Toilet Paper", "Recycled Paper Towels", "Quilted Toilet Paper"],
 					"details": [
-						["1-Ply", "2-Ply", "3-Ply", "Jumbo Size", "Mega Size"],
+						["1 Ply", "2 Ply", "3 Ply", "Jumbo Size", "Mega Size"],
 						["Extra Soft", "Extra Absorbent", "Unscented", "Individually Wrapped", "Plastic Free Wrap"]
 					],
 					"features": [
@@ -2177,8 +2177,8 @@
 					"icon": "battery-full", "price": [6.99, 39.99], "options": "battery sizes",
 					"names": ["Alkaline Batteries", "Rechargeable Batteries", "Lithium Batteries", "Long Life Batteries", "High Performance Batteries"],
 					"details": [
-						["4-Pack", "8-Pack", "12-Pack", "24-Pack", "48-Pack"],
-						["10-Year Shelf Life", "Leak Resistant", "Cold Weather Ready", "Everyday Devices", "With Storage Case"]
+						["4 Pack", "8 Pack", "12 Pack", "24 Pack", "48 Pack"],
+						["10 Year Shelf Life", "Leak Resistant", "Cold Weather Ready", "Everyday Devices", "With Storage Case"]
 					],
 					"features": [
 						"ALWAYS A SPARE: Keep a pack in the drawer for remotes and toys.",
@@ -2206,7 +2206,7 @@
 					"names": ["Collagen Peptides", "Collagen Powder", "Daily Collagen Powder", "Hydrolyzed Collagen Powder", "Multi Collagen Powder"],
 					"details": [
 						["8 oz", "10 oz", "16 oz", "20 oz", "32 oz"],
-						["Grass-Fed", "Types I and III", "With Vitamin C", "No Added Sugar", "Dissolves Easily"]
+						["Grass Fed", "Types I and III", "With Vitamin C", "No Added Sugar", "Dissolves Easily"]
 					],
 					"features": [
 						"DAILY SCOOP: A powder that supports hair, skin and nails as part of a balanced diet.",
@@ -2220,7 +2220,7 @@
 					"names": ["Daily Multivitamin", "Vitamin D3", "Vitamin C", "Vitamin B12", "Magnesium Supplement", "Women's Multivitamin"],
 					"details": [
 						["Once a Day", "Vegetarian", "Slow Release", "High Potency", "Extra Strength"],
-						["Non-GMO", "Gluten Free", "No Artificial Colors", "Easy to Swallow", "Small Tablets"]
+						["Non GMO", "Gluten Free", "No Artificial Colors", "Easy to Swallow", "Small Tablets"]
 					],
 					"features": [
 						"ONE LESS THING TO THINK ABOUT: Take it with breakfast and carry on.",
@@ -2346,7 +2346,7 @@
 					"names": ["Baby Diapers", "Overnight Diapers", "Soft Baby Diapers", "Hypoallergenic Diapers", "Sensitive Baby Diapers"],
 					"details": [
 						["26 Count", "50 Count", "84 Count", "120 Count", "160 Count"],
-						["Wetness Indicator", "Fragrance Free", "12-Hour Protection", "Stretch Sides", "Plant Based"]
+						["Wetness Indicator", "Fragrance Free", "12 Hour Protection", "Stretch Sides", "Plant Based"]
 					],
 					"features": [
 						"DRY NIGHTS: Locks wetness away from the skin.",
@@ -2510,7 +2510,7 @@
 					"names": ["Nonstick Frying Pan", "Nonstick Cooking Pan", "Ceramic Frying Pan", "Nonstick Skillet with Lid", "Granite Frying Pan"],
 					"details": [
 						["8 inch", "9.5 inch", "10 inch", "11 inch", "12 inch"],
-						["Induction Ready", "Oven Safe", "Stay-Cool Handle", "Dishwasher Safe", "PFOA Free"]
+						["Induction Ready", "Oven Safe", "Stay Cool Handle", "Dishwasher Safe", "PFOA Free"]
 					],
 					"features": [
 						"EGGS SLIDE OFF: A smooth coating that needs very little oil.",
@@ -2538,7 +2538,7 @@
 					"names": ["Toaster", "2 Slice Toaster", "4 Slice Toaster", "Long Slot Toaster", "Retro Toaster"],
 					"details": [
 						["6 Browning Levels", "7 Browning Levels", "Defrost Setting", "Bagel Setting", "Touch Screen"],
-						["Extra Wide Slots", "Removable Crumb Tray", "Keep Warm", "Auto Shut-Off", "High Lift Lever"]
+						["Extra Wide Slots", "Removable Crumb Tray", "Keep Warm", "Auto Shut Off", "High Lift Lever"]
 					],
 					"features": [
 						"EVEN EVERY TIME: Golden on both sides.",
@@ -2551,7 +2551,7 @@
 					"icon": "cake", "price": [14.99, 69.99], "options": "kitchen colors",
 					"names": ["Baking Sheet Set", "Cookie Sheets", "Muffin Pan Set", "Cake Pan Set", "Baking Pan Set"],
 					"details": [
-						["2-Piece", "3-Piece", "4-Piece", "5-Piece", "6-Piece"],
+						["2 Piece", "3 Piece", "4 Piece", "5 Piece", "6 Piece"],
 						["Nonstick", "Heavy Gauge", "Rust Resistant", "Dishwasher Safe", "Oven Safe to 450F"]
 					],
 					"features": [
@@ -2579,7 +2579,7 @@
 					"icon": "utensils", "price": [9.99, 49.99], "options": "kitchen colors",
 					"names": ["Silicone Cooking Utensils Set", "Kitchen Utensil Set", "Silicone Spatula Set", "Kitchen Gadget Set", "Cooking Spoon Set"],
 					"details": [
-						["5-Piece", "8-Piece", "12-Piece", "16-Piece", "24-Piece"],
+						["5 Piece", "8 Piece", "12 Piece", "16 Piece", "24 Piece"],
 						["Heat Resistant", "With Holder", "Wood Handles", "Dishwasher Safe", "Safe on Nonstick"]
 					],
 					"features": [
@@ -2593,7 +2593,7 @@
 					"icon": "salad", "price": [12.99, 59.99], "options": "kitchen colors",
 					"names": ["Food Storage Containers with Lids", "Glass Food Storage Containers", "Meal Prep Containers", "Airtight Food Containers", "Pantry Storage Containers"],
 					"details": [
-						["5-Piece Set", "10-Piece Set", "14-Piece Set", "20-Piece Set", "24-Piece Set"],
+						["5 Piece Set", "10 Piece Set", "14 Piece Set", "20 Piece Set", "24 Piece Set"],
 						["Snap Lock Lids", "Stackable", "Dishwasher Safe", "Leakproof", "With Labels"]
 					],
 					"features": [
@@ -2607,7 +2607,7 @@
 					"icon": "bed-double", "price": [19.99, 129.99], "options": "bed sizes",
 					"names": ["Bed Sheet Set", "Cotton Sheet Set", "Cooling Sheet Set", "Microfiber Sheet Set", "Linen Blend Sheet Set"],
 					"details": [
-						["3-Piece", "4-Piece", "6-Piece", "Deep Pocket", "Extra Deep Pocket"],
+						["3 Piece", "4 Piece", "6 Piece", "Deep Pocket", "Extra Deep Pocket"],
 						["Extra Soft", "Wrinkle Resistant", "Breathable", "Pilling Resistant", "Hotel Style"]
 					],
 					"features": [
@@ -2621,7 +2621,7 @@
 					"icon": "bed-double", "price": [34.99, 149.99], "options": "bed sizes",
 					"names": ["Comforter Set", "Down Alternative Comforter", "Duvet Cover Set", "Quilt Set", "Bed in a Bag Set"],
 					"details": [
-						["2-Piece", "3-Piece", "5-Piece", "7-Piece", "8-Piece"],
+						["2 Piece", "3 Piece", "5 Piece", "7 Piece", "8 Piece"],
 						["All Season", "Extra Warm", "Reversible", "Machine Washable", "Lightweight"]
 					],
 					"features": [
@@ -2635,7 +2635,7 @@
 					"icon": "bed-single", "price": [17.99, 89.99], "options": "pillow sizes",
 					"names": ["Bed Pillows", "Memory Foam Pillow", "Cooling Pillow", "Side Sleeper Pillow", "Down Alternative Pillow"],
 					"details": [
-						["Single", "2-Pack", "4-Pack", "Adjustable Loft", "With Cooling Cover"],
+						["Single", "2 Pack", "4 Pack", "Adjustable Loft", "With Cooling Cover"],
 						["Soft", "Medium Firm", "Firm", "Washable Cover", "Hypoallergenic"]
 					],
 					"features": [
@@ -2649,7 +2649,7 @@
 					"icon": "boxes", "price": [14.99, 69.99], "options": "home colors",
 					"names": ["Storage Bins with Lids", "Fabric Storage Cubes", "Under Bed Storage Bags", "Closet Storage Boxes", "Storage Baskets"],
 					"details": [
-						["2-Pack", "3-Pack", "4-Pack", "6-Pack", "8-Pack"],
+						["2 Pack", "3 Pack", "4 Pack", "6 Pack", "8 Pack"],
 						["Foldable", "Clear Window", "Reinforced Handles", "Stackable", "Label Holder"]
 					],
 					"features": [
@@ -2664,7 +2664,7 @@
 					"names": ["Bookshelf", "5 Tier Bookshelf", "Corner Shelf", "Ladder Shelf", "Cube Storage Organizer"],
 					"details": [
 						["24 inch Wide", "30 inch Wide", "36 inch Wide", "42 inch Wide", "48 inch Wide"],
-						["Easy Assembly", "Metal Frame", "Anti-Tip Strap", "Adjustable Shelves", "Holds 200 lb"]
+						["Easy Assembly", "Metal Frame", "Anti Tip Strap", "Adjustable Shelves", "Holds 200 lb"]
 					],
 					"features": [
 						"HOLDS MORE THAN BOOKS: Plants, photos and baskets look right on it too.",
@@ -2762,7 +2762,7 @@
 					"names": ["Electric Kettle", "Gooseneck Electric Kettle", "Glass Electric Kettle", "Electric Tea Kettle", "Double Wall Electric Kettle"],
 					"details": [
 						["0.8 Liter", "1 Liter", "1.5 Liter", "1.7 Liter", "2 Liter"],
-						["Temperature Control", "Auto Shut-Off", "Keep Warm", "Fast Boil", "Cordless Base"]
+						["Temperature Control", "Auto Shut Off", "Keep Warm", "Fast Boil", "Cordless Base"]
 					],
 					"features": [
 						"BOILS FAST: Ready before the toast pops.",
@@ -2832,7 +2832,7 @@
 					"names": ["Air Purifier", "Tower Fan", "Box Fan", "Desk Fan", "Humidifier"],
 					"details": [
 						["Small Room", "Bedroom Size", "Large Room", "With Remote", "Smart Control"],
-						["Quiet", "Three Settings", "Sleep Mode", "Auto Shut-Off", "Energy Saving"]
+						["Quiet", "Three Settings", "Sleep Mode", "Auto Shut Off", "Energy Saving"]
 					],
 					"features": [
 						"QUIET AT NIGHT: Runs on low without waking anyone.",
@@ -2859,7 +2859,7 @@
 					"icon": "towel-rack", "price": [16.99, 69.99], "options": "home colors",
 					"names": ["Bath Towel Set", "Cotton Bath Towels", "Quick Dry Towels", "Waffle Bath Towels", "Luxury Bath Towels"],
 					"details": [
-						["2-Pack", "4-Pack", "6-Piece Set", "8-Piece Set", "12-Piece Set"],
+						["2 Pack", "4 Pack", "6 Piece Set", "8 Piece Set", "12 Piece Set"],
 						["500 GSM", "600 GSM", "Extra Absorbent", "Ring Spun Cotton", "Hanging Loop"]
 					],
 					"features": [
@@ -2902,7 +2902,7 @@
 					"names": ["Area Rug", "Washable Rug", "Shag Rug", "Boho Area Rug", "Vintage Style Rug"],
 					"details": [
 						["Soft Touch", "Easy Clean", "Fade Resistant", "Thick Pad", "Hand Finished"],
-						["Non-Slip Backing", "Stain Resistant", "Geometric Pattern", "Floral Pattern", "Pet Friendly"]
+						["Non Slip Backing", "Stain Resistant", "Geometric Pattern", "Floral Pattern", "Pet Friendly"]
 					],
 					"features": [
 						"PULLS THE ROOM TOGETHER: Soft underfoot and easy on the eyes.",
@@ -3080,7 +3080,7 @@
 					"names": ["Mouse Pad", "Gaming Mouse Pad", "Desk Mat", "Leather Desk Pad", "Mouse Pad with Gel Wrist Rest"],
 					"details": [
 						["10 x 8 in", "12 x 10 in", "24 x 12 in", "31.5 x 15.7 in", "35.4 x 15.7 in"],
-						["Stitched Edges", "Non-Slip Base", "Waterproof", "Smooth Glide", "Easy to Clean"]
+						["Stitched Edges", "Non Slip Base", "Waterproof", "Smooth Glide", "Easy to Clean"]
 					],
 					"features": [
 						"ROOM TO MOVE: An extra large surface for a keyboard and a mouse on one desk.",
@@ -3108,7 +3108,7 @@
 					"names": ["Desk Organizer", "Pen Holder", "Desktop File Organizer", "Paper Tray Organizer", "Office Supplies Organizer"],
 					"details": [
 						["3 Compartments", "4 Compartments", "5 Compartments", "6 Compartments", "8 Compartments"],
-						["With Drawer", "Stackable", "Non-Slip Feet", "Steel Mesh", "No Assembly"]
+						["With Drawer", "Stackable", "Non Slip Feet", "Steel Mesh", "No Assembly"]
 					],
 					"features": [
 						"CLEAR THE DESK: Pens, clips and mail each get a spot.",
@@ -3160,10 +3160,10 @@
 				},
 				{
 					"path": ["Office & School Supplies", "Paper", "Cards & Card Stock", "Greeting Cards"],
-					"icon": "mail", "price": [4.99, 29.99], "options": "card occasions",
-					"names": ["Greeting Cards", "Pop Up Card", "Musical Greeting Card", "Handmade Greeting Card", "Assorted Greeting Cards"],
+					"icon": "mail", "price": [4.99, 29.99], "options": "card designs",
+					"names": ["Birthday Card", "Pop Up Birthday Card", "Musical Birthday Card", "Thank You Cards", "Assorted Greeting Cards", "Blank Greeting Cards"],
 					"details": [
-						["Single Card", "3-Pack", "6-Pack", "12-Pack", "24-Pack"],
+						["3 Pack", "6 Pack", "12 Pack", "24 Pack", "48 Pack"],
 						["With Envelopes", "Foil Details", "Watercolor Art", "Recycled Paper", "Glitter Free"]
 					],
 					"features": [
@@ -3177,7 +3177,7 @@
 					"icon": "pen", "price": [4.99, 24.99], "options": "ink colors",
 					"names": ["Gel Pens", "Retractable Gel Pens", "Fine Point Gel Pens", "Quick Dry Gel Pens", "Erasable Gel Pens"],
 					"details": [
-						["4-Pack", "6-Pack", "12-Pack", "24-Pack", "36-Pack"],
+						["4 Pack", "6 Pack", "12 Pack", "24 Pack", "36 Pack"],
 						["0.5mm", "0.7mm", "1.0mm", "Comfort Grip", "Refillable"]
 					],
 					"features": [
@@ -3191,8 +3191,8 @@
 					"icon": "highlighter", "price": [3.99, 19.99], "options": "highlighter shades",
 					"names": ["Highlighters", "Pastel Highlighters", "Gel Highlighters", "Double Ended Highlighters", "Chisel Tip Highlighters"],
 					"details": [
-						["4-Pack", "6-Pack", "8-Pack", "12-Pack", "24-Pack"],
-						["No Bleed", "Quick Dry", "Clip Cap", "See-Through Tip", "Soft Grip"]
+						["4 Pack", "6 Pack", "8 Pack", "12 Pack", "24 Pack"],
+						["No Bleed", "Quick Dry", "Clip Cap", "See Through Tip", "Soft Grip"]
 					],
 					"features": [
 						"MARK WHAT MATTERS: Bright enough to find and soft enough to read through.",
@@ -3205,7 +3205,7 @@
 					"icon": "pencil", "price": [4.99, 24.99], "options": "desk colors",
 					"names": ["Mechanical Pencils", "Drafting Pencils", "Mechanical Pencil Set", "Clicker Pencils", "No Sharpen Pencils"],
 					"details": [
-						["4-Pack", "6-Pack", "8-Pack", "12-Pack", "24-Pack"],
+						["4 Pack", "6 Pack", "8 Pack", "12 Pack", "24 Pack"],
 						["0.5mm", "0.7mm", "0.9mm", "With Erasers", "With Lead Refills"]
 					],
 					"features": [
@@ -3219,7 +3219,7 @@
 					"icon": "pen-line", "price": [4.99, 29.99], "options": "ink colors",
 					"names": ["Permanent Markers", "Fine Tip Permanent Markers", "Chisel Tip Permanent Markers", "Jumbo Permanent Markers", "Paint Markers"],
 					"details": [
-						["4-Pack", "6-Pack", "12-Pack", "24-Pack", "36-Pack"],
+						["4 Pack", "6 Pack", "12 Pack", "24 Pack", "36 Pack"],
 						["Quick Dry", "Fade Resistant", "Water Resistant", "Low Odor", "Clip Cap"]
 					],
 					"features": [
@@ -3248,7 +3248,7 @@
 					"names": ["Spiral Notebook", "Composition Notebook", "Lined Journal", "Hardcover Notebook", "Dot Grid Notebook"],
 					"details": [
 						["80 Pages", "100 Pages", "120 Pages", "160 Pages", "200 Pages"],
-						["College Ruled", "Wide Ruled", "A5 Size", "2-Pack", "3-Pack"]
+						["College Ruled", "Wide Ruled", "A5 Size", "2 Pack", "3 Pack"]
 					],
 					"features": [
 						"LIES FLAT: Write to the edge of both pages.",
@@ -3262,7 +3262,7 @@
 					"names": ["Desktop Stapler", "Heavy Duty Stapler", "Electric Stapler", "Mini Stapler", "Stapler Set"],
 					"details": [
 						["20 Sheets", "25 Sheets", "40 Sheets", "60 Sheets", "100 Sheets"],
-						["With 1000 Staples", "With Staple Remover", "Jam Resistant", "Non-Slip Base", "One-Finger Use"]
+						["With 1000 Staples", "With Staple Remover", "Jam Resistant", "Non Slip Base", "One Finger Use"]
 					],
 					"features": [
 						"GOES THROUGH: A light press is enough.",
@@ -3290,7 +3290,7 @@
 					"names": ["Paper Shredder", "Cross Cut Paper Shredder", "Micro Cut Paper Shredder", "Home Office Shredder", "Credit Card Shredder"],
 					"details": [
 						["6 Sheet", "8 Sheet", "10 Sheet", "12 Sheet", "18 Sheet"],
-						["Pull-Out Bin", "Jam Proof", "Quiet Motor", "Auto Start", "With Wheels"]
+						["Pull Out Bin", "Jam Proof", "Quiet Motor", "Auto Start", "With Wheels"]
 					],
 					"features": [
 						"PRIVATE STAYS PRIVATE: Turns statements into confetti.",
@@ -3304,7 +3304,7 @@
 					"names": ["Wireless Printer", "All in One Printer", "Laser Printer", "Photo Printer", "Portable Printer"],
 					"details": [
 						["Prints Black and White", "Prints in Color", "Print and Scan", "Print Scan and Copy", "With Document Feeder"],
-						["Two-Sided Printing", "Works with Phones", "Compact Size", "Fast Printing", "Quiet Mode"]
+						["Two Sided Printing", "Works with Phones", "Compact Size", "Fast Printing", "Quiet Mode"]
 					],
 					"features": [
 						"PRINTS FROM YOUR PHONE: No cable and no fuss.",
@@ -3360,7 +3360,7 @@
 					"names": ["File Folders", "Hanging File Folders", "Expanding File Folder", "Poly File Folders", "Colored File Folders"],
 					"details": [
 						["12 Count", "25 Count", "50 Count", "100 Count"],
-						["Letter Size", "Legal Size", "With Tabs", "Reinforced Edges", "Write-On Labels"]
+						["Letter Size", "Legal Size", "With Tabs", "Reinforced Edges", "Write On Labels"]
 					],
 					"features": [
 						"FIND IT AGAIN: Staggered tabs you can read at a glance.",
@@ -3374,7 +3374,7 @@
 					"names": ["3 Ring Binder", "View Binder", "Heavy Duty Binder", "Presentation Binder", "Binder with Pockets"],
 					"details": [
 						["0.5 inch", "1 inch", "1.5 inch", "2 inch", "3 inch"],
-						["D Rings", "Clear Cover", "Two Pockets", "Easy Open Rings", "2-Pack"]
+						["D Rings", "Clear Cover", "Two Pockets", "Easy Open Rings", "2 Pack"]
 					],
 					"features": [
 						"PAGES TURN EASILY: Rings line up and close without a gap.",
@@ -3415,8 +3415,8 @@
 					"icon": "calculator", "price": [6.99, 34.99], "options": "device colors",
 					"names": ["Desk Calculator", "Basic Calculator", "Scientific Calculator", "Printing Calculator", "Big Button Calculator"],
 					"details": [
-						["8-Digit", "10-Digit", "12-Digit", "14-Digit"],
-						["Solar and Battery", "Large Display", "Tilted Screen", "Non-Slip Feet", "Quiet Keys"]
+						["8 Digit", "10 Digit", "12 Digit", "14 Digit"],
+						["Solar and Battery", "Large Display", "Tilted Screen", "Non Slip Feet", "Quiet Keys"]
 					],
 					"features": [
 						"BIG NUMBERS: Read the total from where you sit.",
@@ -3429,8 +3429,8 @@
 					"icon": "lamp-desk", "price": [15.99, 79.99], "options": "device colors",
 					"names": ["LED Desk Lamp", "Desk Lamp", "Desk Lamp with USB Port", "Clip On Desk Lamp", "Architect Desk Lamp"],
 					"details": [
-						["3 Brightness Levels", "5 Brightness Levels", "10 Brightness Levels", "With Wireless Charger", "With Clamp"],
-						["Touch Control", "Auto Shut-Off Timer", "Flexible Neck", "Eye Caring Light", "5 Color Modes"]
+						["3 Brightness Levels", "5 Brightness Levels", "10 Brightness Levels", "With Charging Base", "With Clamp"],
+						["Touch Control", "Auto Shut Off Timer", "Flexible Neck", "Eye Caring Light", "5 Color Modes"]
 					],
 					"features": [
 						"LIGHT WHERE YOU NEED IT: Bends over the page and not into your eyes.",
@@ -3443,7 +3443,7 @@
 					"icon": "armchair", "price": [69.99, 399.99], "options": "fashion colors",
 					"names": ["Ergonomic Office Chair", "Desk Chair", "Mesh Office Chair", "Executive Office Chair", "Gaming Chair"],
 					"details": [
-						["Flip-Up Arms", "Lumbar Support", "With Headrest", "With Footrest", "4D Arms"],
+						["Flip Up Arms", "Lumbar Support", "With Headrest", "With Footrest", "4D Arms"],
 						["Height Adjustable", "Breathable Back", "Quiet Wheels", "Supports 300 lb", "Tilt Lock"]
 					],
 					"features": [
@@ -3486,7 +3486,7 @@
 					"names": ["Laptop Stand", "Adjustable Laptop Stand", "Foldable Laptop Stand", "Aluminum Laptop Stand", "Laptop Riser"],
 					"details": [
 						["Fits 10-14 inch", "Fits 10-15.6 inch", "Fits 10-16 inch", "Fits 10-17.3 inch"],
-						["Ventilated", "Height Adjustable", "Anti-Slip Pads", "Portable", "Holds 20 lb"]
+						["Ventilated", "Height Adjustable", "Anti Slip Pads", "Portable", "Holds 20 lb"]
 					],
 					"features": [
 						"RAISES THE SCREEN: Your neck will notice by lunch.",
@@ -3692,7 +3692,7 @@
 					"names": ["Vegetable Seeds", "Heirloom Vegetable Seeds", "Herb Garden Seeds", "Tomato and Pepper Seeds", "Salad Greens Seeds"],
 					"details": [
 						["5 Varieties", "10 Varieties", "15 Varieties", "20 Varieties", "30 Varieties"],
-						["Non-GMO", "Open Pollinated", "With Plant Markers", "With Growing Guide", "Resealable Packets"]
+						["Non GMO", "Open Pollinated", "With Plant Markers", "With Growing Guide", "Resealable Packets"]
 					],
 					"features": [
 						"DINNER FROM THE YARD: Easy crops that do well in beds and pots.",
@@ -3761,7 +3761,7 @@
 					"icon": "sofa", "price": [99.99, 699.99], "options": "shade colors",
 					"names": ["Patio Furniture Set", "Outdoor Bistro Set", "Wicker Patio Set", "Outdoor Conversation Set", "Outdoor Sectional Set"],
 					"details": [
-						["3-Piece", "4-Piece", "5-Piece", "6-Piece", "7-Piece"],
+						["3 Piece", "4 Piece", "5 Piece", "6 Piece", "7 Piece"],
 						["With Cushions", "With Glass Table", "Rust Resistant", "All Weather", "Easy Assembly"]
 					],
 					"features": [
@@ -3831,7 +3831,7 @@
 					"icon": "lamp-floor", "price": [16.99, 69.99], "options": "light tones",
 					"names": ["Solar Pathway Lights", "Solar Garden Lights", "Outdoor Path Lights", "Solar Landscape Lights", "Solar Stake Lights"],
 					"details": [
-						["4-Pack", "6-Pack", "8-Pack", "10-Pack", "12-Pack"],
+						["4 Pack", "6 Pack", "8 Pack", "10 Pack", "12 Pack"],
 						["Auto On at Dusk", "Waterproof", "Glass Lens", "Stainless Steel", "Extra Bright"]
 					],
 					"features": [
@@ -3860,7 +3860,7 @@
 					"names": ["Leaf Blower", "Cordless Leaf Blower", "Electric Leaf Blower", "Handheld Leaf Blower", "Leaf Blower and Vacuum"],
 					"details": [
 						["120 MPH", "150 MPH", "180 MPH", "200 MPH", "250 MPH"],
-						["Variable Speed", "Lightweight", "With Nozzles", "Quiet", "One-Hand Use"]
+						["Variable Speed", "Lightweight", "With Nozzles", "Quiet", "One Hand Use"]
 					],
 					"features": [
 						"CLEARS THE DRIVE: Leaves and clippings gone in minutes.",
@@ -4011,7 +4011,7 @@
 				{
 					"path": ["Grills & Outdoor Cooking", "Grills"],
 					"icon": "flame", "price": [59.99, 599.99], "options": "gear colors",
-					"names": ["Charcoal Grill", "Gas Grill", "Portable Grill", "Pellet Grill", "Backyard Grill"],
+					"names": ["Charcoal Grill", "Gas Grill", "Portable BBQ Grill", "Pellet Grill", "BBQ Grill"],
 					"details": [
 						["200 sq in Surface", "300 sq in Surface", "400 sq in Surface", "500 sq in Surface"],
 						["Thermometer in Lid", "Side Shelf", "Grease Tray", "Cast Iron Grates", "Warming Rack"]
@@ -4056,7 +4056,7 @@
 					"names": ["Patio Heater", "Propane Patio Heater", "Electric Patio Heater", "Outdoor Infrared Heater", "Freestanding Patio Heater"],
 					"details": [
 						["Warms 50 sq ft", "Warms 100 sq ft", "Warms 150 sq ft", "Warms 200 sq ft"],
-						["Tip-Over Shut Off", "With Cover", "With Wheels", "Quiet", "Quick Start"]
+						["Tip Over Shut Off", "With Cover", "With Wheels", "Quiet", "Quick Start"]
 					],
 					"features": [
 						"TURNS MAY INTO JULY: Heat you feel across the table.",
@@ -4330,7 +4330,7 @@
 					"icon": "bone", "price": [6.99, 29.99], "options": "pet treat flavors",
 					"names": ["Dog Chew Toy", "Indestructible Dog Toy", "Tough Dog Bone", "Dog Chew Bone", "Dog Chew Stick"],
 					"details": [
-						["4 inch", "6 inch", "8 inch", "2-Pack", "3-Pack"],
+						["4 inch", "6 inch", "8 inch", "2 Pack", "3 Pack"],
 						["Natural Rubber", "Tough Nylon", "Cleans Teeth", "Long Lasting", "Textured"]
 					],
 					"features": [
@@ -4401,7 +4401,7 @@
 					"names": ["Dog Bed", "Orthopedic Dog Bed", "Calming Dog Bed", "Washable Dog Bed", "Elevated Dog Bed"],
 					"details": [
 						["24 inch", "30 inch", "36 inch", "42 inch", "48 inch"],
-						["Removable Cover", "Waterproof", "Non-Slip Bottom", "Chew Resistant", "Cooling Fabric"]
+						["Removable Cover", "Waterproof", "Non Slip Bottom", "Chew Resistant", "Cooling Fabric"]
 					],
 					"features": [
 						"A GOOD NIGHT: Supports old hips and tired puppies.",
@@ -4415,7 +4415,7 @@
 					"names": ["Cat Litter Mat", "Honeycomb Litter Mat", "Litter Trapping Mat", "Cat Litter Box Mat", "Waterproof Litter Mat"],
 					"details": [
 						["24 x 15 in", "30 x 24 in", "35 x 23 in", "36 x 30 in", "47 x 36 in"],
-						["Double Layer", "Easy to Clean", "Soft on Paws", "Non-Slip", "Urine Proof"]
+						["Double Layer", "Easy to Clean", "Soft on Paws", "Non Slip", "Urine Proof"]
 					],
 					"features": [
 						"LESS ON THE FLOOR: Catches litter as the cat steps out.",
@@ -4429,7 +4429,7 @@
 					"names": ["Cat Tree", "Cat Tower", "Cat Condo", "Modern Cat Tree", "Cat Activity Center"],
 					"details": [
 						["32 inch", "43 inch", "54 inch", "62 inch", "72 inch"],
-						["Scratching Posts", "With Hammock", "Hideaway Nook", "Top Perch", "Anti-Tip Strap"]
+						["Scratching Posts", "With Hammock", "Hideaway Nook", "Top Perch", "Anti Tip Strap"]
 					],
 					"features": [
 						"A PLACE TO CLIMB: High perches with a view of the room.",
@@ -4443,7 +4443,7 @@
 					"names": ["Clumping Cat Litter", "Cat Litter", "Lightweight Cat Litter", "Natural Cat Litter", "Crystal Cat Litter"],
 					"details": [
 						["8 lb", "12 lb", "18 lb", "25 lb", "40 lb"],
-						["Low Dust", "Low Tracking", "30-Day Odor Control", "Multi Cat", "Easy to Scoop"]
+						["Low Dust", "Low Tracking", "30 Day Odor Control", "Multi Cat", "Easy to Scoop"]
 					],
 					"features": [
 						"NO SMELL: Guests will not know you have a cat.",
@@ -4471,7 +4471,7 @@
 					"names": ["Cat Scratching Post", "Cat Scratcher", "Cardboard Cat Scratcher", "Cat Scratching Pad", "Cat Scratching Board"],
 					"details": [
 						["17 inch", "21 inch", "26 inch", "32 inch", "36 inch"],
-						["With Catnip", "With Ball Toy", "Easy Assembly", "Reversible", "Sturdy Base"]
+						["With Catnip", "With Hanging Ball", "Easy Assembly", "Reversible", "Sturdy Base"]
 					],
 					"features": [
 						"SAVES THE SOFA: Give them something better to scratch.",
@@ -4513,7 +4513,7 @@
 					"names": ["Dog Bowls", "Slow Feeder Dog Bowl", "Elevated Dog Bowls", "Ceramic Dog Bowls", "Travel Dog Bowl"],
 					"details": [
 						["1 Cup", "2 Cup", "4 Cup", "6 Cup", "8 Cup"],
-						["Non-Slip", "Dishwasher Safe", "Set of 2", "No Spill Mat", "Easy to Clean"]
+						["Non Slip", "Dishwasher Safe", "Set of 2", "No Spill Mat", "Easy to Clean"]
 					],
 					"features": [
 						"SLOWER DINNERS: Less gulping and less mess.",
@@ -4802,7 +4802,7 @@
 					"icon": "shirt", "price": [14.99, 39.99], "options": "fashion colors",
 					"names": ["Maple Harbor Otters Fan T Shirt", "Copper Canyon Comets Fan T Shirt", "Silver Lake Herons Fan T Shirt", "Granite Bay Bisons Fan T Shirt", "Willow Creek Foxes Fan T Shirt"],
 					"details": [
-						["Crew Neck", "V-Neck", "Raglan Sleeve", "Long Sleeve", "Hooded"],
+						["Crew Neck", "V Neck", "Raglan Sleeve", "Long Sleeve", "Hooded"],
 						["Vintage Print", "Cracked Logo", "Soft Cotton", "Game Day Design", "Tagless"]
 					],
 					"features": [
@@ -4830,7 +4830,7 @@
 					"icon": "armchair", "price": [24.99, 89.99], "options": "gear colors",
 					"names": ["Stadium Seat", "Stadium Seat with Back", "Padded Stadium Seat", "Folding Stadium Seat", "Reclining Stadium Seat"],
 					"details": [
-						["17 inch Wide", "20 inch Wide", "21 inch Wide", "25 inch Wide", "2-Pack"],
+						["17 inch Wide", "20 inch Wide", "21 inch Wide", "25 inch Wide", "2 Pack"],
 						["Cup Holder", "Armrests", "Shoulder Strap", "Water Resistant", "Side Pockets"]
 					],
 					"features": [
@@ -4901,7 +4901,7 @@
 					"names": ["Dumbbell Set", "Adjustable Dumbbells", "Hex Dumbbells", "Neoprene Dumbbell Set", "Rubber Dumbbells"],
 					"details": [
 						["5 lb Pair", "10 lb Pair", "15 lb Pair", "25 lb Pair", "50 lb Pair"],
-						["Non-Slip Grip", "With Rack", "Does Not Roll", "Quiet on Floors", "Color Coded"]
+						["Non Slip Grip", "With Rack", "Does Not Roll", "Quiet on Floors", "Color Coded"]
 					],
 					"features": [
 						"A GYM IN A CORNER: All you need for arms, legs and back.",
@@ -4915,7 +4915,7 @@
 					"names": ["Resistance Bands Set", "Loop Resistance Bands", "Booty Bands", "Pull Up Assist Bands", "Resistance Bands with Handles"],
 					"details": [
 						["3 Bands", "5 Bands", "6 Bands", "10 Pieces", "12 Pieces"],
-						["With Carry Bag", "Fabric", "Natural Latex", "With Workout Guide", "Non-Slip"]
+						["With Carry Bag", "Fabric", "Natural Latex", "With Workout Guide", "Non Slip"]
 					],
 					"features": [
 						"A GYM IN A DRAWER: Arms, legs and back with no weights.",
@@ -4998,7 +4998,7 @@
 					"icon": "lasso", "price": [6.99, 34.99], "options": "sport colors",
 					"names": ["Jump Rope", "Speed Jump Rope", "Weighted Jump Rope", "Fitness Jump Rope", "Boxing Jump Rope"],
 					"details": [
-						["9 ft", "10 ft", "With Counter", "With Spare Cable", "2-Pack"],
+						["9 ft", "10 ft", "With Counter", "With Spare Cable", "2 Pack"],
 						["Ball Bearings", "Foam Handles", "Adjustable", "Tangle Free", "With Carry Bag"]
 					],
 					"features": [
@@ -5083,7 +5083,7 @@
 					"names": ["Sleeping Bag", "Camping Sleeping Bag", "Hooded Sleeping Bag", "Cold Weather Sleeping Bag", "Lightweight Sleeping Bag"],
 					"details": [
 						["Rated to 50F", "Rated to 40F", "Rated to 30F", "Rated to 20F", "Rated to 0F"],
-						["With Compression Sack", "Extra Wide", "Water Resistant", "Two-Way Zipper", "Machine Washable"]
+						["With Compression Sack", "Extra Wide", "Water Resistant", "Two Way Zipper", "Machine Washable"]
 					],
 					"features": [
 						"WARM ALL NIGHT: Holds heat where you need it.",
@@ -5153,7 +5153,7 @@
 					"names": ["Bike Light Set", "Rechargeable Bike Light", "Bike Headlight", "Mountain Bike Light", "LED Bike Light"],
 					"details": [
 						["200 Lumens", "400 Lumens", "800 Lumens", "1000 Lumens", "1600 Lumens"],
-						["USB C Rechargeable", "Waterproof", "Tool-Free Mount", "Six Modes", "Side Visibility"]
+						["USB C Rechargeable", "Waterproof", "Tool Free Mount", "Six Modes", "Side Visibility"]
 					],
 					"features": [
 						"SEE THE ROAD: Bright far ahead and wide up close.",
@@ -5181,7 +5181,7 @@
 					"names": ["Headlamp", "Rechargeable Headlamp", "LED Headlamp", "Running Headlamp", "Camping Headlamp"],
 					"details": [
 						["200 Lumens", "400 Lumens", "600 Lumens", "1000 Lumens", "1200 Lumens"],
-						["2-Pack", "Red Light Mode", "Motion Sensor", "Waterproof", "Tilting Head"]
+						["2 Pack", "Red Light Mode", "Motion Sensor", "Waterproof", "Tilting Head"]
 					],
 					"features": [
 						"HANDS FREE: Light where you look.",
@@ -5427,7 +5427,7 @@
 					"icon": "paperclip", "price": [5.99, 24.99], "options": "metal finishes",
 					"names": ["Adhesive Hooks", "Heavy Duty Wall Hooks", "Towel Hooks", "Bathroom Hooks", "Stick On Hooks"],
 					"details": [
-						["4-Pack", "8-Pack", "10-Pack", "16-Pack", "24-Pack"],
+						["4 Pack", "8 Pack", "10 Pack", "16 Pack", "24 Pack"],
 						["Waterproof", "Holds 11 lb", "Holds 15 lb", "No Drilling", "Easy to Remove"]
 					],
 					"features": [
@@ -5497,7 +5497,7 @@
 					"icon": "moon-star", "price": [6.99, 29.99], "options": "light tones",
 					"names": ["Plug In Night Light", "Motion Sensor Night Light", "Kids Night Light", "LED Night Light", "Hallway Night Light"],
 					"details": [
-						["Single", "2-Pack", "4-Pack", "6-Pack", "8-Pack"],
+						["Single", "2 Pack", "4 Pack", "6 Pack", "8 Pack"],
 						["Dusk to Dawn Sensor", "Adjustable Brightness", "Energy Saving", "Stays Cool", "Compact"]
 					],
 					"features": [
@@ -5553,7 +5553,7 @@
 					"icon": "wrench", "price": [9.99, 59.99], "options": "tool grips",
 					"names": ["Screwdriver Set", "Magnetic Screwdriver Set", "Precision Screwdriver Set", "Ratcheting Screwdriver Set", "Insulated Screwdriver Set"],
 					"details": [
-						["6-Piece", "12-Piece", "24-Piece", "46-Piece", "115-Piece"],
+						["6 Piece", "12 Piece", "24 Piece", "46 Piece", "115 Piece"],
 						["With Case", "Hardened Tips", "Cross and Flat Tips", "Rotating Cap", "Rust Resistant"]
 					],
 					"features": [
@@ -5567,7 +5567,7 @@
 					"icon": "toolbox", "price": [19.99, 149.99], "options": "case colors",
 					"names": ["Home Tool Kit", "Tool Set", "Household Tool Kit", "Starter Tool Kit", "Apartment Tool Kit"],
 					"details": [
-						["39-Piece", "65-Piece", "102-Piece", "148-Piece", "216-Piece"],
+						["39 Piece", "65 Piece", "102 Piece", "148 Piece", "216 Piece"],
 						["Soft Grip Handles", "Rust Resistant", "With Tape Measure", "With Claw Hammer", "Magnetic Bits"]
 					],
 					"features": [
@@ -5581,7 +5581,7 @@
 					"icon": "wrench", "price": [19.99, 149.99], "options": "case colors",
 					"names": ["Socket Set", "Socket Wrench Set", "Mechanic Tool Set", "Ratcheting Wrench Set", "Combination Wrench Set"],
 					"details": [
-						["24-Piece", "46-Piece", "72-Piece", "108-Piece", "192-Piece"],
+						["24 Piece", "46 Piece", "72 Piece", "108 Piece", "192 Piece"],
 						["Inch and Metric", "Chrome Steel", "Quick Release", "Easy to Read Sizes", "Rust Resistant"]
 					],
 					"features": [
@@ -5665,8 +5665,8 @@
 					"icon": "pocket-knife", "price": [6.99, 29.99], "options": "gear colors",
 					"names": ["Utility Knife", "Box Cutter", "Folding Utility Knife", "Retractable Box Cutter", "Heavy Duty Utility Knife"],
 					"details": [
-						["With 5 Blades", "With 10 Blades", "With 20 Blades", "2-Pack", "3-Pack"],
-						["Quick Change", "Belt Clip", "Safety Lock", "Metal Body", "Non-Slip Handle"]
+						["With 5 Blades", "With 10 Blades", "With 20 Blades", "2 Pack", "3 Pack"],
+						["Quick Change", "Belt Clip", "Safety Lock", "Metal Body", "Non Slip Handle"]
 					],
 					"features": [
 						"CUTS CLEAN: Boxes, carpet and drywall.",
@@ -5764,7 +5764,7 @@
 					"names": ["Step Ladder", "Folding Ladder", "Telescoping Ladder", "Multi Position Ladder", "Aluminum Ladder"],
 					"details": [
 						["6 ft", "8 ft", "10 ft", "12 ft", "16 ft"],
-						["Non-Slip Steps", "Wide Treads", "Locking Hinges", "Tool Tray", "Lightweight"]
+						["Non Slip Steps", "Wide Treads", "Locking Hinges", "Tool Tray", "Lightweight"]
 					],
 					"features": [
 						"STEADY: Feet that grip and a frame that does not sway.",
@@ -6039,7 +6039,7 @@
 					"icon": "paintbrush", "price": [6.99, 39.99], "options": "handle colors",
 					"names": ["Paint Brush Set", "Acrylic Paint Brushes", "Watercolor Paint Brushes", "Detail Paint Brushes", "Oil Paint Brushes"],
 					"details": [
-						["5-Piece", "10-Piece", "15-Piece", "24-Piece", "36-Piece"],
+						["5 Piece", "10 Piece", "15 Piece", "24 Piece", "36 Piece"],
 						["With Case", "Soft Bristles", "Fine Tips", "Round and Flat", "No Shedding"]
 					],
 					"features": [
@@ -6109,7 +6109,7 @@
 					"icon": "pencil-ruler", "price": [6.99, 34.99], "options": "case colors",
 					"names": ["Drawing Pencils", "Sketching Pencils", "Drawing Pencil Set", "Graphite Pencils", "Drawing Kit"],
 					"details": [
-						["12-Piece", "24-Piece", "33-Piece", "50-Piece"],
+						["12 Piece", "24 Piece", "33 Piece", "50 Piece"],
 						["With Eraser", "With Sketch Pad", "Soft to Hard Leads", "Presharpened", "With Blending Tools"]
 					],
 					"features": [
@@ -6137,7 +6137,7 @@
 					"icon": "image", "price": [9.99, 49.99], "options": "canvas sizes",
 					"names": ["Canvas Panels", "Stretched Canvas", "Blank Canvas", "Painting Canvas", "Art Canvas Boards"],
 					"details": [
-						["4-Pack", "6-Pack", "10-Pack", "12-Pack", "24-Pack"],
+						["4 Pack", "6 Pack", "10 Pack", "12 Pack", "24 Pack"],
 						["Primed", "Acid Free", "Pure Cotton", "Warp Resistant", "Ready to Paint"]
 					],
 					"features": [
@@ -6540,7 +6540,7 @@
 					"names": ["Trunk Organizer", "Car Trunk Organizer", "Collapsible Trunk Organizer", "SUV Trunk Organizer", "Backseat Car Organizer"],
 					"details": [
 						["2 Compartments", "3 Compartments", "4 Compartments", "6 Compartments"],
-						["With Lid", "Waterproof", "Folds Flat", "Non-Slip Base", "Sturdy Handles"]
+						["With Lid", "Waterproof", "Folds Flat", "Non Slip Base", "Sturdy Handles"]
 					],
 					"features": [
 						"NO MORE ROLLING APPLES: Everything stands up.",
@@ -6554,7 +6554,7 @@
 					"names": ["Steering Wheel Cover", "Leather Steering Wheel Cover", "Fuzzy Steering Wheel Cover", "Silicone Steering Wheel Cover", "Sport Steering Wheel Cover"],
 					"details": [
 						["14 inch", "15 inch", "16 inch", "18 inch"],
-						["Non-Slip", "Breathable", "Odor Free", "Easy Install", "Padded Grip"]
+						["Non Slip", "Breathable", "Odor Free", "Easy Install", "Padded Grip"]
 					],
 					"features": [
 						"BETTER TO HOLD: Warm in winter and cool in summer.",
@@ -6610,7 +6610,7 @@
 					"names": ["Car Seat Covers", "Front Seat Covers", "Full Set Seat Covers", "Truck Seat Covers", "SUV Seat Covers"],
 					"details": [
 						["Polyester", "Mesh", "Neoprene", "Faux Leather", "Quilted Faux Leather"],
-						["Airbag Compatible", "Non-Slip Back", "Easy to Clean", "Padded", "Universal Fit"]
+						["Airbag Compatible", "Non Slip Back", "Easy to Clean", "Padded", "Universal Fit"]
 					],
 					"features": [
 						"HIDES THE OLD, SAVES THE NEW: Dogs, kids and coffee.",
@@ -6623,8 +6623,8 @@
 					"icon": "layers", "price": [19.99, 129.99], "options": "car colors",
 					"names": ["All Weather Floor Mats", "Car Floor Mats", "Rubber Floor Mats", "Carpet Floor Mats", "Truck Floor Mats"],
 					"details": [
-						["2-Piece", "3-Piece", "4-Piece", "5-Piece"],
-						["Trim to Fit", "Non-Slip Back", "Easy to Clean", "Raised Edges", "Heavy Duty"]
+						["2 Piece", "3 Piece", "4 Piece", "5 Piece"],
+						["Trim to Fit", "Non Slip Back", "Easy to Clean", "Raised Edges", "Heavy Duty"]
 					],
 					"features": [
 						"MUD STAYS ON THE MAT: Lift it out and shake it.",
@@ -6637,7 +6637,7 @@
 					"icon": "cloud-rain", "price": [11.99, 44.99], "options": "wiper lengths",
 					"names": ["Wiper Blades", "Windshield Wiper Blades", "Beam Wiper Blades", "Winter Wiper Blades", "All Season Wiper Blades"],
 					"details": [
-						["Single", "2-Pack", "3-Pack", "4-Pack"],
+						["Single", "2 Pack", "3 Pack", "4 Pack"],
 						["Quiet Sweep", "Streak Free", "Easy Install", "Multi Adapter", "Rust Resistant Frame"]
 					],
 					"features": [
@@ -6679,7 +6679,7 @@
 					"icon": "wind-arrow-down", "price": [8.99, 39.99], "options": "vehicle fits",
 					"names": ["Cabin Air Filter", "Carbon Cabin Air Filter", "HEPA Cabin Air Filter", "Replacement Cabin Filter", "Car Air Conditioner Filter"],
 					"details": [
-						["Single", "2-Pack", "3-Pack", "4-Pack"],
+						["Single", "2 Pack", "3 Pack", "4 Pack"],
 						["Traps Dust", "Traps Pollen", "Reduces Odor", "Easy Install", "Snug Fit"]
 					],
 					"features": [
@@ -6693,7 +6693,7 @@
 					"icon": "spray-can", "price": [14.99, 89.99], "options": "car scents",
 					"names": ["Car Wash Kit", "Car Cleaning Kit", "Car Detailing Kit", "Car Wash Soap Kit", "Truck Wash Kit"],
 					"details": [
-						["6-Piece", "9-Piece", "12-Piece", "17-Piece", "24-Piece"],
+						["6 Piece", "9 Piece", "12 Piece", "17 Piece", "24 Piece"],
 						["With Bucket", "With Foam Sprayer", "Streak Free", "Scratch Free", "With Storage Bag"]
 					],
 					"features": [
@@ -6721,7 +6721,7 @@
 					"icon": "air-vent", "price": [4.99, 24.99], "options": "car scents",
 					"names": ["Car Air Freshener", "Vent Clip Air Freshener", "Hanging Car Air Freshener", "Car Diffuser", "Gel Car Air Freshener"],
 					"details": [
-						["2-Pack", "4-Pack", "6-Pack", "8-Pack", "12-Pack"],
+						["2 Pack", "4 Pack", "6 Pack", "8 Pack", "12 Pack"],
 						["Lasts 30 Days", "Lasts 45 Days", "Lasts 60 Days", "Odor Eliminating", "Adjustable Strength"]
 					],
 					"features": [
@@ -6777,7 +6777,7 @@
 					"icon": "lightbulb", "price": [14.99, 89.99], "options": "headlight sizes",
 					"names": ["Headlight Bulbs", "LED Headlight Bulbs", "Halogen Headlight Bulbs", "Fog Light Bulbs", "High Beam Bulbs", "Low Beam Bulbs"],
 					"details": [
-						["Single", "2-Pack", "4-Pack"],
+						["Single", "2 Pack", "4 Pack"],
 						["3000K", "6000K", "Fanless", "Easy Install", "Long Life", "Wide Beam"]
 					],
 					"features": [
