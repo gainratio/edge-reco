@@ -31,6 +31,13 @@ def test_search_category_filter(client: TestClient) -> None:
     assert all(r["product"]["category"] == "Clothing" for r in body["results"])
 
 
+def test_search_reads_the_apostrophe_a_phone_types_as_the_plain_one(client: TestClient) -> None:
+    plain = client.get("/search", params={"q": "reader's book"}).json()
+    phone = client.get("/search", params={"q": "reader\u2019s book"}).json()
+    assert phone["results"] == plain["results"] != []
+    assert phone["query"] == "reader\u2019s book"
+
+
 def test_search_empty_query_returns_empty(client: TestClient) -> None:
     response = client.get("/search?q=")
     assert response.status_code == 200

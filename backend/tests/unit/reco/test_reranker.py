@@ -169,6 +169,44 @@ def test_should_put_the_named_product_first_when_the_shopper_likes_another() -> 
     assert [pid for pid, _ in page] == ["crate-30", "crate-30-black", "crate-36"]
 
 
+def _search_two(query: str, better: Product, worse: Product) -> list[tuple[str, float]]:
+    """Id and retrieval signal in page order, when fusion puts ``better`` before ``worse``."""
+    fused = [SearchResult(product=better, score=2.0), SearchResult(product=worse, score=1.0)]
+    page = rerank_search(query, fused, SessionProfile(), _admit(better.id, worse.id))
+    return [(r.product.id, r.score_components["retrieval"]) for r in page]
+
+
+def test_should_count_a_lone_word_too() -> None:
+    laptop = Product(id="laptop", title="Korvane Laptop 15 inch", category="")
+    notebook = Product(
+        id="notebook", title="Linden Spiral Notebook", category="", popularity_score=0.5
+    )
+    assert _search_two("notebook", laptop, notebook) == [("notebook", 1.0), ("laptop", 1.0)]
+
+
+def test_should_lift_no_product_for_a_little_word_or_its_category() -> None:
+    garden = Product(id="garden", title="Sunbarrow Kink Free Garden Hose", category="")
+    pool = Product(
+        id="pool",
+        title="Bump Hose for Above Ground Pools",
+        category="Patio, Lawn & Garden",
+        popularity_score=0.9,
+    )
+    assert _search_two("hose for garden", garden, pool) == [("garden", 2.0), ("pool", 0.0)]
+
+
+@pytest.mark.parametrize(
+    ("title", "look_alike"),
+    [("Hose for Garden Use 50 ft", "Garden Hose 50 ft Use"), ("The Car Tool Kit", "Car Tool Kit")],
+)
+def test_should_put_the_exact_name_first_when_it_holds_little_words(
+    title: str, look_alike: str
+) -> None:
+    popular = Product(id="look-alike", title=look_alike, category="", popularity_score=0.9)
+    page = _search_two(title, popular, Product(id="named", title=title, category=""))
+    assert [pid for pid, _ in page] == ["named", "look-alike"]
+
+
 def test_should_rank_as_fusion_did_when_a_word_is_mistyped() -> None:
     assert _ranked("barnaby crete 30") == [
         ("crate-30-black", 1.0),

@@ -3,7 +3,7 @@
 // The promise this file guards: type the name of any product and it comes first, whichever
 // shard holds it and however alike its neighbours are.
 //
-// The store is made up: 72 products in six shards, whose names differ from their neighbours'
+// The store is made up: 96 products in eight shards, whose names differ from their neighbours'
 // by one word or one number. Every search is told it means the wrong shard, because that is
 // how names used to get lost: the shard holding the product was never opened.
 
@@ -19,16 +19,24 @@ const EXTRAS = ["With Divider", "Double Door"];
 const SMALL = ["24 inch", "30 inch"];
 const LARGE = ["36 inch", "42 inch"];
 
+/** One holds little words, one an apostrophe and a hyphen, one the words people ask with. */
+const THINGS = [
+	"Metal Crate for Dogs",
+	"The Dog's Fold-Up Bed",
+	"Table for Camp Use",
+	"Please Show Me Dog Tag",
+];
+
 /** The names in each shard: one kind of thing, small or large. */
-const STORE = ["Metal Dog Crate", "Folding Dog Bed", "Folding Camp Table"]
-	.flatMap((thing) => [SMALL, LARGE].map((sizes) => ({ thing, sizes })))
-	.map(({ thing, sizes }) =>
-		BRANDS.flatMap((brand) =>
-			sizes.flatMap((size) =>
-				EXTRAS.map((extra) => `${brand} ${thing} | ${size} | ${extra}`),
-			),
+const STORE = THINGS.flatMap((thing) =>
+	[SMALL, LARGE].map((sizes) => ({ thing, sizes })),
+).map(({ thing, sizes }) =>
+	BRANDS.flatMap((brand) =>
+		sizes.flatMap((size) =>
+			EXTRAS.map((extra) => `${brand} ${thing} | ${size} | ${extra}`),
 		),
-	);
+	),
+);
 const SHARDS = STORE.length;
 /** Every search runs real SQL in up to four shards, which a busy CI runner does slowly. */
 const TIMEOUT_MS = 60_000;
@@ -57,7 +65,7 @@ async function publishShard(
 	const products = titles.map((title, row) => ({
 		id: `S0${shard}-${title}`,
 		title,
-		category: "",
+		category: "Dogs & Camp",
 		tags: [],
 		brand: "",
 		popularity_score: ((row * 7) % 10) / 10,
@@ -159,13 +167,34 @@ describe("finding a product by its name", () => {
 		TIMEOUT_MS,
 	);
 
+	it("comes first when it is typed on a phone, with and for & and no hyphen", async () => {
+		const typed = (name: string) =>
+			name
+				.replaceAll("'", "\u2019")
+				.replaceAll("&", "and")
+				.replaceAll("-", " ")
+				.toLowerCase();
+		const bed = "Talvi & Mond The Dog's Fold-Up Bed | 30 inch | Double Door";
+		meant = 0;
+		const { results } = await engine.search(typed(bed));
+		expect(results[0]?.product.title).toBe(bed);
+	});
+
+	it("is found when it is asked for in a sentence", async () => {
+		meant = 0;
+		const { results } = await engine.search(
+			"please show me the kinetolux table",
+		);
+		expect(results[0]?.product.title).toMatch(/^Kinetolux Table for Camp Use/);
+	});
+
 	it("puts every product with the words typed above those that lack one", async () => {
 		meant = 0;
-		const { results } = await engine.search("kinetolux camp table 36");
+		const { results } = await engine.search("kinetolux table for the camp 36");
 		const first = results.slice(0, 2).map((result) => result.product.title);
 		expect(first.sort()).toEqual([
-			"Kinetolux Folding Camp Table | 36 inch | Double Door",
-			"Kinetolux Folding Camp Table | 36 inch | With Divider",
+			"Kinetolux Table for Camp Use | 36 inch | Double Door",
+			"Kinetolux Table for Camp Use | 36 inch | With Divider",
 		]);
 	});
 });

@@ -47,8 +47,8 @@ export const DEFAULT_NPROBE_MARGIN = 0.14;
  * How many of the `DEFAULT_NPROBE` places go first to the shards that hold the words of
  * the search best. Over 24,000 names typed whole, in part or with a mistake, on two
  * million-product catalogues, the product's own shard was opened for 73% with 0 places,
- * 92% with 1 and 96% with 2. All 3 would leave none for meaning, and ordinary searches
- * then lose 4 of every 100 of their ten best products.
+ * 93% with 1 and 96% with 2. All 3 would leave none for meaning: where products have full
+ * names, ordinary searches then lose 4 of every 100 of their ten best products.
  */
 export const WORD_NPROBE = 2;
 const PREWARM_SHARD_SLOTS = 3;
@@ -337,6 +337,7 @@ export class ShardedCatalogueDb implements CatalogueStore {
 		return [...new Set([0, ...best.slice(0, DEFAULT_NPROBE)])];
 	}
 
+	/** The shards whose words fit best, home left out: it is open anyway. */
 	async #shardsWithWords(
 		query: string,
 		vector: Float32Array,
@@ -350,7 +351,7 @@ export class ShardedCatalogueDb implements CatalogueStore {
 			shardCount,
 		);
 		const ranked = rankShardsByWords(query, await shardWords(), nearestFirst);
-		return ranked.slice(0, WORD_NPROBE);
+		return ranked.filter((shard) => shard !== 0).slice(0, WORD_NPROBE);
 	}
 
 	#nearestShards(vector: Float32Array): ReadonlyArray<number> {

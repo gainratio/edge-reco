@@ -321,6 +321,68 @@ describe("rerank: the words typed", () => {
 		]);
 	});
 
+	/** Search for `query` among two products, the better fused one first. */
+	const searchTwo = (
+		query: string,
+		better: Partial<Product>,
+		worse: Partial<Product>,
+	) =>
+		rerank(
+			query,
+			[
+				{
+					product: product({ id: "better", ...better }),
+					score: 2,
+					score_components: null,
+				},
+				{
+					product: product({ id: "worse", ...worse }),
+					score: 1,
+					score_components: null,
+				},
+			],
+			allAdmitted("better", "worse"),
+			emptyProfile(),
+		);
+
+	it("counts a lone word too: a notebook before a laptop", () => {
+		const out = searchTwo(
+			"notebook",
+			{ title: "Korvane Laptop 15 inch" },
+			{ title: "Linden Spiral Notebook", popularity_score: 0.5 },
+		);
+		expect(ids(out)).toEqual(["worse", "better"]);
+		expect(retrieval(out)).toEqual([1, 1]);
+	});
+
+	it("lifts no product for a little word in its name, or for its category", () => {
+		const out = searchTwo(
+			"hose for garden",
+			{ title: "Sunbarrow Kink Free Garden Hose" },
+			{
+				title: "Bump Hose for Above Ground Pools",
+				category: "Patio, Lawn & Garden",
+				popularity_score: 0.9,
+			},
+		);
+		expect(ids(out)).toEqual(["better", "worse"]);
+		expect(retrieval(out)).toEqual([2, 0]);
+	});
+
+	it.each([
+		["Hose for Garden Use 50 ft", "Garden Hose 50 ft Use"],
+		["The Car Tool Kit", "Car Tool Kit"],
+	])(
+		"puts %j first when it is typed, little words and all",
+		(title, lookAlike) => {
+			const popular = { title: lookAlike, popularity_score: 0.9 };
+			expect(ids(searchTwo(title, popular, { title }))).toEqual([
+				"worse",
+				"better",
+			]);
+		},
+	);
+
 	it("leaves a search with a mistyped word exactly as fusion ranked it", () => {
 		const out = ranked("barnaby crete 30");
 		expect(ids(out)).toEqual(["crate-30-black", "crate-36", "crate-30"]);

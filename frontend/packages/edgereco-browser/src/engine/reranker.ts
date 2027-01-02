@@ -8,8 +8,8 @@
 //   - w_repetition*was_recently_viewed
 //
 // tag_match is the MEAN tag affinity over the product's tags (0 if it has none).
-// Retrieval is min-max scaled RRF for search, plus EVERY_WORD_WEIGHT for a product that
-// holds every word typed, and zero for recommendation-only rails.
+// Retrieval is min-max scaled RRF for search, plus EVERY_WORD_WEIGHT for a product whose
+// name or brand holds every word typed, and zero for recommendation-only rails.
 
 import type { ScoreResult } from "@gainratio/assay";
 import type { Product, ScoreComponents, SearchResult } from "./domain";
@@ -35,8 +35,8 @@ import { matchWords } from "./wordMatch";
 export const SEARCH_RELEVANCE_WEIGHT = 1;
 
 /**
- * What a product gains by holding every word typed: as much again as the whole
- * range of fused relevance.
+ * What a product gains when its name or brand holds every word typed: as much again as
+ * the whole range of fused relevance.
  *
  * WHY IT EXISTS. Fusion counts looking alike twice as much as sharing words, so a
  * product sat below its look-alikes even when its own name was typed.

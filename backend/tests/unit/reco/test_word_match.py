@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import re
 import sqlite3
 from contextlib import closing
+from pathlib import Path
 
 import pytest
 from tests.committed_bundle import materialize
 
 from edgereco.catalog.models import Product
-from edgereco.reco.word_match import fts_tokens, match_words
+from edgereco.reco.word_match import STOP_WORDS, fts_tokens, match_words, straight_apostrophes
 
 _CRATE = Product(
     id="crate-30",
@@ -17,7 +19,7 @@ _CRATE = Product(
     description="Folds flat for travel.",
     category="Pet Supplies",
     tags=["dog-crates", "indoor"],
-    brand="Barnaby Wags",
+    brand="Talvi & Mond",
 )
 
 
@@ -37,19 +39,57 @@ def test_should_split_text_exactly_as_the_keyword_index_does() -> None:
     assert split == indexed
 
 
-@pytest.mark.parametrize(
-    "query",
-    ["dog crate", "CRATE barnaby", "metal crate", "pet crate", "indoor dog-crates"],
-)
-def test_should_find_every_word_when_any_indexed_field_holds_it(query: str) -> None:
+def test_should_ignore_the_same_little_words_as_the_browser() -> None:
+    source = (
+        Path(__file__).resolve().parents[3].parent
+        / "frontend/packages/edgereco-browser/src/engine/wordMatch.ts"
+    ).read_text(encoding="utf-8")
+    mirrored = re.search(r"STOP_WORDS: [^=]+= ([^;]+);", source)
+    assert mirrored is not None, "wordMatch.ts no longer declares STOP_WORDS"
+    assert set("".join(re.findall(r'"([^"]+)"', mirrored[1])).split()) == STOP_WORDS
+
+
+@pytest.mark.parametrize("query", ["dog crate", "CRATE barnaby", "metal crate talvi"])
+def test_should_find_every_word_when_the_name_or_brand_holds_it(query: str) -> None:
     assert match_words(query)(_CRATE).every_word
 
 
+@pytest.mark.parametrize("query", ["a crate for the dog", "please show me a dog crate"])
+def test_should_not_ask_a_name_for_little_words(query: str) -> None:
+    assert match_words(query)(_CRATE).every_word
+
+
+def test_should_count_a_lone_word() -> None:
+    assert match_words("with a crate")(_CRATE).every_word
+
+
+def test_should_read_the_apostrophe_a_phone_types_as_the_plain_one() -> None:
+    typed = "Women\u2019s \u2018best\u2018 a\u02bc b\u00b4 c`"
+    assert straight_apostrophes(typed) == "Women's 'best' a' b' c'"
+
+
 @pytest.mark.parametrize(
-    "query",
-    ["dog travel", "dog crate 36 inch", "metal dog crete", "crate", "crate Crate", ""],
+    ("title", "query"),
+    [
+        ("Women\u2019s Trail Shoe", "women's trail shoe"),
+        ("Kink-Free Garden Hose", "kink free garden hose"),
+        ("Kink Free Garden Hose", "kink-free garden hose"),
+    ],
 )
-def test_should_not_claim_every_word_when_one_is_missing_or_alone(query: str) -> None:
+def test_should_know_a_name_by_any_apostrophe_or_hyphen(title: str, query: str) -> None:
+    match = match_words(query)(_CRATE.model_copy(update={"title": title}))
+    assert match.every_word
+    assert match.whole_name
+
+
+@pytest.mark.parametrize("query", ["pet crate", "indoor crate", "travel crate"])
+def test_should_not_count_what_says_nothing_of_this_product_alone(query: str) -> None:
+    """Its category, tags and description are shared with thousands of other products."""
+    assert not match_words(query)(_CRATE).every_word
+
+
+@pytest.mark.parametrize("query", ["dog crate 36 inch", "metal dog crete", "crete", "with", ""])
+def test_should_not_claim_every_word_when_one_is_missing_or_none_was_typed(query: str) -> None:
     assert not match_words(query)(_CRATE).every_word
 
 

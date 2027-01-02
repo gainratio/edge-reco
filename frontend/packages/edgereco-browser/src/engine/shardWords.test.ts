@@ -1,7 +1,7 @@
 // @vitest-environment node
 
-import { describe, expect, it } from "vitest";
-import { NetworkError } from "../gainratio";
+import { describe, expect, it, vi } from "vitest";
+import { IntegrityError, NetworkError } from "../gainratio";
 import { shardWordsTable } from "./__fixtures__/shardWordsTable";
 import {
 	lazyShardWords,
@@ -63,6 +63,34 @@ describe("rankShardsByWords", () => {
 		expect(rankShardsByWords("Talvimond 30 inch", words, [0, 1])).toEqual([
 			1, 0,
 		]);
+	});
+
+	it("pays no attention to little words", () => {
+		const words = parseShardWords(
+			shardWordsTable([1000, 1000], {
+				hose: [90, 40],
+				for: [1, 900],
+				garden: [90, 90],
+			}),
+			2,
+		);
+		expect(rankShardsByWords("hose for garden", words, [1, 0])).toEqual([0, 1]);
+	});
+
+	it("looks for the thing asked for, not for the words that ask", () => {
+		const words = parseShardWords(
+			shardWordsTable([1000, 1000], {
+				please: [60, 0],
+				show: [300, 0],
+				me: [300, 0],
+				zager: [0, 20],
+				guitar: [5, 100],
+			}),
+			2,
+		);
+		expect(
+			rankShardsByWords("please show me the zager guitar", words, [0, 1]),
+		).toEqual([1, 0]);
 	});
 
 	it("puts a shard with every word typed before one that lacks a word but is full of the rest", () => {
@@ -128,19 +156,21 @@ describe("lazyShardWords", () => {
 		expect(shardsWithALamp(await words())).toEqual([]);
 	});
 
-	it("knows no word while offline, and asks again at the next search", async () => {
-		let online = false;
-		const words = lazyShardWords(async () => {
-			if (!online) throw new NetworkError("offline");
-			return PUBLISHED;
-		}, 2);
-		expect(shardsWithALamp(await words())).toEqual([]);
-		online = true;
-		expect(shardsWithALamp(await words())).toEqual([1, 0]);
-	});
-
-	it("refuses a table made for another number of shards", async () => {
-		const words = lazyShardWords(async () => PUBLISHED, 3);
-		await expect(words()).rejects.toThrow(RangeError);
-	});
+	it.each([
+		["is out of reach", () => Promise.reject(new NetworkError("offline"))],
+		["arrives damaged", () => Promise.reject(new IntegrityError("damaged"))],
+		["has other shards", async () => shardWordsTable([5, 5, 5], {})],
+	])(
+		"knows no word while the table %s, says so, and asks again at the next search",
+		async (_, failing) => {
+			const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+			let read: () => Promise<Uint8Array> = failing;
+			const words = lazyShardWords(() => read(), 2);
+			expect(shardsWithALamp(await words())).toEqual([]);
+			expect(warn).toHaveBeenCalledOnce();
+			read = async () => PUBLISHED;
+			expect(shardsWithALamp(await words())).toEqual([1, 0]);
+			warn.mockRestore();
+		},
+	);
 });

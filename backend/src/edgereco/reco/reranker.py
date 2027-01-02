@@ -34,11 +34,11 @@ from edgereco.reco.word_match import WordMatch, match_words
 #: tests/unit/reco/test_reranker.py.
 SEARCH_RELEVANCE_WEIGHT: Final[float] = 1.0
 
-#: What a product gains by holding every word typed: as much again as the whole range of
-#: fused relevance. Fusion counts looking alike twice as much as sharing words, so a product
-#: sat below its look-alikes even when its own name was typed. 1 lifts a product from the
-#: bottom of the fused range to the top; the browser twin says how 1 was chosen and why it
-#: is added after the scaling. Pinned on both tiers by tests/unit/reco/test_reranker.py.
+#: What a product gains when its name or brand holds every word typed: as much again as the
+#: whole range of fused relevance. Fusion counts looking alike twice as much as sharing words,
+#: so a product sat below its look-alikes even when its own name was typed. 1 lifts a product
+#: from the bottom of the fused range to the top; the browser twin says how 1 was chosen and
+#: why it is added after the scaling. Pinned on both tiers by tests/unit/reco/test_reranker.py.
 EVERY_WORD_WEIGHT: Final[float] = 1.0
 
 #: The absolute semantic floor: the cosine below which a document is, empirically,
@@ -116,7 +116,7 @@ def _retrieval_score(score: float, low: float, high: float) -> float:
 def _retrieval_scores(
     admitted: list[SearchResult], matches: dict[str, WordMatch]
 ) -> dict[str, float]:
-    """Each product's share of the fused range, plus the reward for holding every word."""
+    """Each product's share of the fused range, plus the reward for holding every word typed."""
     scores = [max(0.0, result.score) for result in admitted]
     low, high = min(scores, default=0.0), max(scores, default=0.0)
     return {

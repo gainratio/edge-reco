@@ -6,11 +6,11 @@
 //
 //   products x (holding word 1 / products) x (holding word 2 / products) x ...
 //
-// A rare word, such as a brand, decides; a word most shards share changes little.
+// A rare word, such as a brand, decides; a word most shards share changes little, and
+// words that do not tell products apart, such as "for", are left out.
 // Cells are logarithms, so the product above is a sum of bytes.
 
-import { NetworkError } from "../gainratio";
-import { ftsTokens } from "./wordMatch";
+import { contentWords } from "./wordMatch";
 
 /** Which shards hold which words: one row of cells per word, one cell per shard. */
 export interface ShardWords {
@@ -57,7 +57,8 @@ export function parseShardWords(
 /**
  * A bundle's word table, read at the first search instead of when the store opens, then
  * kept. A bundle published before the table existed gives one that knows no word. So does
- * being offline, until a later search can read it.
+ * a table that cannot be read or is damaged, until a later search gets a good one: it only
+ * decides which shards to open, and what those hold is checked on its own.
  */
 export function lazyShardWords(
 	read: () => Promise<Uint8Array | undefined>,
@@ -72,10 +73,11 @@ export function lazyShardWords(
 			return await table;
 		} catch (error) {
 			table = undefined;
-			if (error instanceof NetworkError) {
-				return NO_WORDS;
-			}
-			throw error;
+			console.warn(
+				"[edge-reco] no word table yet: searching by meaning alone",
+				error,
+			);
+			return NO_WORDS;
 		}
 	};
 }
@@ -90,7 +92,7 @@ export function rankShardsByWords(
 	{ shardCount, rowOf, cells }: ShardWords,
 	shards: ReadonlyArray<number>,
 ): ReadonlyArray<number> {
-	const rows = [...new Set(ftsTokens(query))]
+	const rows = contentWords(query)
 		.map((word) => rowOf.get(word))
 		.filter((row) => row !== undefined);
 	if (rows.length === 0) {

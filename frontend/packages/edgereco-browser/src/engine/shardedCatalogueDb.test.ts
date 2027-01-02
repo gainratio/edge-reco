@@ -121,6 +121,17 @@ describe("ShardedCatalogueDb: the shards a search opens", () => {
 		await store.dispose();
 	});
 
+	it("are two others by words when home, open anyway, fits the words best", async () => {
+		const { store, downloaded } = await eightShards(async () =>
+			shardWordsTable([9, 9, 9, 9, 9, 9, 9, 9], {
+				cardigan: [9, 0, 9, 4, 0, 0, 0, 1],
+			}),
+		);
+		await store.hybrid("cardigan", towards(5), 3);
+		expect(downloaded()).toEqual([0, 2, 3, 5]);
+		await store.dispose();
+	});
+
 	it("are never more than home and three others", async () => {
 		const { store, downloaded } = await eightShards(cardigans);
 		await store.hybrid("cardigan", towards(4, 5, 6), 3);

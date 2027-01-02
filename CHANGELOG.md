@@ -10,10 +10,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   most four of the 64 shards, and it used to choose them by meaning alone, so the shard
   holding the product often stayed closed. Now the words of the search choose two of them.
   Publishing with `ivf_shards` adds a small signed table, `shard_words.bin`, that says
-  which shards hold which words. Bundles without it are searched as before.
-- **The exact name comes first.** A product that holds every word typed now ranks above
-  its look-alikes, and a product whose whole name was typed ranks above everything. This
+  which shards hold which words. In a bundle without it, meaning alone still chooses, so
+  the full gain needs the catalog to be published again. Of 200 exact names typed, 12.5%
+  came first before, 68.5% with this code and the catalog as it was, and 99.5% once that
+  catalog carried its table.
+- **The exact name comes first.** A product whose name or brand holds every word typed
+  (words such as "for" and "please show me" aside) now gets a head start over its
+  look-alikes, and a product whose whole name was typed ranks above everything. This
   applies to every catalog, sharded or not, in the browser and in Python.
+- **A name typed on a phone is found too.** Phones type a curly apostrophe, which split
+  "Women’s" into "women" and "s". It is now read as the plain one.
+- **One damaged download no longer stops search for good.** Browsers keep the catalog's
+  pieces for a year, and that includes a piece damaged on its way. It was read again at
+  every search, also after a reload. Now a piece that fails its check is fetched once more
+  past the browser's cache. If that copy is bad too it is refused, as before, and a search
+  without its word table goes by meaning.
 - **The site no longer says every demo product is invented.** The footer, README, NOTICE
   and docs kept saying so after the catalog grew to 100,000 products with 99,280 items
   from a public dataset of Amazon listings (#185). In today's 1,000,000-product demo, 720

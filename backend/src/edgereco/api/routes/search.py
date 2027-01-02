@@ -13,6 +13,7 @@ from edgereco.api.deps import Container, ServiceContainer
 from edgereco.api.models import SearchResponse
 from edgereco.catalog.models import SearchResult, SessionProfile
 from edgereco.reco.reranker import RetrievalEvidence, rerank_search, retrieval_evidence
+from edgereco.reco.word_match import straight_apostrophes
 from edgereco.search.hybrid import weighted_reciprocal_rank_fusion
 
 router = APIRouter()
@@ -55,10 +56,11 @@ def search(
     if not q.strip():
         return SearchResponse(results=[], query="", total=0)
 
-    fused = _fused_results(container, q, k=max(limit * 3, 30))
+    typed = straight_apostrophes(q)
+    fused = _fused_results(container, typed, k=max(limit * 3, 30))
 
     weights = container.ranking_config.scoring_weights
-    ranked = rerank_search(q, fused.results, SessionProfile(), fused.evidence, weights)
+    ranked = rerank_search(typed, fused.results, SessionProfile(), fused.evidence, weights)
     # `total` counts what SURVIVED the absolute floor, not what fusion produced.
     # Reporting the fused count would tell a caller "192 matches" alongside a page
     # holding none of them — the same lie the floor exists to stop telling.

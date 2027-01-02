@@ -56,6 +56,7 @@ import {
 	type VectorIndex,
 	type VectorIndexFiles,
 } from "./vectorIndex";
+import { straightApostrophes } from "./wordMatch";
 
 // Parity: mirrors edge-reco's Settings.search_limit (backend config.py) — keep in sync.
 const DEFAULT_LIMIT = 10;
@@ -258,11 +259,12 @@ class HybridSearchEngine implements SearchEngine {
 		if (query.trim().length === 0) {
 			return { results: [], query: "", total: 0 };
 		}
+		const typed = straightApostrophes(query);
 		// Candidate width matches the backend: k = max(limit*3, 30).
 		const k = Math.max(limit * 3, 30);
 		let queryVec: Float32Array;
 		try {
-			queryVec = await this.#embedder.embed(query);
+			queryVec = await this.#embedder.embed(typed);
 		} catch (error) {
 			if (!isEmbedderMemoryError(error)) {
 				throw error;
@@ -273,7 +275,7 @@ class HybridSearchEngine implements SearchEngine {
 			);
 			queryVec = new Float32Array(this.#index.dim);
 		}
-		const fused = await this.#index.hybrid(query, queryVec, k);
+		const fused = await this.#index.hybrid(typed, queryVec, k);
 
 		const fusedResults = await hydrateFused(
 			this.#index,
@@ -281,7 +283,7 @@ class HybridSearchEngine implements SearchEngine {
 		);
 		const profile = opts?.profile ?? emptyProfile();
 		let reranked = rerank(
-			query,
+			typed,
 			fusedResults,
 			retrievalEvidence(fused),
 			profile,
