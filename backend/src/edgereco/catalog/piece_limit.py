@@ -16,6 +16,9 @@ from edgeproc.bundles.chunking import GearCDC
 
 #: The browser's own limit; ``listLimit.test.ts`` checks it against the library.
 MAX_DIFFERENT_PIECES: Final[int] = 4096
+#: About as many products reach it. With names of 96 and descriptions of 282 letters on
+#: average it is some 27,800; rounded down, because longer texts leave less room.
+USUAL_PRODUCTS: Final[int] = 25_000
 
 
 class ListTooLargeError(ValueError):
@@ -34,7 +37,8 @@ class LimitedChunker(GearCDC):
             self._pieces.add(hashlib.sha256(piece).digest())
             if len(self._pieces) > MAX_DIFFERENT_PIECES:
                 raise ListTooLargeError(
-                    "this list is too big: a shopper's browser opens one with up to "
-                    f"{MAX_DIFFERENT_PIECES} pieces, and this one needs more"
+                    "this list is too big for a shopper's browser, which opens a list of up "
+                    f"to {MAX_DIFFERENT_PIECES:,} pieces. That is about {USUAL_PRODUCTS:,} "
+                    "products, and fewer if your descriptions are long"
                 )
             yield piece

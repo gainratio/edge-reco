@@ -105,3 +105,8 @@ def test_it_refuses_a_list_with_more_pieces_than_a_browser_accepts(
 
     monkeypatch.setattr(piece_limit, "MAX_DIFFERENT_PIECES", len(pieces))
     assert _bundle(staging).exit_code == 0
+
+
+def test_the_guide_names_the_same_number_of_products_as_the_refusal() -> None:
+    guide = Path(__file__).resolve().parents[3] / "docs" / "QUICKSTART.md"
+    assert f"about {piece_limit.USUAL_PRODUCTS:,} products" in guide.read_text(encoding="utf-8")

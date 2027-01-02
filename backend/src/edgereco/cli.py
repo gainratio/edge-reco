@@ -151,7 +151,7 @@ def bundle(
     except (SequenceNotIncreasingError, StagedListError, ListTooLargeError) as exc:
         typer.echo(f"ERROR: {exc}", err=True)
         raise typer.Exit(1) from exc
-    typer.echo(f"Built bundle '{catalog_id}' v{version} → {origin_dir}")
+    typer.echo(f"Built bundle '{catalog_id}' {version} → {origin_dir}")
 
 
 # ---------------------------------------------------------------------------
