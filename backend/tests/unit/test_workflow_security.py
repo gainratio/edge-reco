@@ -35,6 +35,12 @@ def test_should_delegate_repository_guard_to_exact_sha_foundation() -> None:
     assert "_legacy" not in source
 
 
+def test_should_run_the_tests_of_the_ci_module_itself() -> None:
+    """Checked from out here: `.dagger/tests` can't tell anybody that nobody runs them."""
+    checks = _dagger_source().split("def _product_checks(", 1)[1].split("\n        )\n", 1)[0]
+    assert "self._module_gate(source)," in checks
+
+
 def test_should_keep_unprivileged_dagger_checks_free_of_release_credentials() -> None:
     # Given / When
     workflow = (_ROOT / ".github" / "workflows" / "dagger.yml").read_text(encoding="utf-8")

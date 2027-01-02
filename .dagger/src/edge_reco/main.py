@@ -464,6 +464,7 @@ class EdgeReco:
 
     def _product_checks(self, source: dagger.Directory) -> tuple[dagger.Container, ...]:
         return (
+            self._module_gate(source),
             self._backend_quality(source),
             self._backend_audit(source),
             self._parity(source),
@@ -472,6 +473,12 @@ class EdgeReco:
             self._frontend_audit(source),
             self._codeql_analysis(source),
         )
+
+    def _module_gate(self, source: dagger.Directory) -> dagger.Container:
+        """Run this module's own gate. Its tests need the bindings only the engine generates."""
+        sdk = dag.current_module().source().directory("sdk")
+        base = self._python_toolchain().with_directory("/src", source).with_directory("/src/.dagger/sdk", sdk)
+        return base.with_workdir("/src/.dagger").with_exec(["uv", "run", "--frozen", "poe", "gate"])
 
     def _backend_quality(self, source: dagger.Directory) -> dagger.Container:
         return self._python(source).with_exec(["uv", "run", "poe", "gate"])

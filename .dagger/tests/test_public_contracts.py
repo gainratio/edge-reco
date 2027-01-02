@@ -13,6 +13,7 @@ import subprocess
 import textwrap
 import tomllib
 from collections.abc import Awaitable
+from functools import partial
 from pathlib import Path
 from typing import cast
 
@@ -433,6 +434,20 @@ class RejectingRedundantProviderStages(RecordingProvider):
         raise AssertionError("provider deploy evidence is already converged")
 
 
+class RecordingGraph:
+    """Record every call on a lazy Dagger object, whatever it is."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[object, ...]] = []
+
+    def __getattr__(self, name: str) -> partial[RecordingGraph]:
+        return partial(self._record, name)
+
+    def _record(self, *call: object, **_options: object) -> RecordingGraph:
+        self.calls.append(call)
+        return self
+
+
 class GraphDirectory:
     """Minimal typed directory for constructing every local product graph."""
 
@@ -587,6 +602,9 @@ class GraphPreviousDeployment:
 
 class GraphDag:
     """Generated-client facade covering each retained EdgeReco composition path."""
+
+    def current_module(self) -> RecordingGraph:
+        return RecordingGraph()
 
     def container(self, *, platform: dagger.Platform | None = None) -> GraphContainer:
         return GraphContainer()
@@ -796,6 +814,7 @@ def test_should_keep_full_quality_security_and_parity_in_the_ci_product_set(
     source = cast(dagger.Directory, object())
     events: list[str] = []
     names = (
+        "module-gate",
         "backend-quality",
         "backend-audit",
         "parity",
@@ -805,6 +824,7 @@ def test_should_keep_full_quality_security_and_parity_in_the_ci_product_set(
         "codeql",
     )
     methods = (
+        "_module_gate",
         "_backend_quality",
         "_backend_audit",
         "_parity",
@@ -822,6 +842,26 @@ def test_should_keep_full_quality_security_and_parity_in_the_ci_product_set(
 
     # Then
     assert actual == expected
+
+
+def test_should_run_these_tests_with_the_bindings_the_engine_generated(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Given
+    graph = RecordingGraph()
+    monkeypatch.setattr(main_module, "dag", graph)
+
+    # When
+    EdgeReco.__new__(EdgeReco)._module_gate(cast(dagger.Directory, "source"))
+
+    # Then
+    assert graph.calls[:3] == [("current_module",), ("source",), ("directory", "sdk")]
+    assert graph.calls[-4:] == [
+        ("with_directory", "/src", "source"),
+        ("with_directory", "/src/.dagger/sdk", graph),
+        ("with_workdir", "/src/.dagger"),
+        ("with_exec", ["uv", "run", "--frozen", "poe", "gate"]),
+    ]
 
 
 def test_should_expose_typed_build_artifact_contract() -> None:
