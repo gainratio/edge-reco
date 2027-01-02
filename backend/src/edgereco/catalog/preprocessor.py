@@ -5,7 +5,9 @@ from __future__ import annotations
 import ast
 import math
 import re
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
+
+from edgereco.safe_io import is_safe_name
 
 from .models import Product
 
@@ -130,6 +132,26 @@ def _description(row: Mapping[str, str]) -> str:
     """Prefer about_item; fall back to product_description."""
     about = str(row.get("about_item") or "").strip()
     return about or str(row.get("product_description") or "").strip()
+
+
+class ProductNumberError(ValueError):
+    """A product has no number, one that a file can't be named after, or another product's."""
+
+
+def require_own_numbers(rows: Iterable[Mapping[str, str]]) -> None:
+    """Stop at the first product number that a store can't use, before the long indexing step."""
+    places: dict[str, int] = {}
+    for place, row in enumerate(rows, start=1):
+        number = str(row.get("asin") or "")
+        if not is_safe_name(number):
+            raise ProductNumberError(
+                f"product {place}, {row.get('title')!r}, has the number {number!r}; a product "
+                "number (column asin) is made of letters, digits, '.', '-' and '_'"
+            )
+        if places.setdefault(number, place) != place:
+            raise ProductNumberError(
+                f"products {places[number]} and {place} have the same number, {number!r}"
+            )
 
 
 def scraped_row_to_product(

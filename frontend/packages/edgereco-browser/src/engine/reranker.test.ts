@@ -178,7 +178,7 @@ describe("rerank", () => {
 			{ product: P2, score: 99, score_components: null },
 			{ product: P1, score: 1, score_components: null },
 		];
-		const out = rerank(input, allAdmitted("p1", "p2"), emptyProfile());
+		const out = rerank("", input, allAdmitted("p1", "p2"), emptyProfile());
 		// Search relevance is the primary signal; popularity may refine, not erase it.
 		expect(out.map((r) => r.product.id)).toEqual(["p2", "p1"]);
 		expect(out[0]?.score_components?.retrieval).toBe(1);
@@ -208,6 +208,7 @@ describe("rerank", () => {
 			popularity_score: 0.5388,
 		});
 		const out = rerank(
+			"",
 			[
 				{ product: stadium, score: 0.0328, score_components: null },
 				{ product: seatCover, score: 0.0294, score_components: null },
@@ -224,6 +225,7 @@ describe("rerank", () => {
 	it("spreads retrieval over the whole admitted range (best 1, weakest 0)", () => {
 		const mid = product({ id: "mid" });
 		const out = rerank(
+			"",
 			[
 				{ product: P1, score: 0.04, score_components: null },
 				{ product: mid, score: 0.03, score_components: null },
@@ -242,6 +244,7 @@ describe("rerank", () => {
 
 	it("gives every candidate the full weight when all fused scores tie", () => {
 		const out = rerank(
+			"",
 			[
 				{ product: P1, score: 0.02, score_components: null },
 				{ product: P2, score: 0.02, score_components: null },
@@ -256,6 +259,7 @@ describe("rerank", () => {
 		const tie = product({ id: "tieA", popularity_score: 0.5 });
 		const tie2 = product({ id: "tieB", popularity_score: 0.5 });
 		const out = rerank(
+			"",
 			[
 				{ product: tie, score: 0, score_components: null },
 				{ product: tie2, score: 0, score_components: null },
@@ -264,6 +268,53 @@ describe("rerank", () => {
 			emptyProfile(),
 		);
 		expect(out.map((r) => r.product.id)).toEqual(["tieA", "tieB"]);
+	});
+});
+
+describe("rerank: a product whose whole name was typed", () => {
+	/** Search for `query` when fusion, popularity and the shopper's taste all prefer another. */
+	const first = (query: string, title: string, lookAlike: string) => {
+		const named = product({ id: "named", title });
+		const liked = product({
+			id: "liked",
+			title: lookAlike,
+			category: "Pet Supplies",
+			popularity_score: 0.9,
+		});
+		const [top] = rerank(
+			query,
+			[
+				{ product: liked, score: 2, score_components: null },
+				{ product: named, score: 1, score_components: null },
+			],
+			allAdmitted("liked", "named"),
+			applyInteraction(emptyProfile(), liked, "cart"),
+		);
+		return top?.product.title;
+	};
+	const crate = "Barnaby Wags Metal Dog Crate | 30 inch | With Divider";
+
+	it.each([
+		[crate, `${crate} | Black`],
+		["Hose for Garden Use 50 ft", "Garden Hose 50 ft Use"],
+		["The Car Tool Kit", "Car Tool Kit"],
+	])(
+		"puts %j first, whatever else speaks for its look-alike",
+		(title, lookAlike) => {
+			expect(first(title.toLowerCase(), title, lookAlike)).toBe(title);
+		},
+	);
+
+	it("leaves a search for part of a name as fusion ranked it", () => {
+		const sizes = ["36 inch", "30 inch", "24 inch"];
+		const fused = sizes.map((size, rank) => ({
+			product: product({ id: size, title: `Barnaby Wags Dog Crate | ${size}` }),
+			score: sizes.length - rank,
+			score_components: null,
+		}));
+		const evidence = allAdmitted(...sizes);
+		const out = rerank("barnaby crate 30", fused, evidence, emptyProfile());
+		expect(out.map((r) => r.product.id)).toEqual(sizes);
 	});
 });
 
@@ -308,7 +359,7 @@ describe("the absolute relevance floor", () => {
 			["p1", { semantic: 0.397, lexical: null }],
 			["p2", { semantic: 0.21, lexical: null }],
 		]);
-		expect(rerank(junk, evidence, emptyProfile())).toEqual([]);
+		expect(rerank("", junk, evidence, emptyProfile())).toEqual([]);
 	});
 
 	it("renormalizes retrieval over the survivors, not the dropped set", () => {
@@ -320,7 +371,7 @@ describe("the absolute relevance floor", () => {
 			["p1", { semantic: 0.1, lexical: null }],
 			["p2", { semantic: 0.9, lexical: null }],
 		]);
-		const out = rerank(results, evidence, emptyProfile());
+		const out = rerank("", results, evidence, emptyProfile());
 		expect(out.map((r) => r.product.id)).toEqual(["p2"]);
 		// p2 is now the best admitted hit, so it takes the full relevance weight —
 		// the dropped p1's score of 100 no longer sets the scale.

@@ -103,13 +103,10 @@ def bundle(
     embedding_model: Annotated[
         str, typer.Option(help="Embedding model id")
     ] = "sentence-transformers/all-MiniLM-L6-v2",
-    embedding_dim: Annotated[int, typer.Option(help="Embedding dimension")] = 384,
-    embedding_count: Annotated[
-        int | None, typer.Option(help="Counted if left out; refused if it is wrong.")
-    ] = None,
-    product_count: Annotated[
-        int | None, typer.Option(help="Counted if left out; refused if it is wrong.")
-    ] = None,
+    server: Annotated[
+        bool,
+        typer.Option("--server", help="Publish for the optional Python server, not for browsers."),
+    ] = False,
     sequence: Annotated[
         int | None,
         typer.Option(
@@ -125,33 +122,35 @@ def bundle(
         ),
     ] = None,
 ) -> None:
-    """Build a signed, content-addressed bundle (FAISS index + catalog) origin.
+    """Publish an indexed product list as a signed store that a browser opens.
+
+    The store is cut into files that open one at a time, so it opens fast however long the
+    list is. It holds about 700,000 products with short descriptions, or a million without.
 
     Key rotation: pin an edgeproc.keyring/v1 trust root listing the old and new keys
     (see docs/DEPLOY.md) rather than swapping public.key, and keep --sequence rising.
     """
-    from edgereco.catalog.piece_limit import ListTooLargeError
-    from edgereco.catalog.publish import SequenceNotIncreasingError, publish_bundle
-    from edgereco.catalog.staged_list import StagedListError, count_products
+    from edgereco.catalog.browser_limits import ListTooLargeError
+    from edgereco.catalog.publish import (
+        Release,
+        SequenceNotIncreasingError,
+        publish_for_browsers,
+        publish_for_server,
+    )
+    from edgereco.catalog.staged_list import StagedListError
 
+    publish = publish_for_server if server else publish_for_browsers
+    release = Release(origin_dir, private_key_path, catalog_id, version, embedding_model, sequence)
     try:
-        products = count_products(staging_dir, product_count, embedding_count)
-        publish_bundle(
-            staging_dir=staging_dir,
-            origin_dir=origin_dir,
-            private_key_path=private_key_path,
-            catalog_id=catalog_id,
-            version=version,
-            embedding_model=embedding_model,
-            embedding_dim=embedding_dim,
-            embedding_count=products,
-            product_count=products,
-            sequence=sequence,
-        )
+        store = publish(staging_dir, release)
     except (SequenceNotIncreasingError, StagedListError, ListTooLargeError) as exc:
         typer.echo(f"ERROR: {exc}", err=True)
         raise typer.Exit(1) from exc
-    typer.echo(f"Built bundle '{catalog_id}' {version} → {origin_dir}")
+    files = store.ivf_shards or 1
+    typer.echo(
+        f"Built bundle '{catalog_id}' {version} → {origin_dir}  "
+        f"({store.product_count:,} products in {files} file{'s' if files > 1 else ''})"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -247,11 +246,13 @@ def search(
     from edgereco.api.deps import ServiceContainer
     from edgereco.catalog.models import SessionProfile
     from edgereco.reco.reranker import rerank_search
+    from edgereco.reco.word_match import straight_apostrophes
 
     with _coded_model_refusal():
         container = ServiceContainer.from_dirs(cache_dir, index_dir)
-    fused, evidence = _fused_search_results(container, query, k=max(limit * 3, 30))
-    results = rerank_search(fused, SessionProfile(), evidence)
+    typed = straight_apostrophes(query)
+    fused, evidence = _fused_search_results(container, typed, k=max(limit * 3, 30))
+    results = rerank_search(typed, fused, SessionProfile(), evidence)
     if category:
         results = [r for r in results if r.product.category == category]
     _print_search_results(results[:limit], output_json)
@@ -405,13 +406,17 @@ def _scraped_score_bounds(rows: list[dict[str, str]]) -> tuple[float, float, flo
 
 @app.command(name="build-catalog")
 def build_catalog(
-    input_csv: Annotated[Path, typer.Argument(help="Path to scraped-Amazon products.csv")],
+    input_csv: Annotated[Path, typer.Argument(help="Path to the shop's products.csv")],
     output_jsonl: Annotated[Path, typer.Argument(help="Output products.jsonl path")],
 ) -> None:
-    """Convert a scraped-Amazon CSV to an EdgeReco products.jsonl."""
+    """Turn a shop's product list into the products.jsonl that the next command reads."""
     import csv
 
-    from edgereco.catalog.preprocessor import scraped_row_to_product
+    from edgereco.catalog.preprocessor import (
+        ProductNumberError,
+        require_own_numbers,
+        scraped_row_to_product,
+    )
 
     typer.echo(f"Reading {input_csv}...")
     # stdlib csv (not polars): the scraped dataset has un-doubled inch-mark quotes
@@ -419,6 +424,11 @@ def build_catalog(
     # parser rejects but csv.DictReader recovers from row-by-row.
     with input_csv.open(newline="", encoding="utf-8") as handle:
         rows: list[dict[str, str]] = [dict(r) for r in csv.DictReader(handle)]
+    try:
+        require_own_numbers(rows)
+    except ProductNumberError as exc:
+        typer.echo(f"ERROR: {exc}", err=True)
+        raise typer.Exit(1) from exc
     pop_min, pop_max, fresh_min, fresh_max = _scraped_score_bounds(rows)
 
     output_jsonl.parent.mkdir(parents=True, exist_ok=True)

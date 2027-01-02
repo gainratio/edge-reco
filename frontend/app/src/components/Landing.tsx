@@ -42,7 +42,7 @@ const STEPS = ["publish", "download", "search", "update"] as const;
 const AMOUNTS = {
 	listings: CATALOG_LISTINGS.toLocaleString("en-US"),
 	products: CATALOG_PRODUCTS.toLocaleString("en-US"),
-	limit: LIST_LIMIT.toLocaleString("en-US"),
+	limit: LIST_LIMIT,
 	list: BUNDLE_SIZE,
 	...FIRST_SEARCH,
 } as const;

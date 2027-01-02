@@ -87,6 +87,15 @@ def test_cli_search_table_output(index_dirs: tuple[Path, Path]) -> None:
     assert "Score" in result.output or "ID" in result.output
 
 
+def test_cli_search_reads_the_apostrophe_a_phone_types(index_dirs: tuple[Path, Path]) -> None:
+    def found(query: str) -> str:
+        folders = [str(folder) for folder in index_dirs]
+        return runner.invoke(app, ["search", query, *folders, "--json"]).stdout
+
+    assert "The Design of Everyday Things" in found("reader's book")
+    assert found("reader\u2019s book") == found("reader's book")
+
+
 # ---------------------------------------------------------------------------
 # search: category filter (line 212)
 # ---------------------------------------------------------------------------

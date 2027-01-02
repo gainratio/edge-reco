@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from edgereco.safe_io import UnsafeFileError, read_regular_bytes, write_atomic
+from edgereco.safe_io import UnsafeFileError, is_safe_name, read_regular_bytes, write_atomic
 
 
 def test_read_refuses_a_symlink(tmp_path: Path) -> None:
@@ -47,3 +47,13 @@ def test_failed_atomic_write_keeps_the_old_target_and_removes_its_temp(tmp_path:
         write_atomic(target, b"new")
     assert target.is_dir()
     assert sorted(p.name for p in tmp_path.iterdir()) == ["out"]
+
+
+@pytest.mark.parametrize("name", ["SOCK-1", "b0_9.x"])
+def test_a_plain_name_is_safe(name: str) -> None:
+    assert is_safe_name(name)
+
+
+@pytest.mark.parametrize("name", ["", "..", "a/b", "a b", "caf\u00e9", "SOCK-1\n"])
+def test_a_name_that_could_change_a_path_or_a_url_is_not_safe(name: str) -> None:
+    assert not is_safe_name(name)

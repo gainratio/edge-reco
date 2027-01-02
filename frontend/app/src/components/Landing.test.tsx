@@ -184,7 +184,9 @@ describe("Landing", () => {
 	it("says how big a list the free tool takes, and what a new price needs", () => {
 		render(<Landing onLaunch={() => {}} />);
 		const how = screen.getByRole("region", { name: /how it works/i });
-		expect(how).toHaveTextContent(/free tool.*up to about 25,000 products/);
+		expect(how).toHaveTextContent(
+			/free tool.*about 700,000 products with short descriptions, or a million without/,
+		);
 		expect(how).toHaveTextContent(
 			/price changes or something sells out.*run the tool again.*upload/,
 		);

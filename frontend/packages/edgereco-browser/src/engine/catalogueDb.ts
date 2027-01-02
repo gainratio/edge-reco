@@ -37,6 +37,7 @@ import type { BrowseResponse, Product, SearchResult } from "./domain";
 import { decodeTurboQuantRow } from "./ivfRouter";
 import type { ScoringWeights } from "./rankingConfig";
 import type { SessionProfile } from "./session";
+import type { ShardWords } from "./shardWords";
 
 /** Default gate timeout (ms) while an atomic catalogue swap is in flight. */
 export const DEFAULT_SWAP_TIMEOUT_MS = 150;
@@ -479,6 +480,8 @@ function affinityScore(
 export interface ShardedSqliteInput {
 	readonly shardCount: number;
 	readonly centroids: Float32Array;
+	/** Which shards hold which words, read when a search first asks. */
+	readonly shardWords: () => Promise<ShardWords>;
 	readonly shardChunks: (shardIndex: number) => AsyncIterable<Uint8Array>;
 }
 
@@ -533,6 +536,16 @@ export interface CatalogueStore {
 		query: string,
 		vector: Float32Array,
 		k: number,
+	): Promise<ReadonlyArray<HybridRow>>;
+	/**
+	 * When none of the products `hybrid` `found` holds every word of `query`: those that do,
+	 * from the shards its words point to. Only a sharded store has more to look through.
+	 */
+	findByWords?(
+		query: string,
+		vector: Float32Array,
+		k: number,
+		found: ReadonlyArray<Product>,
 	): Promise<ReadonlyArray<HybridRow>>;
 	vectorSearch(
 		vector: Float32Array,

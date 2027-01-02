@@ -7,8 +7,9 @@ import re
 import pytest
 from defusedxml.minidom import parseString
 
+from edgereco.catalog.browser_limits import MAX_FILES
 from edgereco.catalog.models import Product
-from edgereco.catalog.product_icons import icon_body
+from edgereco.catalog.product_icons import icon_body, referenced_icon_names
 from edgereco.catalog.product_image import (
     MAX_SIGNED_CARDS,
     ImageMode,
@@ -127,16 +128,26 @@ def test_rejects_unsafe_ids(bad_id: str) -> None:
         local_image_url(bad_id)
 
 
-def test_localize_catalog_pools_cards_past_max_signed_cards() -> None:
-    rows = [
-        _product(id=f"NB-{i:05d}", title=f"Item {i}").model_dump_json()
-        for i in range(1, MAX_SIGNED_CARDS + 5)
-    ]
-    rewritten, cards = localize_catalog("\n".join(rows))
-    assert len(cards) == MAX_SIGNED_CARDS
-    tail = Product.model_validate_json(rewritten.splitlines()[-1])
-    assert tail.image_url is not None
-    assert tail.image_url.startswith("/images/NB-00")
+def test_past_the_first_products_a_shelf_shares_one_card_without_a_name() -> None:
+    """A store can't hold a card for every product of a long list. The later ones used to
+    borrow the card of another product, with that one's brand on it."""
+    names = [f"P{number}" for number in range(MAX_SIGNED_CARDS + 2)]
+    rows = [_product(id=name, title=f"Mug {name}", brand=f"By{name}") for name in names]
+    rewritten, cards = localize_catalog("\n".join(row.model_dump_json() for row in rows))
+    shown = [Product.model_validate_json(line).image_url for line in rewritten.splitlines()]
+    assert shown[:MAX_SIGNED_CARDS] == [f"/images/{name}.svg" for name in names[:-2]]
+    assert shown[-1] == shown[-2]
+    assert cards.keys() == {url.removeprefix("/") for url in shown}
+    shared = cards[shown[-1].removeprefix("/")].decode()
+    assert "Mug" not in shared
+    assert "<text" not in shared
+
+
+def test_a_store_of_any_length_has_fewer_files_than_a_browser_takes() -> None:
+    """Besides the pictures it has up to 100 files of products, 2 that choose among them, and
+    4 with settings."""
+    pictures = MAX_SIGNED_CARDS + len(referenced_icon_names())
+    assert pictures + 100 + 2 + 4 <= MAX_FILES
 
 
 def test_localize_catalog_remote_mode_is_noop() -> None:

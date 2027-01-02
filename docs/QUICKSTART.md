@@ -189,10 +189,21 @@ socks come first.
 
 ### How many products fit
 
-One list holds about 25,000 products today, and fewer if your descriptions are long. The limit
-comes from the shopper's browser, which opens a list of up to 4,096 pieces. `edgereco bundle`
-refuses a bigger list and says why, so you find out before your shoppers do. The demo store
-holds more because its list is cut into 64 groups, and these commands don't make groups yet.
+A store holds about 700,000 products with short descriptions, or a million without. Short means
+some 200 letters. The limit comes from the shopper's browser, which takes up to 512 MB,
+unpacked. `edgereco bundle` refuses a bigger list and says why, so you find out before your
+shoppers do.
+
+You don't have to do anything for a long list. `edgereco bundle` cuts it into files of up to
+16,700 products and puts products that mean similar things together. A shopper downloads the
+first file to browse, and a few more for a search, five at most. So with up to about 50,000
+products a search looks at every one, and in a longer list at the files that fit it best. With
+5,000 products the whole list is one file, and takes 1 MB to download.
+
+In a store of several files, the address of a product page names the file that the product is
+in. So it can change when you publish a new list, and the old address then opens the front of
+the store. As long as the number of files stays the same, 1 or 2 in 100 products get a new
+address. When the list needs one more file, more than half do.
 
 ### Rebuild the demo's own list
 
@@ -208,12 +219,14 @@ uv run python scripts/rebuild_example_bundle.py --from-source   # needs examples
 
 ## 6. Run as an API server (optional)
 
-For server-side recommendations instead of in-browser:
+For server-side recommendations instead of in-browser. The server reads your list whole, so
+publish it once more with `--server`, into a folder of its own:
 
 ```bash
 cd backend
-EDGERECO_BUNDLE_BASE_URL=/path/to/origin \
-EDGERECO_VERIFY_KEY_PATH=examples/keys/public.key \
+uv run edgereco bundle ~/my-store/list ~/my-store/server-files ~/my-store/keys/private.key --server
+EDGERECO_BUNDLE_BASE_URL=~/my-store/server-files \
+EDGERECO_VERIFY_KEY_PATH=~/my-store/keys/public.key \
 EDGERECO_BUNDLE_CACHE_DIR=/tmp/edge-cache \
 EDGEPROC_ALLOW_MODEL_DOWNLOAD=1 \
     uv run edgereco serve /tmp/staging /tmp/staging --port 8000

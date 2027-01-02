@@ -1,15 +1,11 @@
-"""Build canonical 2-bit ``IVF-TurboQuant`` SQLite shards and coarse centroid tables.
+"""Write a store too big for one file as many: the 2-bit ``IVF-TurboQuant`` shards.
 
-Partitions large catalogs (up to 1,000,000 products) into ``K`` self-contained SQLite
-shards (``shards/shard_00.sqlite`` .. ``shards/shard_{K-1:02d}.sqlite``) behind one
-``ivf_centroids.f32`` float32 router:
+A shard is a complete SQLite catalogue of some of the products: their rows, a word index and
+a 2-bit vector each. ``ivf_centroids.f32`` holds the average vector of every shard, and a
+search opens only the shards whose average is closest to what the shopper typed.
 
-- Shard ``0`` holds curated ``NB-*`` shelf exemplars plus Voronoi cell ``0`` items, and
-  carries ``_edgereco_global_counts`` so ``browseSql`` reports exact global and
-  per-department counts at cold boot before any extra shard is fetched.
-- Every non-``NB`` item in shard ``s`` carries the deterministic ``S{s:02d}-`` ID prefix
-  so ``productsByIds``, PDP deep links, and ``nearest(id, k)`` resolve the target shard
-  in ``O(1)`` with zero extra lookup-table bytes.
+Shard 0 is different. Every visitor downloads it first, browses it, and searches it every
+time. So it alone carries the browse indexes and the store's product counts.
 """
 
 from __future__ import annotations
@@ -26,14 +22,17 @@ import numpy as np
 from edgeproc.bundles.sqlite import canonicalize_sqlite
 from numpy.typing import NDArray
 
-from edgereco.catalog.sqlite_bundle import _INSERT_PRODUCT_SQL, _SCHEMA_STATEMENTS
+from edgereco.catalog.sqlite_bundle import (
+    _BROWSE_INDEXES,
+    _INSERT_PRODUCT_SQL,
+    _TABLES,
+    ProductRow,
+)
 from edgereco.catalog.turboquant import populate_turboquant_shadow
 
 IVF_CENTROIDS_NAME: Final[str] = "ivf_centroids.f32"
 SHARDS_SUBDIR: Final[str] = "shards"
 GLOBAL_COUNTS_TABLE: Final[str] = "_edgereco_global_counts"
-
-type ProductRow = tuple[int, str, str, str, str, str, str, float, float, float, str, bytes]
 
 
 def shard_relpath(shard_idx: int) -> str:
@@ -43,15 +42,18 @@ def shard_relpath(shard_idx: int) -> str:
     return f"{SHARDS_SUBDIR}/shard_{shard_idx:02d}.sqlite"
 
 
+_SHARD_PREFIX_RE: Final[re.Pattern[str]] = re.compile(r"^S(\d{2})-")
+
+
 def product_id_for_shard(base_id: str, shard_idx: int, variant: int = 0) -> str:
-    """Stamp deterministic shard routing prefix onto non-``NB`` product IDs."""
-    if base_id.startswith("NB-") and variant == 0:
+    """The id a product ships under. It names the shard, so a link to a product opens one file.
+
+    In shard 0 an id stays as it is, unless it looks as if it named a shard itself.
+    """
+    if shard_idx == 0 and variant == 0 and not _SHARD_PREFIX_RE.match(base_id):
         return base_id
     suffix = "" if variant == 0 else f"-{variant}"
     return f"S{shard_idx:02d}-{base_id}{suffix}"
-
-
-_SHARD_PREFIX_RE: Final[re.Pattern[str]] = re.compile(r"^S(\d{2})-")
 
 
 def shard_for_product_id(product_id: str, n_shards: int = 64) -> int:
@@ -82,7 +84,7 @@ def _populate_shard_connection(
     conn.execute("PRAGMA page_size = 4096")
     conn.execute("PRAGMA journal_mode = DELETE")
     with conn:
-        for statement in _SCHEMA_STATEMENTS:
+        for statement in _TABLES if global_counts is None else (*_TABLES, *_BROWSE_INDEXES):
             conn.execute(statement)
         conn.executemany(_INSERT_PRODUCT_SQL, rows)
         conn.execute("INSERT INTO products_fts(products_fts) VALUES ('rebuild')")
@@ -98,7 +100,7 @@ def build_shard_sqlite(
     *,
     global_counts: Mapping[str, int] | None = None,
 ) -> bytes:
-    """Build and canonicalize one pre-quantized 2-bit ``IVF-TurboQuant`` SQLite shard."""
+    """One shard, ready to sign. Pass ``global_counts`` (department -> products) for shard 0."""
     if len(rows) != len(embeddings):
         raise ValueError(f"row count {len(rows)} != embedding count {len(embeddings)}")
     with tempfile.TemporaryDirectory(prefix="edgereco-shard-") as tmp:

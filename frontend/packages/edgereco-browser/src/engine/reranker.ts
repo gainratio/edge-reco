@@ -15,6 +15,7 @@ import type { Product, ScoreComponents, SearchResult } from "./domain";
 import { explainScore, type FormulaSignals } from "./formula";
 import { DEFAULT_RANKING_CONFIG, type ScoringWeights } from "./rankingConfig";
 import type { SessionProfile } from "./session";
+import { isWholeName } from "./wordMatch";
 
 /**
  * Search intent is the primary signal. RRF is min-max scaled over the admitted
@@ -218,7 +219,8 @@ export function retrievalScale(
  * Drop every candidate that fails the absolute floor, then re-score the survivors
  * against the profile and sort descending. Mirrors reranker.rerank_search: a stable
  * descending sort (ties keep input order), matching Python's list.sort stability so
- * fused-rank ties resolve identically.
+ * fused-rank ties resolve identically. A product whose whole name was typed comes
+ * first whatever its score: that search has one right answer.
  *
  * WHY THE FLOOR RUNS FIRST, AND WHY IT DROPS RATHER THAN DEMOTES
  * `r.score` is the RRF fused score, which is built from POSITIONS: a document
@@ -230,6 +232,7 @@ export function retrievalScale(
  * all. Ranking junk last does not fix that; only refusing to return it does.
  */
 export function rerank(
+	query: string,
 	results: ReadonlyArray<SearchResult>,
 	evidence: ReadonlyMap<string, RetrievalEvidence>,
 	profile: SessionProfile,
@@ -239,11 +242,18 @@ export function rerank(
 		meetsRelevanceFloor(evidence.get(r.product.id)),
 	);
 	const scale = retrievalScale(admitted.map((result) => result.score));
+	const named = isWholeName(query);
 	const rescored = admitted.map((r, index) => ({
 		result: scoreProduct(r.product, profile, weights, 0, 0, scale(r.score)),
+		named: named(r.product),
 		index,
 	}));
-	rescored.sort((a, b) => b.result.score - a.result.score || a.index - b.index);
+	rescored.sort(
+		(a, b) =>
+			Number(b.named) - Number(a.named) ||
+			b.result.score - a.result.score ||
+			a.index - b.index,
+	);
 	return rescored.map((entry) => entry.result);
 }
 

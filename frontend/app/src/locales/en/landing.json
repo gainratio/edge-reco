@@ -55,7 +55,7 @@
 	},
 	"how": {
 		"title": "How it works",
-		"publish": "A free tool turns your product list into files, for up to about {{limit}} products. You put them on your web host.",
+		"publish": "A free tool turns your product list into files. A store holds {{limit}}. You put the files on your web host.",
 		"download": "The shopper’s browser downloads the groups of products closest to the search, and checks that nobody has changed a name or a price.",
 		"search": "The browser does the searching and picks the suggestions.",
 		"update": "When a price changes or something sells out, you run the tool again and upload the changed files. The next time a shopper opens your store, most browsers download only those."

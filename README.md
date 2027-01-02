@@ -80,8 +80,8 @@ list it has been tried with is the demo store's, with 1,000,000 listings.
 
 ## How it works
 
-The store builds its catalog once: a prebuilt SQLite database (`catalogue.sqlite`) holding
-the products, FTS5 keyword index, and quantized 384-d `sqlite-vector` embeddings, plus the
+The store builds its catalog once: prebuilt SQLite databases holding the products, the
+FTS5 keyword index, and quantized 384-d `sqlite-vector` embeddings, plus the
 ranking weights. It signs that bundle with a private key. The shopper's
 browser downloads the bundle, checks every piece against a public key built into the app,
 and refuses to load anything that does not match. When products or prices change, the
@@ -116,9 +116,9 @@ a separate, unrelated project (it hides personal data in AI prompts).
 
 ## What it does not do
 
-- **Ten-million-item catalogs.** Sharded IVF-TurboQuant mode partitions 1,000,000
-  listings across 64 SQLite shards routed by a 96 KiB centroid table in the live demo —
-  not tens of millions of items.
+- **Ten-million-item catalogs.** A store holds about 700,000 products with short
+  descriptions, or a million without. The demo store's 1,000,000 listings are cut into 64
+  SQLite shards.
 - **Private catalogs.** Every shopper can download the catalog shards, so anything in the
   catalog is public.
 - **Keep anything in a private window.** There, Safari doesn't let the store save its
@@ -135,7 +135,7 @@ a separate, unrelated project (it hides personal data in AI prompts).
 | If you need | Use |
 | --- | --- |
 | Tens of millions of products, merchandising tools, and a vendor who runs it | A hosted search and recommendation service |
-| Shoppers who search by exact product names only | Your store platform's built-in search |
+| Search by product name only, with no need for search by meaning | Your store platform's built-in search |
 | A catalog that must stay private | Your own search server behind an API |
 | Up to about 1,000,000 listings, no charge per search, no search server to run | EdgeReco |
 | A Fortune 500 peak-traffic offload tier in front of an existing catalog | EdgeReco for the high-volume rows; keep the system of record hosted |
@@ -169,16 +169,16 @@ The scores were measured with Assay (`trec_eval`) on a separate list of 5,040 ma
 
 | Metric | Measured value | Notes |
 |---|---|---|
-| Demo store's list | **1,000,000 listings** made from 100,000 products | 64 SQLite shards routed by a 96 KiB centroid table (`adaptive nprobe = 1..3`, cosine margin `0.14`) |
+| Demo store's list | **1,000,000 listings** made from 100,000 products | 64 SQLite shards. A search opens home and the 1 to 3 nearest in meaning (96 KiB centroid table, cosine margin `0.14`), and up to 2 more when its words are not found there |
 | Signed bundle / price update | **~79.0 MB** full / **~0.5 MB** update | 3,331 content-addressed chunks; the demo's price update changes 2 of them (42.9 KB), and the rest is the new manifest |
 | Backend search & reco calls | **0** | Hybrid FTS5 BM25 + 2-bit TurboQuant MiniLM-L6-v2 runs in a browser Web Worker + OPFS |
 | Precision@10 (`natural`, 31 queries) | **97.4%** | 2:1 semantic-over-lexical Reciprocal Rank Fusion (`RRF`) |
 | nDCG@10 / MRR | **0.974** / **0.984** | 95% bootstrap CI `[0.937, 1.000]` |
 | Recall@24 (ceiling-normalized) | **94.0%** (`50.8%` raw / `54.1%` k=24 oracle max) | `0.636` F1@24 (`93.6%` of `0.680` oracle ceiling) |
 
-- **Pre-quantized 2-bit TurboQuant & 1M IVF sharding (`backend/` + `edge-proc`).** The offline builder compiles products, an FTS5 BM25 keyword index, and pre-populated 2-bit TurboQuant 384-d shadow rows (`vector0_products_embedding` at 108 B/row, stripping raw float32 vectors via `zeroblob(0)`) into SQLite — either a single `catalogue.sqlite` (about 25,000 products, the most a browser opens as one list) or 64 spherical k-means IVF shards, which only the demo's build script makes so far — and signs the manifest with Ed25519.
+- **Pre-quantized 2-bit TurboQuant & 1M IVF sharding (`backend/` + `edge-proc`).** The offline builder compiles products, an FTS5 BM25 keyword index, and pre-populated 2-bit TurboQuant 384-d shadow rows (`vector0_products_embedding` at 108 B/row, stripping raw float32 vectors via `zeroblob(0)`) into SQLite shards (one for a small shop, 64 for the demo) and signs the manifest with Ed25519.
 - **OPFS streaming & binary delta updates (`@gainratio/browser` + `edge-proc`).** Inside a dedicated Web Worker, the browser checks the Ed25519 signature and every digest before writing SQLite pages into OPFS; when prices or products change, clients either fetch modified content-addressed chunks or apply prebuilt `zstd --patch-from` binary delta patches (~9.4 KB for a 1%-updated shard).
-- **Hybrid retrieval, Reciprocal Rank Fusion, MMR & Assay quality checks (`frontend/` + `backend/`).** Each query runs lexical BM25 (`FTS5`) alongside semantic MiniLM-L6-v2 (`onnxruntime-web` WASM) vector similarity (routing across top `nprobe` IVF centroids via `rankIvfCentroids` on sharded catalogs), merges candidates with Reciprocal Rank Fusion (`RRF`), diversifies results with Maximal Marginal Relevance (`MMR`), combines shopper session signals through `@gainratio/assay`, and verifies held-out precision, recall, F1, nDCG, and MRR floors in CI with `assay-engine` (`trec_eval`).
+- **Hybrid retrieval, Reciprocal Rank Fusion, MMR & Assay quality checks (`frontend/` + `backend/`).** Each query runs lexical BM25 (`FTS5`) alongside semantic MiniLM-L6-v2 (`onnxruntime-web` WASM) vector similarity (on sharded catalogs, in the shards nearest in meaning via `rankIvfCentroids`, then in those the words point to via `rankShardsByWords`), merges candidates with Reciprocal Rank Fusion (`RRF`), diversifies results with Maximal Marginal Relevance (`MMR`), combines shopper session signals through `@gainratio/assay`, and verifies held-out precision, recall, F1, nDCG, and MRR floors in CI with `assay-engine` (`trec_eval`).
 
 ## Develop
 

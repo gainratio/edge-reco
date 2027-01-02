@@ -22,13 +22,13 @@ Many search services charge for every search, so a busy day means a bigger bill.
 - There is no dashboard for moving products up by hand, and no A/B testing. A developer changes how results are ranked in a settings file.
 - Suggestions only know what a shopper did in this browser. They don't follow the shopper to another phone or computer.
 - In a private window, Safari doesn't let the store save its files. Search works there, but nothing is kept.
-- The demo has 1,000,000 listings made from 100,000 products, in 12 departments. The free tool makes one list of up to about 25,000 products. EdgeReco is not made for tens of millions.
+- The demo has 1,000,000 listings made from 100,000 products, in 12 departments. A store of your own holds about 700,000 products with short descriptions, or a million without. EdgeReco is not made for tens of millions.
 
 ## How it works, for engineers
 
 1. **Signed files.** A Python tool turns the product list into a bundle of static files for any web host. Each piece is named by its SHA-256 hash, and the list of pieces is signed with Ed25519. The browser checks both before it uses a name or a price. It also refuses a list that is older than the one it already has.
 2. **SQLite in the browser.** A Web Worker runs SQLite compiled to WebAssembly and keeps its files in the browser's private storage (OPFS). If the browser refuses to store them, SQLite runs in memory and nothing is kept.
-3. **64 groups in the demo store.** Each group is its own SQLite file. A small table says which groups are closest in meaning to a search, and a search opens up to 4 of them.
+3. **64 groups in the demo store.** Each group is its own SQLite file. A search opens up to 4 of them, the closest in meaning. If no product there has every word typed, it opens up to 2 more, where the words point.
 4. **Two searches, one list.** SQLite FTS5 `bm25()` finds matching words. `sqlite-vector` finds matching meaning, with `all-MiniLM-L6-v2` running on the device through ONNX Runtime Web and product vectors stored at 2 bits per dimension (TurboQuant). Reciprocal Rank Fusion (`k=60`) merges the two.
 5. **Suggestions from this browser only.** Opened products, favorites and cart items are kept in the shopper's own SQLite database and change the order of the suggestions. The page may contact only its own web host (`Content-Security-Policy: connect-src 'self'`).
 6. **How good the results are.** Everyday questions are scored with Assay (`trec_eval`) against a separate list of 5,040 made-up products where the right answers are known, not against the demo store. Current scores: https://github.com/gainratio/edge-reco/blob/main/frontend/app/src/metrics/relevance-measurement.json

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 from edgereco.catalog.loader import load_jsonl
@@ -246,3 +247,26 @@ def test_build_catalog_handles_embedded_literal_quotes(tmp_path: Path) -> None:
     products = load_jsonl(out_path)
     ids = {p.id for p in products}
     assert ids == {"B0CLEAN", "B0INCH", "B0FALL"}  # no row lost to a quote desync
+
+
+@pytest.mark.parametrize(
+    ("number", "said"),
+    [
+        ("B0CLEAN", "products 1 and 2 have the same number, 'B0CLEAN'"),
+        ("LAMP 2/B", "product 2, 'Desk Lamp', has the number 'LAMP 2/B'"),
+        ("", "product 2, 'Desk Lamp', has the number ''"),
+    ],
+)
+def test_build_catalog_stops_at_a_number_a_store_cannot_use(
+    tmp_path: Path, number: str, said: str
+) -> None:
+    """Otherwise `edgereco index` or `edgereco bundle` would stop there, after a long wait."""
+    lamp = {**_CLEAN, "asin": number, "title": "Desk Lamp"}
+    csv_path, out_path = tmp_path / "products.csv", tmp_path / "products.jsonl"
+    csv_path.write_text("\n".join([_HEADER, _csv_row(_CLEAN), _csv_row(lamp)]), encoding="utf-8")
+
+    result = CliRunner().invoke(app, ["build-catalog", str(csv_path), str(out_path)])
+
+    assert result.exit_code == 1
+    assert said in result.output
+    assert not out_path.exists()

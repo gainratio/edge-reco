@@ -19,10 +19,11 @@ from __future__ import annotations
 import colorsys
 import hashlib
 import json
-import re
 from collections.abc import Mapping
 from enum import StrEnum
 from xml.sax.saxutils import escape, quoteattr
+
+from edgereco.safe_io import is_safe_name
 
 from .models import Product
 from .product_icons import icon_body, icon_for
@@ -46,7 +47,6 @@ class ImageMode(StrEnum):
     REMOTE = "remote"
 
 
-_SAFE_ID = re.compile(r"^[A-Za-z0-9._-]+$")
 _FONT = "system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
 #: Lucide draws on a 24x24 grid; 6.5x makes a 156 px icon inside the studio tile.
 _ICON_SCALE = 6.5
@@ -54,16 +54,14 @@ _ICON_SCALE = 6.5
 #: frame and horizontal rails crop to ~1.8:1 (``object-fit: cover``), so the podium,
 #: tile, icon, and brand badge all sit inside the y=145..455 safe band.
 _ICON_CY = 264
-#: ``@gainratio/browser`` caps signed manifest files at 1,024 (``MAX_SYNC_FILES``).
-#: The first 720 products (Pass 0 across every shelf) plus any new ``(icon, brand)``
-#: pair in later passes mint their own signed SVG card; later products on the same
-#: shelf and brand cycle across those canonical cards.
+#: How many products get a card of their own. Every card is a signed file, and a browser takes
+#: 1,024 files in a store (``browser_limits``): these, a card per shelf and the products' files.
 MAX_SIGNED_CARDS = 720
 
 
 def _require_safe_id(product_id: str) -> str:
     """Reject anything that could escape the ``images/`` dir or a URL path."""
-    if not _SAFE_ID.match(product_id):
+    if not is_safe_name(product_id):
         raise ValueError(f"unsafe product id for an image path: {product_id!r}")
     return product_id
 
@@ -78,55 +76,14 @@ def local_image_url(product_id: str, extension: str = "svg") -> str:
     return f"/images/{_require_safe_id(product_id)}.{_require_safe_id(extension)}"
 
 
-def _card_key(product: Product) -> tuple[str, str]:
-    return (icon_for(product).name, product.brand.strip().casefold())
-
-
-def _should_mint_card(
-    index: int,
-    key: tuple[str, str],
-    pools: Mapping[tuple[str, str], list[str]],
-    cards: Mapping[str, bytes],
-) -> bool:
-    if len(cards) >= MAX_SIGNED_CARDS:
-        return False
-    return index < MAX_SIGNED_CARDS or key not in pools
-
-
-def _fallback_pool(
-    key: tuple[str, str],
-    pools: Mapping[tuple[str, str], list[str]],
-    icon_pools: Mapping[str, list[str]],
-    all_cards: list[str],
-) -> list[str]:
-    by_key = pools.get(key)
-    if by_key:
-        return by_key
-    return icon_pools.get(key[0], all_cards)
-
-
-def _resolve_card_id(
-    product: Product,
-    index: int,
-    key: tuple[str, str],
-    seen: int,
-    staged: Mapping[str, str],
-    pools: dict[tuple[str, str], list[str]],
-    icon_pools: dict[str, list[str]],
-    all_cards: list[str],
-    cards: dict[str, bytes],
-) -> str:
-    """Pick or mint the card id for ``product`` while keeping manifest entries bounded."""
-    if product.id in staged:
-        return product.id
-    if _should_mint_card(index, key, pools, cards):
-        cards[image_relpath(product.id)] = generate_product_image(product).encode("utf-8")
-        pools.setdefault(key, []).append(product.id)
-        icon_pools.setdefault(key[0], []).append(product.id)
-        all_cards.append(product.id)
-        return product.id
-    pool = _fallback_pool(key, pools, icon_pools, all_cards)
-    return pool[seen % len(pool)]
+def _shown_on_card(product: Product, place: int) -> Product:
+    """What the card for the product at ``place`` in the list shows: the product itself, or
+    past the first ones its shelf. Many products share a shelf's card, so it names none."""
+    if place < MAX_SIGNED_CARDS:
+        return product
+    icon = icon_for(product).name
+    shelf = {"id": f"shelf-{icon}", "title": icon.replace("-", " "), "brand": ""}
+    return product.model_copy(update=shelf)
 
 
 def _rewrite_image_url(line: str, card_id: str, extension: str | None) -> str:
@@ -177,21 +134,16 @@ def localize_catalog(
 def _localize_records(raw: str, staged: Mapping[str, str]) -> tuple[str, dict[str, bytes]]:
     """Rewrite every non-blank record and collect the cards this call had to render."""
     cards: dict[str, bytes] = {}
-    pools: dict[tuple[str, str], list[str]] = {}
-    icon_pools: dict[str, list[str]] = {}
-    all_cards: list[str] = []
-    counts: dict[tuple[str, str], int] = {}
     lines: list[str] = []
-    for index, line in enumerate(filter(str.strip, raw.split("\n"))):
+    for place, line in enumerate(filter(str.strip, raw.split("\n"))):
         product = Product.model_validate_json(line)
-        key = _card_key(product)
-        seen = counts.get(key, 0)
-        counts[key] = seen + 1
-        card_id = _resolve_card_id(
-            product, index, key, seen, staged, pools, icon_pools, all_cards, cards
-        )
-        lines.append(_rewrite_image_url(line, card_id, staged.get(product.id)))
-    return "".join(f"{line}\n" for line in lines), cards
+        photo = staged.get(product.id)
+        shown = product if photo else _shown_on_card(product, place)
+        card = image_relpath(shown.id)
+        if not photo and card not in cards:
+            cards[card] = generate_product_image(shown).encode("utf-8")
+        lines.append(f"{_rewrite_image_url(line, shown.id, photo)}\n")
+    return "".join(lines), cards
 
 
 def _hex(hue: float, lightness: float, saturation: float) -> str:

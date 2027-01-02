@@ -21,6 +21,7 @@ from typing import Final, NamedTuple
 from edgereco.catalog.models import SearchResult, SessionProfile
 from edgereco.reco.ranking_config import DEFAULT_RANKING_CONFIG, ScoringWeights
 from edgereco.reco.scorer import score_product
+from edgereco.reco.word_match import is_whole_name
 
 #: Search intent is the primary signal. RRF is min-max scaled over the admitted set
 #: (best hit 1, weakest 0) before this weight applies. RRF at k=60 is flat (rank 6
@@ -115,6 +116,7 @@ def rerank(
 
 
 def rerank_search(
+    query: str,
     results: list[SearchResult],
     profile: SessionProfile,
     evidence: dict[str, RetrievalEvidence],
@@ -123,7 +125,8 @@ def rerank_search(
     """Drop what fails the absolute floor, then blend retrieval with session signals.
 
     ``evidence`` is required, not defaulted: a caller that cannot say what the
-    retrievers actually measured gets an empty page, never a silent full one.
+    retrievers actually measured gets an empty page, never a silent full one. A product
+    whose whole name was typed comes first whatever its score.
     """
     admitted = [r for r in results if meets_relevance_floor(evidence.get(r.product.id))]
     scores = [max(0.0, result.score) for result in admitted]
@@ -138,7 +141,8 @@ def rerank_search(
         )
         for result in admitted
     ]
-    return _descending(rescored)
+    named = is_whole_name(query)
+    return sorted(_descending(rescored), key=lambda r: named(r.product), reverse=True)
 
 
 def _descending(results: list[SearchResult]) -> list[SearchResult]:

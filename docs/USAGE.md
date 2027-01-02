@@ -15,7 +15,8 @@ An ordinary search box matches words. Search the 1,000,000-product demo catalog 
 say "back". EdgeReco runs the word match and a meaning match, then merges them, so a
 heating pad (whose title never says "back") joins the results.
 
-This script runs both, on the committed signed catalog, in plain Python:
+This script runs both in plain Python, on a small signed catalog in this repository (504
+products):
 
 ```python
 # Save as backend/demo.py, then:
@@ -25,9 +26,9 @@ from edgeproc.bundles.signing import Ed25519Verifier
 from edgereco.api.deps import ServiceContainer
 from edgereco.search.hybrid import reciprocal_rank_fusion
 
-# Sync the committed signed catalog, verify it, and load the engine locally.
+# Sync the small signed catalog, verify it, and load the engine locally.
 engine = ServiceContainer.from_synced(
-    base_url=str(Path("examples/catalog").resolve()),
+    base_url=str(Path("examples/catalog-starter").resolve()),
     cache_root=Path("/tmp/edgereco-cache"),
     verifier=Ed25519Verifier.from_public_bytes(
         Path("examples/keys/public.key").read_bytes()
@@ -47,17 +48,16 @@ for pid, _ in reciprocal_rank_fusion(keyword, vector)[:3]:
     print("   ", engine.by_id[pid].title[:60])
 ```
 
-Real output (synthetic catalog, 26 Sep 2026):
+Real output (1 January 2027):
 
 ```
 keyword only:
-    Kestrow Stadium Seat with Back Support | Extra Wide | Armres
     Vitalune Neck and Back Massager | 4 Heads | 20 Speeds | Quie
     Vitalune Neck and Back Massager | 6 Heads | 20 Speeds | Carr
 keyword + meaning, fused:
-    Kestrow Stadium Seat with Back Support | Extra Wide | Armres
-    Calmora Electric Heating Pad | Extra Large | Auto Shut-Off |
     Vitalune Neck and Back Massager | 4 Heads | 20 Speeds | Quie
+    Wellspire Electric Heating Pad | Standard | Moist Heat Optio
+    Vitalune Neck and Back Massager | 6 Heads | 20 Speeds | Carr
 ```
 
 `EDGEPROC_ALLOW_MODEL_DOWNLOAD=1` lets edge-proc download the 23 MB language model once.
@@ -75,10 +75,11 @@ the query's words. It is why "Bose QuietComfort Earbuds" comes back for "earbuds
 list of numbers that places similar meanings close together. The query gets the same
 treatment. The Python runtime searches with **FAISS**. The browser queries **SQLite +
 sqlite-vector** running in a dedicated Worker with its database kept in OPFS (the
-browser's private per-site file storage): single-bundle mode scans up to ~100,000 products
-directly, while sharded 2-bit **IVF-TurboQuant** mode (`partition_ivf_shards` +
-`prequantize_turbo2=True` + `rankIvfCentroids`) routes across 64 ~1.9 MB SQLite shards to
-scale up to **1,000,000 products**.
+browser's private per-site file storage). A catalog of more than 16,700 products is cut into
+several SQLite files, called shards: 64 for the demo's **1,000,000 products**, 1.2 MB each on
+average. Each search opens the few nearest in meaning, and up to two more when its words are
+not found there
+(see [Which shards a search opens](ARCHITECTURE.md#which-shards-a-search-opens)).
 
 The two lists are merged with **Reciprocal Rank Fusion** (RRF), which combines lists by
 position rather than by score, so neither method's scale can drown out the other:
@@ -201,9 +202,10 @@ uv run edgereco build-catalog products.csv /tmp/staging/products.jsonl
 #    embedding model; edge-proc refuses to unless told, or use EDGEPROC_MODEL_PATH)
 EDGEPROC_ALLOW_MODEL_DOWNLOAD=1 uv run edgereco index /tmp/staging /tmp/staging
 
-# 3. sign and publish a content-addressed catalog origin
+# 3. sign and publish a content-addressed catalog origin. --server keeps the list whole,
+#    as the server loads it; without it the list is cut into files for a browser
 uv run edgereco bundle /tmp/staging /tmp/origin examples/keys/private.key \
-    --catalog-id amazon-demo --version v1
+    --catalog-id amazon-demo --version v1 --server
 
 # 4. serve by syncing that origin (a filesystem path works too) and verifying the key
 EDGERECO_BUNDLE_BASE_URL=/tmp/origin \
@@ -213,11 +215,12 @@ EDGEPROC_ALLOW_MODEL_DOWNLOAD=1 \
     uv run edgereco serve /tmp/staging /tmp/staging --port 8000
 ```
 
-The committed `backend/examples/catalog/` is already such an origin, so step 4 alone,
-pointed at it, serves the demo data. The demo's private key is not committed; generate
-your own key pair as shown in
-[QUICKSTART.md](QUICKSTART.md#5-put-your-own-products-in-the-store). That page also says
-[how many products fit](QUICKSTART.md#how-many-products-fit) in one list.
+The committed `backend/examples/catalog-starter/` is already such an origin (504 products),
+so step 4 alone, pointed at it, serves demo data. The demo's 1,000,000 products in
+`backend/examples/catalog/` are published for browsers only. The demo's private key is not
+committed; generate your own key pair as shown in
+[QUICKSTART.md](QUICKSTART.md#5-put-your-own-products-in-the-store). That page also shows
+how to fill a browser store, and [how many products fit](QUICKSTART.md#how-many-products-fit).
 
 ## CLI
 
@@ -225,7 +228,9 @@ your own key pair as shown in
 edgereco build-catalog INPUT.csv OUTPUT.jsonl           # catalog CSV -> products.jsonl
 edgereco preprocess INPUT.csv OUTPUT_DIR [--limit N]    # CSV with imgUrl/productURL/stars/reviews columns -> jsonl + manifest
 edgereco index STAGING_DIR INDEX_DIR                    # build the vector/ index
-edgereco bundle STAGING_DIR ORIGIN_DIR PRIVATE_KEY [--sequence N]  # sign + publish; N defaults to latest+1
+edgereco bundle STAGING_DIR ORIGIN_DIR PRIVATE_KEY [--sequence N] [--server]
+    # cut into files for a browser, sign, publish; N defaults to latest+1.
+    # --server publishes the list whole instead, for `edgereco serve`.
 edgereco serve CACHE_DIR INDEX_DIR [--host HOST] [--port PORT]
     # with EDGERECO_BUNDLE_BASE_URL + EDGERECO_VERIFY_KEY_PATH set, syncs + verifies a
     # signed bundle from that origin instead of reading the flat CACHE_DIR/INDEX_DIR.

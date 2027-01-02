@@ -16,6 +16,7 @@ from edgereco.reco.cooccurrence import (
     SessionLog,
     _top_neighbors,
     build_cooccurrence,
+    renamed,
     sessions_from_logs,
 )
 
@@ -155,3 +156,12 @@ def pytest_approx(value: float) -> object:
     import pytest
 
     return pytest.approx(value, rel=1e-9)
+
+
+def test_renamed_gives_the_same_neighbours_under_other_ids_and_drops_the_rest() -> None:
+    """A store ships a product under an id of its own. GONE is no longer on sale."""
+    near = [Neighbor(id="GONE", score=0.9), Neighbor(id="B", score=0.5)]
+    matrix = CooccurrenceMatrix(neighbors={"A": near, "GONE": near})
+    assert renamed(matrix, {"A": "S01-A", "B": "S02-B"}).neighbors == {
+        "S01-A": [Neighbor(id="S02-B", score=0.5)]
+    }

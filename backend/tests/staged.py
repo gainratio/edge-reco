@@ -12,7 +12,7 @@ from edgereco.embeddings.index import VectorIndex
 _DIM = 384
 
 
-def write_index(staging: Path, ids: Sequence[str]) -> None:
+def write_index(staging: Path, ids: Sequence[str], *, dim: int = _DIM) -> None:
     """Index ``ids`` into ``staging/vector``, the way ``edgereco index`` lays it out."""
-    vectors = np.eye(len(ids), _DIM, dtype=np.float32)
-    VectorIndex.build(vectors, list(ids), dim=_DIM).save(staging / "vector")
+    vectors = np.eye(dim, dtype=np.float32)[np.arange(len(ids)) % dim]
+    VectorIndex.build(vectors, list(ids), dim=dim).save(staging / "vector")

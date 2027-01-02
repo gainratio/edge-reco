@@ -1070,12 +1070,6 @@ def test_cli_bundle_end_to_end(tmp_path: Path) -> None:
             "v1",
             "--embedding-model",
             "sentence-transformers/all-MiniLM-L6-v2",
-            "--embedding-dim",
-            "384",
-            "--embedding-count",
-            "1",
-            "--product-count",
-            "1",
         ],
     )
 

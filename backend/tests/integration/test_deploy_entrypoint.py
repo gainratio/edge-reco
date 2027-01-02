@@ -10,7 +10,8 @@ deploy files reference, so the scripts can never rot against the CLI again:
 - every ``EDGERECO_*`` env var baked into ``deploy/Dockerfile`` must be consumed
   by ``Settings`` or by the entrypoint script itself (no dead config knobs);
 - every ``COPY`` source in the Dockerfile must exist in the build context;
-- the entrypoint must be valid POSIX shell.
+- the entrypoint must be valid POSIX shell;
+- the catalog that ``docker-compose.yml`` serves must be one the server can open.
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ from typer.testing import CliRunner
 
 from edgereco.cli import app
 from edgereco.config import Settings
+from tests.published import published
 
 BACKEND = Path(__file__).resolve().parents[2]
 DEPLOY = BACKEND / "deploy"
@@ -79,6 +81,12 @@ def test_entrypoint_is_valid_posix_shell() -> None:
         check=False,
     )
     assert check.returncode == 0, f"entrypoint.sh has shell syntax errors: {check.stderr}"
+
+
+def test_the_compose_file_serves_a_catalog_that_the_server_can_open() -> None:
+    """The server loads a list whole. The demo's big catalog is cut into files for browsers."""
+    (served,) = re.findall(r"- \.\./(\S+):/catalog", (DEPLOY / "docker-compose.yml").read_text())
+    assert "products.jsonl" in published(BACKEND / served)
 
 
 def test_every_server_image_declares_where_its_embedding_model_comes_from() -> None:
