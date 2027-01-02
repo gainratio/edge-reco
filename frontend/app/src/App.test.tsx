@@ -64,9 +64,7 @@ describe("App launch gate", () => {
 	it("does not show the offline badge while online", () => {
 		vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
 		render(<App />);
-		expect(
-			screen.queryByText("Offline — running fully on your device"),
-		).not.toBeInTheDocument();
+		expect(screen.queryByText(/^Offline/)).not.toBeInTheDocument();
 	});
 
 	it("renders the global site footer (with the EdgeProc substrate link) on every view", () => {

@@ -2609,13 +2609,23 @@ input {
 	bottom: 18px;
 	transform: translateX(-50%);
 	z-index: 10000;
+	width: max-content;
+	max-width: calc(100vw - 32px);
 	padding: 8px 16px;
-	border-radius: 999px;
+	border-radius: 18px;
 	background: var(--abyss);
 	color: var(--paper);
 	font-size: 13px;
 	font-weight: 500;
+	text-align: center;
 	box-shadow: var(--shadow-lift);
+}
+
+/* On a phone the sentence is as wide as the screen, so it sits above the install pill. */
+@media (max-width: 720px) {
+	.offline-badge {
+		bottom: 66px;
+	}
 }
 
 .install-pill {

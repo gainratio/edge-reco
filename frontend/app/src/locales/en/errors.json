@@ -1,5 +1,5 @@
 {
-	"offline": "Offline — running fully on your device",
+	"offline": "Offline. Search covers only the products already on this device.",
 	"boot": {
 		"tagline": "on-device, in your browser",
 		"lede": "Booting the engine in your tab — no backend, no server-side search.",

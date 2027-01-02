@@ -12,9 +12,9 @@ function subscribe(onChange: () => void): () => void {
 }
 
 /**
- * A subtle badge shown only when the browser is actually offline. The message is
- * the product thesis surfaced as a positive: the engine runs on the device, so a
- * dropped connection is a non-event. It never lies about connectivity.
+ * A subtle badge shown only when the browser is actually offline. Search goes on, but a
+ * large store downloads the products of a search when somebody searches, so without a
+ * connection it finds only what this device has already.
  */
 export function OfflineBadge(): JSX.Element | null {
 	const { t } = useTranslation("errors");

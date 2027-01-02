@@ -21,12 +21,14 @@ describe("OfflineBadge", () => {
 		expect(container).toBeEmptyDOMElement();
 	});
 
-	it("shows the on-device message when the browser goes offline", () => {
+	it("says what a search still covers when the browser goes offline", () => {
 		vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
 		render(<OfflineBadge />);
 		setOnline(false);
 		expect(
-			screen.getByText("Offline — running fully on your device"),
+			screen.getByText(
+				"Offline. Search covers only the products already on this device.",
+			),
 		).toBeInTheDocument();
 	});
 
