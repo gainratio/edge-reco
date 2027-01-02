@@ -34,9 +34,11 @@ from edgereco.reco.score_receipt import RANKING_RECEIPT_NAME, RankingReceipt
 runner = CliRunner()
 
 _PRODUCTS = '{"id":"P1","title":"Widget","category":"Electronics"}\n'
-#: What the producer signs: every product's ``image_url`` points at its local card.
+#: The picture drawn for both P1 and P2: their shelf's icon on the same backdrop.
+_CARD = "images/monitor-smartphone-3.svg"
+#: What the producer signs: every product's ``image_url`` points at its shelf's card.
 _LOCALIZED_PRODUCTS = (
-    '{"id":"P1","title":"Widget","category":"Electronics","image_url":"/images/P1.svg"}\n'
+    f'{{"id":"P1","title":"Widget","category":"Electronics","image_url":"/{_CARD}"}}\n'
 )
 _FAISS_INDEX = b"\x00FAISS-INDEX-BYTES\x01"
 _FAISS_STATE = b'{"id_map": ["P1"]}'
@@ -110,8 +112,8 @@ def test_produces_consumable_signed_origin(tmp_path: Path) -> None:
         "ranking_config.json",
         "ranking_receipt.json",
         "cooccurrence.json",
-        # The producer bakes one card per product and signs it alongside the catalog.
-        "images/P1.svg",
+        # The producer draws the cards its products use and signs them with the catalog.
+        _CARD,
     } == {entry.path for entry in manifest.files}
     assert meta["catalog_id"] == "amazon-demo"
 
@@ -252,7 +254,7 @@ def test_local_mode_is_the_default(tmp_path: Path) -> None:
     )
     manifest = _active_manifest(cache)
     record = json.loads(materialize_file(cache, manifest, "products.jsonl").decode("utf-8"))
-    assert record["image_url"] == "/images/P1.svg"
+    assert record["image_url"] == f"/{_CARD}"
 
 
 def test_publish_prefers_a_staged_real_photo_over_the_generated_card(tmp_path: Path) -> None:
@@ -296,7 +298,7 @@ def test_publish_prefers_a_staged_real_photo_over_the_generated_card(tmp_path: P
     paths = {entry.path for entry in manifest.files}
 
     assert record["image_url"] == "/images/P1.jpg"
-    assert "images/P1.svg" not in paths, "a placeholder must not shadow the real photo"
+    assert _CARD not in paths, "a placeholder must not shadow the real photo"
     # The PHOTO BYTES are deliberately NOT in the signed set: `syncIndex` reassembles
     # and hash-verifies every manifest file on every sync, so signing them would push
     # ~16 MB onto every visitor for bytes the SPA never reads back out of the bundle
@@ -352,9 +354,9 @@ def test_a_failed_download_falls_back_per_product_not_per_build(tmp_path: Path) 
         if line.strip()
     }
 
-    assert urls == {"P1": "/images/P1.jpg", "P2": "/images/P2.svg"}
+    assert urls == {"P1": "/images/P1.jpg", "P2": f"/{_CARD}"}
     # The fallback card is real, renderable bytes — not an empty placeholder file.
-    assert materialize_file(cache, manifest, "images/P2.svg").startswith(b"<svg")
+    assert materialize_file(cache, manifest, _CARD).startswith(b"<svg")
 
 
 def test_publish_localizes_remote_product_image_urls(tmp_path: Path) -> None:
@@ -402,13 +404,13 @@ def test_publish_localizes_remote_product_image_urls(tmp_path: Path) -> None:
     manifest = _active_manifest(cache)
     record = json.loads(materialize_file(cache, manifest, "products.jsonl").decode("utf-8"))
 
-    assert record["image_url"] == "/images/P1.svg", (
+    assert record["image_url"] == f"/{_CARD}", (
         "publish must localize remote image urls; the storefront renders no <img> "
         "for an off-origin url and production CSP (img-src 'self') would block it"
     )
     # The card the rewritten url points at must actually be in the signed bundle.
-    assert "images/P1.svg" in {entry.path for entry in manifest.files}
-    assert materialize_file(cache, manifest, "images/P1.svg").startswith(b"<svg")
+    assert _CARD in {entry.path for entry in manifest.files}
+    assert materialize_file(cache, manifest, _CARD).startswith(b"<svg")
 
 
 def test_republishing_the_same_staging_dir_is_byte_identical(tmp_path: Path) -> None:

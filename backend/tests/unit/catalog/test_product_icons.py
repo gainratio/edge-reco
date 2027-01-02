@@ -1,10 +1,10 @@
 """Every product picture must show what the product IS.
 
 The storefront's cards used to be a monogram on a gradient, which reads as a missing
-photo. ``edgereco.catalog.product_icons`` maps a product's shelf (category and
-subcategory path) to a Lucide icon. These tests pin the promise that makes that worth
-shipping: every product in the committed catalog gets an icon chosen for its own shelf,
-never the per-category fallback and never the generic box.
+photo. The vocabulary now names a Lucide icon for every shelf, and
+``edgereco.catalog.product_icons`` looks it up. These tests pin the promise that makes
+that worth shipping: every product in the committed catalog gets the icon of its own
+shelf, never the per-category fallback and never the generic box.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ from edgereco.catalog.product_icons import (
     GENERIC_ICON,
     ICON_SOURCE,
     ICON_VERSION,
+    IconChoice,
     IconTier,
     icon_body,
     icon_for,
@@ -48,17 +49,6 @@ def _row_product(row: dict[str, str]) -> Product:
     )
 
 
-def _leaf_products() -> list[Product]:
-    """One stand-in product per shelf in the vocabulary, the source of every leaf."""
-    products = []
-    for category in load_vocab().categories:
-        for leaf in category.leaves:
-            products.append(
-                Product(id="X", title="x", category=category.name, subcategories=list(leaf.path))
-            )
-    return products
-
-
 def test_every_committed_product_gets_an_icon_for_its_own_shelf() -> None:
     products = _catalog()
     assert len(products) == 5040
@@ -70,15 +60,24 @@ def test_every_committed_product_gets_an_icon_for_its_own_shelf() -> None:
     assert fallbacks == []
 
 
-def test_every_vocabulary_shelf_is_mapped_explicitly() -> None:
-    # The vocabulary is what the generator draws from, so a new shelf added there
-    # must fail here until it has an icon, not silently ship the category fallback.
-    unmapped = [
-        (p.category, p.subcategories)
-        for p in _leaf_products()
-        if icon_for(p).tier is not IconTier.LEAF
+def test_every_shelf_gets_the_icon_the_vocabulary_names_for_it() -> None:
+    # Shelves are looked up by name within a department, so two that share a name and
+    # ask for different icons would also fail here.
+    wrong = [
+        (category.name, shelf.path)
+        for category in load_vocab().categories
+        for shelf in (*category.leaves, *category.shelves)
+        if icon_for(_product_on(category.name, shelf.path)) != _own_icon(shelf.icon)
     ]
-    assert unmapped == []
+    assert wrong == []
+
+
+def _product_on(department: str, path: tuple[str, ...]) -> Product:
+    return Product(id="X", title="x", category=department, subcategories=list(path))
+
+
+def _own_icon(name: str) -> IconChoice:
+    return IconChoice(name, IconTier.LEAF)
 
 
 def test_every_catalog_category_has_its_own_fallback_icon() -> None:
@@ -98,14 +97,9 @@ def test_unknown_category_falls_back_to_the_generic_icon() -> None:
     assert (choice.tier, choice.name) == (IconTier.GENERIC, GENERIC_ICON)
 
 
-def test_deepest_known_shelf_wins() -> None:
-    # "Cell Phones" is a leaf of its own AND the parent of nothing here; a
-    # deeper unknown shelf must still resolve through the known ancestor.
-    product = Product(
-        id="X",
-        title="x",
-        category="Electronics",
-        subcategories=["Headphones, Earbuds & Accessories", "Headphones & Earbuds", "Mystery"],
+def test_an_unknown_shelf_shows_the_icon_of_the_known_one_above_it() -> None:
+    product = _product_on(
+        "Electronics", ("Headphones & Earbuds", "Over-Ear Headphones", "Left-Handed Headphones")
     )
     assert icon_for(product).name == "headphones"
 

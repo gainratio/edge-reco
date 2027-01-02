@@ -69,32 +69,33 @@ class _Frozen(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
-class Leaf(_Frozen):
-    """One shelf of the first 720 products: a category path plus the words they are made of."""
+class _Place(_Frozen):
+    """What every shelf has: a category path, a picture, a price range and selling points."""
 
     path: tuple[str, ...]
     icon: str
-    count: int
     price: tuple[float, float]
-    nouns: tuple[str, ...]
-    variants: tuple[tuple[str, ...], ...]
     features: tuple[str, ...]
 
 
-class Shelf(_Frozen):
-    """One shelf of the products after them.
+class Leaf(_Place):
+    """A shelf of the first 720 products, and the words they are made of."""
+
+    count: int
+    nouns: tuple[str, ...]
+    variants: tuple[tuple[str, ...], ...]
+
+
+class Shelf(_Place):
+    """A shelf of the products after them.
 
     The first of the two ``details`` lists kinds from cheapest to dearest, so it also sets
     the price. ``options`` names the set of colors, sizes or packs its products come in.
     """
 
-    path: tuple[str, ...]
-    icon: str
-    price: tuple[float, float]
     options: str
     names: tuple[str, ...]
     details: tuple[tuple[str, ...], tuple[str, ...]]
-    features: tuple[str, ...]
 
 
 class Category(_Frozen):
@@ -145,7 +146,7 @@ class _Item(NamedTuple):
 
     key: tuple[object, ...]
     category: Category
-    shelf: Leaf | Shelf
+    shelf: _Place
     brand: str
     title: str
     price: str

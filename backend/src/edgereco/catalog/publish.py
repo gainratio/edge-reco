@@ -420,7 +420,7 @@ def _ensure_cooccurrence(staging_dir: Path, *, require_present: bool = False) ->
 
 
 def _localize_product_images(staging_dir: Path, image_mode: ImageMode) -> None:
-    """Bake a local card per product and point every ``image_url`` at it.
+    """Draw the cards a catalog uses and point every ``image_url`` at one.
 
     In ``ImageMode.REMOTE`` this is a no-op: the catalog keeps its own CDN urls and the
     deployment is responsible for listing those hosts in ``img-src``.
@@ -433,12 +433,12 @@ def _localize_product_images(staging_dir: Path, image_mode: ImageMode) -> None:
     the signature, not just the demo rebuild script.
 
     SCOPE: this guarantees the cards EXIST and are signed. Serving them is still the
-    deployer's step — the SPA fetches ``/images/<id>.svg`` from the static origin, and
+    deployer's step — the SPA fetches ``/images/<card>.svg`` from the static origin, and
     only ``scripts/rebuild_example_bundle.py`` currently mirrors them there (into
     ``frontend/app/public/images``). A third-party publisher must copy the bundle's
     ``images/`` to its own static root.
 
-    Idempotent: the url is derived from the product id, and the renderer is
+    Idempotent: the url is derived from the product's shelf and id, and the renderer is
     deterministic, so republishing an already-localized catalog is a no-op bytewise.
 
     Note the ``images`` DIR is symlink-checked as well as each card. ``O_NOFOLLOW``

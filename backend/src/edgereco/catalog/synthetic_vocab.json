@@ -882,7 +882,7 @@
 				},
 				{
 					"path": ["Shoes", "Sandals"],
-					"icon": "sun", "price": [19.99, 69.99], "options": "leather colors",
+					"icon": "footprints", "price": [19.99, 69.99], "options": "leather colors",
 					"names": ["Women's Platform Sandals", "Women's Slide Sandals", "Men's Sport Sandals", "Men's Slide Sandals", "Women's Strappy Sandals"],
 					"details": [
 						["Soft Footbed", "Adjustable Straps", "Arch Support", "Cork Sole", "Genuine Leather"],
@@ -952,7 +952,7 @@
 				},
 				{
 					"path": ["Jeans"],
-					"icon": "ruler", "price": [24.99, 79.99], "options": "denim washes",
+					"icon": "tag", "price": [24.99, 79.99], "options": "denim washes",
 					"names": ["Women's High Waisted Jeans", "Women's Skinny Jeans", "Women's Straight Leg Jeans", "Men's Straight Leg Jeans", "Men's Slim Fit Jeans", "Men's Relaxed Fit Jeans"],
 					"details": [
 						["Classic Five Pocket", "Short Length", "Regular Length", "Long Length", "Selvedge Hem"],
@@ -1022,7 +1022,7 @@
 				},
 				{
 					"path": ["Underwear"],
-					"icon": "layers", "price": [12.99, 44.99], "options": "fashion colors",
+					"icon": "tag", "price": [12.99, 44.99], "options": "fashion colors",
 					"names": ["Men's Boxer Briefs", "Men's Cotton Briefs", "Women's Cotton Underwear", "Women's Seamless Underwear", "Men's Trunks"],
 					"details": [
 						["3-Pack", "4-Pack", "5-Pack", "6-Pack", "8-Pack"],
@@ -1036,7 +1036,7 @@
 				},
 				{
 					"path": ["Sports Bras"],
-					"icon": "heart", "price": [14.99, 44.99], "options": "fashion colors",
+					"icon": "person-standing", "price": [14.99, 44.99], "options": "fashion colors",
 					"names": ["Padded Sports Bra", "Racerback Sports Bra", "Longline Sports Bra", "Zip Front Sports Bra", "Strappy Sports Bra"],
 					"details": [
 						["Light Support", "Medium Support", "High Support", "Maximum Support"],
@@ -2590,7 +2590,7 @@
 				},
 				{
 					"path": ["Kitchen & Dining", "Small Appliances", "Electric Kettles"],
-					"icon": "cup-soda", "price": [19.99, 99.99], "options": "kitchen colors",
+					"icon": "coffee", "price": [19.99, 99.99], "options": "kitchen colors",
 					"names": ["Electric Kettle", "Gooseneck Electric Kettle", "Glass Electric Kettle", "Electric Tea Kettle", "Double Wall Electric Kettle"],
 					"details": [
 						["0.8 Liter", "1 Liter", "1.5 Liter", "1.7 Liter", "2 Liter"],
@@ -2618,7 +2618,7 @@
 				},
 				{
 					"path": ["Kitchen & Dining", "Small Appliances", "Air Fryers"],
-					"icon": "wind", "price": [39.99, 199.99], "options": "kitchen colors",
+					"icon": "drumstick", "price": [39.99, 199.99], "options": "kitchen colors",
 					"names": ["Air Fryer", "Digital Air Fryer", "Air Fryer Oven", "Dual Basket Air Fryer", "Touch Screen Air Fryer"],
 					"details": [
 						["2 Quart", "4 Quart", "6 Quart", "8 Quart", "10 Quart"],
@@ -3954,7 +3954,7 @@
 				},
 				{
 					"path": ["Gardening & Lawn Care", "Watering Equipment", "Sprinklers"],
-					"icon": "waves-arrow-up", "price": [9.99, 54.99], "options": "pack sizes",
+					"icon": "droplets", "price": [9.99, 54.99], "options": "pack sizes",
 					"names": ["Lawn Sprinkler", "Oscillating Sprinkler", "Garden Sprinkler", "Rotating Sprinkler", "Impact Sprinkler"],
 					"details": [
 						["Covers 1000 sq ft", "Covers 2000 sq ft", "Covers 3000 sq ft", "Covers 3600 sq ft", "Covers 4500 sq ft"],
@@ -4981,7 +4981,7 @@
 				},
 				{
 					"path": ["Exercise & Fitness", "Jump Ropes"],
-					"icon": "activity", "price": [6.99, 34.99], "options": "sport colors",
+					"icon": "lasso", "price": [6.99, 34.99], "options": "sport colors",
 					"names": ["Jump Rope", "Speed Jump Rope", "Weighted Jump Rope", "Fitness Jump Rope", "Boxing Jump Rope"],
 					"details": [
 						["9 ft", "10 ft", "With Counter", "With Spare Cable", "2-Pack"],
@@ -5163,7 +5163,7 @@
 				},
 				{
 					"path": ["Sports", "Golf", "Golf Balls"],
-					"icon": "circle-dot", "price": [14.99, 54.99], "options": "sport colors",
+					"icon": "flag-triangle-right", "price": [14.99, 54.99], "options": "sport colors",
 					"names": ["Golf Balls", "Soft Golf Balls", "Distance Golf Balls", "Practice Golf Balls", "Matte Golf Balls"],
 					"details": [
 						["6 Count", "12 Count", "15 Count", "24 Count", "36 Count"],

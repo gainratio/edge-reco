@@ -9,17 +9,16 @@ from __future__ import annotations
 
 import json
 import re
-import sqlite3
-from contextlib import closing
 from functools import cache
 from pathlib import Path
 from typing import Final, NamedTuple
 
 import pytest
-from tests.committed_bundle import manifest, materialize
+from tests.committed_bundles import CATALOG
+
+from edgereco.catalog.synthetic import load_vocab
 
 _REPO: Final = Path(__file__).resolve().parents[3]
-_VOCABULARY: Final = _REPO / "backend/src/edgereco/catalog/synthetic_vocab.json"
 _FOOTER: Final[str] = json.loads(
     (_REPO / "frontend/app/src/catalog-attribution.json").read_text(encoding="utf-8")
 )["statement"]
@@ -34,20 +33,16 @@ class _Origins(NamedTuple):
     listings: int
 
 
-def _products(shard: str) -> list[tuple[str, str]]:
-    """Every ``(id, brand)`` in one shard."""
-    with closing(sqlite3.connect(":memory:")) as db:
-        db.deserialize(materialize(shard))
-        return db.execute("SELECT id, brand FROM products").fetchall()
-
-
 @cache
 def _origins() -> _Origins:
     """Count the bundle: a product is ours only when its brand is one we invented."""
-    categories = json.loads(_VOCABULARY.read_text(encoding="utf-8"))["categories"]
-    ours = {brand for category in categories for brand in category["brands"]}
-    shards = [path for path in manifest() if path.startswith("shards/")]
-    products = [product for shard in shards for product in _products(shard)]
+    ours = {
+        brand
+        for category in load_vocab().categories
+        for brand in (*category.brands, *category.shelf_brands)
+    }
+    rows = (shard.query("SELECT id, brand FROM products") for shard in CATALOG.databases)
+    products = [product for shard in rows for product in shard]
     listed = [product_id for product_id, brand in products if brand not in ours]
     # An id reads S02-B0C5KBVGKK-3: shard, the listing's own id, copy number.
     listings = {product_id.split("-")[1] for product_id in listed}
