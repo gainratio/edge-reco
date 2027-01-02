@@ -89,6 +89,7 @@
 				{
 					"path": ["Accessories", "Maintenance, Upkeep & Repairs", "Screen Protectors"],
 					"icon": "shield-check", "count": 12, "price": [6.99, 16.99],
+					"bought_for": ["a new phone"],
 					"nouns": ["Tempered Glass Screen Protector", "Privacy Screen Protector", "Matte Anti-Glare Screen Protector"],
 					"variants": [["2-Pack", "3-Pack", "4-Pack"], ["Fits 6.1-inch Phones", "Fits 6.7-inch Phones", "Fits 6.4-inch Phones"], ["Bubble-Free Install", "Alignment Frame Included", "Case Friendly"]],
 					"features": [
@@ -102,6 +103,7 @@
 				{
 					"path": ["Cases, Holsters & Sleeves", "Basic Cases"],
 					"icon": "smartphone", "count": 10, "price": [8.99, 24.99],
+					"bought_for": ["a new phone"],
 					"nouns": ["Clear Shockproof Phone Case", "Slim Silicone Phone Case", "Rugged Grip Phone Case"],
 					"variants": [["Fits 6.1-inch Phones", "Fits 6.7-inch Phones", "Fits 6.4-inch Phones"], ["Crystal Clear", "Midnight Black", "Sage Green", "Blush Pink"], ["Raised Camera Lip", "Wireless Charging Compatible"]],
 					"features": [
@@ -115,6 +117,7 @@
 				{
 					"path": ["Accessories", "Smartwatch Accessories", "Smartwatch Bands"],
 					"icon": "watch", "count": 8, "price": [7.99, 19.99],
+					"bought_for": ["running"],
 					"nouns": ["Sport Silicone Watch Band", "Braided Nylon Watch Band", "Magnetic Mesh Watch Band"],
 					"variants": [["38/40/41mm", "42/44/45mm"], ["Charcoal", "Ocean Blue", "Sand", "Olive"], ["2-Pack", "Single Band"]],
 					"features": [
@@ -128,6 +131,7 @@
 				{
 					"path": ["Cell Phones"],
 					"icon": "smartphone-nfc", "count": 5, "price": [129.99, 399.99],
+					"bought_for": ["a new phone"],
 					"nouns": ["Unlocked Smartphone", "Dual SIM Smartphone", "5G Unlocked Smartphone"],
 					"variants": [["128GB", "256GB", "64GB"], ["6.5-inch Display", "6.7-inch Display", "6.1-inch Display"], ["50MP Camera", "Triple Camera", "5000mAh Battery"]],
 					"features": [
@@ -141,6 +145,7 @@
 				{
 					"path": ["Accessories", "Chargers & Power Adapters", "Wall Chargers"],
 					"icon": "plug-zap", "count": 7, "price": [9.99, 29.99],
+					"bought_for": ["a new phone"],
 					"nouns": ["USB-C Fast Charger Block", "Dual Port Wall Charger", "GaN Compact Wall Charger"],
 					"variants": [["20W", "30W", "45W", "65W"], ["1-Pack", "2-Pack"], ["Foldable Plug", "With 6ft Cable"]],
 					"features": [
@@ -154,6 +159,7 @@
 				{
 					"path": ["Accessories", "Car Accessories", "Car Cradles & Mounts"],
 					"icon": "car-front", "count": 7, "price": [12.99, 34.99],
+					"bought_for": ["a new car"],
 					"nouns": ["Dashboard Phone Mount", "Air Vent Phone Holder", "Magnetic Car Phone Mount"],
 					"variants": [["One-Hand Release", "360-Degree Rotation"], ["Fits 4.7-7 inch Phones", "Fits Most Phones"], ["Strong Suction Base", "Metal Plates Included"]],
 					"features": [
@@ -167,6 +173,7 @@
 				{
 					"path": ["Accessories", "Batteries & Battery Packs", "Power Banks"],
 					"icon": "battery-charging", "count": 6, "price": [17.99, 49.99],
+					"bought_for": ["a trip"],
 					"nouns": ["Portable Power Bank", "Slim Battery Pack", "Magnetic Wireless Power Bank"],
 					"variants": [["10000mAh", "20000mAh", "5000mAh"], ["USB-C In and Out", "Dual Output"], ["LED Charge Display", "Built-In Cable"]],
 					"features": [
@@ -180,6 +187,7 @@
 				{
 					"path": ["Accessories", "Cables", "USB Cables"],
 					"icon": "cable", "count": 5, "price": [6.99, 15.99],
+					"bought_for": ["a new phone", "a trip"],
 					"nouns": ["USB-C to USB-C Cable", "Braided Charging Cable", "Right Angle Charging Cable"],
 					"variants": [["3ft", "6ft", "10ft"], ["2-Pack", "3-Pack"], ["60W Fast Charge", "Data Sync"]],
 					"features": [
@@ -465,6 +473,7 @@
 				{
 					"path": ["Men", "Clothing", "Shirts", "T-Shirts"],
 					"icon": "shirt", "count": 8, "price": [12.99, 29.99],
+					"bought_for": ["men's basics"],
 					"nouns": ["Men's Crew Neck Cotton Tee", "Men's Heavyweight T-Shirt", "Men's Pocket T-Shirt"],
 					"variants": [["3-Pack", "5-Pack", "Single"], ["Black", "Heather Gray", "Navy", "White", "Assorted Colors"], ["Tagless", "Pre-Shrunk"]],
 					"features": [
@@ -478,6 +487,7 @@
 				{
 					"path": ["Baby", "Baby Boys", "Clothing", "Bodysuits"],
 					"icon": "baby", "count": 4, "price": [14.99, 26.99],
+					"bought_for": ["a new baby"],
 					"nouns": ["Baby Boys' Long Sleeve Onesie", "Baby Boys' Short Sleeve Onesie"],
 					"variants": [["5-Pack", "3-Pack"], ["0-3 Months", "3-6 Months", "6-12 Months"], ["Stripes and Solids", "Animal Prints"]],
 					"features": [
@@ -491,6 +501,7 @@
 				{
 					"path": ["Baby", "Baby Girls", "Clothing", "Bodysuits"],
 					"icon": "baby", "count": 4, "price": [14.99, 26.99],
+					"bought_for": ["a new baby"],
 					"nouns": ["Baby Girls' Long Sleeve Onesie", "Baby Girls' Ruffle Sleeve Onesie"],
 					"variants": [["5-Pack", "3-Pack"], ["0-3 Months", "3-6 Months", "6-12 Months"], ["Florals and Solids", "Pastel Mix"]],
 					"features": [
@@ -504,6 +515,7 @@
 				{
 					"path": ["Men", "Clothing", "Active", "Active Sweatshirts"],
 					"icon": "shirt", "count": 6, "price": [24.99, 49.99],
+					"bought_for": ["working out", "men's basics"],
 					"nouns": ["Men's Fleece Pullover Sweatshirt", "Men's Quarter-Zip Pullover", "Men's Performance Hoodie"],
 					"variants": [["Charcoal", "Forest Green", "Black", "Oatmeal"], ["Kangaroo Pocket", "Thumb Holes"], ["Regular Fit", "Athletic Fit"]],
 					"features": [
@@ -517,6 +529,7 @@
 				{
 					"path": ["Women", "Shoes", "Fashion Sneakers"],
 					"icon": "sport-shoe", "count": 7, "price": [39.99, 89.99],
+					"bought_for": ["a summer outfit"],
 					"nouns": ["Women's Slip-On Sneaker", "Women's Knit Walking Sneaker", "Women's Platform Sneaker"],
 					"variants": [["White", "Black", "Blush", "Gray"], ["Memory Foam Insole", "Arch Support"], ["Lightweight", "Machine Washable"]],
 					"features": [
@@ -530,6 +543,7 @@
 				{
 					"path": ["Men", "Shoes", "Outdoor", "Hiking & Trekking", "Hiking Boots"],
 					"icon": "mountain", "count": 7, "price": [69.99, 149.99],
+					"bought_for": ["a hike"],
 					"nouns": ["Men's Waterproof Hiking Boot", "Men's Mid Trail Boot", "Men's Leather Hiking Boot"],
 					"variants": [["Brown", "Dark Olive", "Black", "Wheat"], ["Waterproof Membrane", "Seam-Sealed"], ["Lug Outsole", "Padded Collar"]],
 					"features": [
@@ -543,6 +557,7 @@
 				{
 					"path": ["Women", "Clothing", "Dresses", "Casual Dresses"],
 					"icon": "shirt", "count": 7, "price": [24.99, 54.99],
+					"bought_for": ["a summer outfit"],
 					"nouns": ["Women's Cotton Summer Dress", "Women's Wrap Dress", "Women's Tiered Sundress"],
 					"variants": [["Floral Print", "Solid Navy", "Terracotta", "Sage"], ["With Pockets", "Adjustable Straps"], ["Midi Length", "Knee Length"]],
 					"features": [
@@ -556,6 +571,7 @@
 				{
 					"path": ["Women", "Jewelry", "Necklaces", "Pendant Necklaces"],
 					"icon": "gem", "count": 6, "price": [14.99, 59.99],
+					"bought_for": ["a summer outfit", "a gift for her"],
 					"nouns": ["Dainty Initial Pendant Necklace", "Birthstone Pendant Necklace", "Layered Pendant Necklace"],
 					"variants": [["14K Gold Plated", "Sterling Silver", "Rose Gold Plated"], ["16-inch Chain", "18-inch Chain"], ["Gift Box Included", "Adjustable Length"]],
 					"features": [
@@ -569,6 +585,7 @@
 				{
 					"path": ["Men", "Accessories", "Wallets, Card Cases & Money Organizers", "Wallets"],
 					"icon": "wallet", "count": 5, "price": [15.99, 39.99],
+					"bought_for": ["men's basics", "a gift for him"],
 					"nouns": ["Men's Slim Bifold Wallet", "Men's RFID Blocking Wallet", "Men's Minimalist Card Wallet"],
 					"variants": [["Genuine Leather", "Vegan Leather"], ["Espresso", "Black", "Tan"], ["Gift Box", "ID Window"]],
 					"features": [
@@ -582,6 +599,7 @@
 				{
 					"path": ["Men", "Clothing", "Socks", "Athletic Socks"],
 					"icon": "footprints", "count": 6, "price": [11.99, 24.99],
+					"bought_for": ["running", "soccer practice", "a hike", "men's basics"],
 					"nouns": ["Men's Cushioned Crew Socks", "Men's Ankle Running Socks", "Men's Moisture Wicking Socks"],
 					"variants": [["6 Pairs", "10 Pairs", "12 Pairs"], ["White", "Black", "Mixed Gray"], ["Shoe Size 6-12", "Shoe Size 12-15"]],
 					"features": [
@@ -1119,6 +1137,7 @@
 				{
 					"path": ["Computers & Accessories", "Computers & Tablets", "Laptops", "Traditional Laptops"],
 					"icon": "laptop", "count": 3, "price": [449.99, 899.99],
+					"bought_for": ["a new laptop"],
 					"nouns": ["15.6-inch Laptop", "14-inch Thin and Light Laptop", "Everyday Laptop"],
 					"variants": [["8GB RAM", "16GB RAM"], ["256GB SSD", "512GB SSD"], ["Full HD Display", "Backlit Keyboard"]],
 					"features": [
@@ -1132,6 +1151,7 @@
 				{
 					"path": ["Headphones, Earbuds & Accessories", "Headphones & Earbuds", "Earbud Headphones"],
 					"icon": "headphones", "count": 10, "price": [19.99, 79.99],
+					"bought_for": ["a trip", "running"],
 					"nouns": ["Wireless Earbuds", "Noise Cancelling Earbuds", "Sport Wireless Earbuds"],
 					"variants": [["40H Playtime", "32H Playtime", "50H Playtime"], ["Bluetooth 5.3", "Low Latency Mode"], ["IPX5 Water Resistant", "Charging Case with Display"]],
 					"features": [
@@ -1145,6 +1165,7 @@
 				{
 					"path": ["Headphones, Earbuds & Accessories", "Headphones & Earbuds", "Over-Ear Headphones"],
 					"icon": "headphones", "count": 5, "price": [39.99, 149.99],
+					"bought_for": ["a desk at home"],
 					"nouns": ["Wireless Over-Ear Headphones", "Noise Cancelling Headphones", "Foldable Studio Headphones"],
 					"variants": [["60H Playtime", "40H Playtime"], ["Bluetooth 5.3", "Wired and Wireless"], ["Memory Foam Cushions", "Travel Case Included"]],
 					"features": [
@@ -1158,6 +1179,7 @@
 				{
 					"path": ["Portable Audio & Video", "Portable Speakers & Docks", "Portable Bluetooth Speakers"],
 					"icon": "speaker", "count": 6, "price": [24.99, 89.99],
+					"bought_for": ["camping by a lake", "a party"],
 					"nouns": ["Portable Bluetooth Speaker", "Waterproof Outdoor Speaker", "Mini Bluetooth Speaker"],
 					"variants": [["20W", "30W", "10W"], ["IPX7 Waterproof", "Shockproof"], ["24H Playtime", "Stereo Pairing"]],
 					"features": [
@@ -1171,6 +1193,7 @@
 				{
 					"path": ["Camera & Photo", "Video Surveillance", "Surveillance Cameras", "Dome Cameras"],
 					"icon": "cctv", "count": 4, "price": [29.99, 69.99],
+					"bought_for": ["watching the house"],
 					"nouns": ["Indoor Security Camera", "Pan and Tilt Dome Camera", "2K Home Security Camera"],
 					"variants": [["2K Resolution", "1080p HD"], ["Night Vision", "Two-Way Audio"], ["Motion Alerts", "Local SD Storage"]],
 					"features": [
@@ -1184,6 +1207,7 @@
 				{
 					"path": ["Camera & Photo", "Video Surveillance", "Surveillance Cameras", "Bullet Cameras"],
 					"icon": "cctv", "count": 3, "price": [34.99, 79.99],
+					"bought_for": ["watching the house"],
 					"nouns": ["Outdoor Security Camera", "Wireless Bullet Camera", "Floodlight Security Camera"],
 					"variants": [["2K Resolution", "1080p HD"], ["Color Night Vision", "Spotlight"], ["Weatherproof", "Solar Panel Option"]],
 					"features": [
@@ -1197,6 +1221,7 @@
 				{
 					"path": ["Camera & Photo", "Film Photography", "Film Cameras", "Instant Cameras"],
 					"icon": "camera", "count": 3, "price": [59.99, 119.99],
+					"bought_for": ["a party"],
 					"nouns": ["Instant Film Camera", "Instant Print Camera", "Retro Instant Camera"],
 					"variants": [["Pastel Blue", "Cream", "Mint", "Black"], ["Selfie Mirror", "Built-In Flash"], ["Bundle with 20 Sheets", "Camera Only"]],
 					"features": [
@@ -1210,6 +1235,7 @@
 				{
 					"path": ["Computers & Accessories", "Computer Accessories & Peripherals", "Keyboards, Mice & Accessories", "Keyboards"],
 					"icon": "keyboard", "count": 8, "price": [24.99, 99.99],
+					"bought_for": ["a new laptop", "a desk at home"],
 					"nouns": ["Mechanical Gaming Keyboard", "Wireless Keyboard", "Compact 75% Keyboard"],
 					"variants": [["RGB Backlit", "White Backlit"], ["Hot-Swappable Switches", "Quiet Keys"], ["USB-C Wired", "2.4G Wireless"]],
 					"features": [
@@ -1223,6 +1249,7 @@
 				{
 					"path": ["Computers & Accessories", "Computer Accessories & Peripherals", "Keyboards, Mice & Accessories", "Mice"],
 					"icon": "mouse", "count": 8, "price": [12.99, 49.99],
+					"bought_for": ["a new laptop", "a desk at home"],
 					"nouns": ["Wireless Mouse", "Ergonomic Vertical Mouse", "Gaming Mouse"],
 					"variants": [["Silent Click", "Programmable Buttons"], ["2.4G USB Receiver", "Rechargeable"], ["Adjustable DPI", "Right-Handed"]],
 					"features": [
@@ -1236,6 +1263,7 @@
 				{
 					"path": ["Computers & Accessories", "Data Storage", "USB Flash Drives"],
 					"icon": "usb", "count": 5, "price": [7.99, 29.99],
+					"bought_for": ["a new laptop", "school"],
 					"nouns": ["USB Flash Drive", "Dual USB-C Flash Drive", "Metal Thumb Drive"],
 					"variants": [["64GB", "128GB", "256GB"], ["2-Pack", "Single"], ["USB 3.2", "Keyring Loop"]],
 					"features": [
@@ -1249,6 +1277,7 @@
 				{
 					"path": ["Television & Video", "Accessories", "TV Mounts"],
 					"icon": "tv", "count": 5, "price": [22.99, 59.99],
+					"bought_for": ["hanging a TV"],
 					"nouns": ["Full Motion TV Wall Mount", "Low Profile TV Mount", "Tilting TV Wall Mount"],
 					"variants": [["Fits 32-65 inch TVs", "Fits 42-85 inch TVs"], ["Holds 99 lbs", "Holds 132 lbs"], ["Level Built In", "Hardware Kit Included"]],
 					"features": [
@@ -1702,6 +1731,7 @@
 				{
 					"path": ["Health Care", "Sleep & Snoring", "Snore Reducing Aids"],
 					"icon": "moon", "count": 5, "price": [12.99, 29.99],
+					"bought_for": ["a good night's sleep"],
 					"nouns": ["Anti Snoring Nasal Dilators", "Snore Stopper Chin Strap", "Anti Snore Mouth Guard"],
 					"variants": [["4 Sizes", "Adjustable"], ["Reusable", "Travel Case Included"], ["8-Pack", "Single"]],
 					"features": [
@@ -1715,6 +1745,7 @@
 				{
 					"path": ["Household Supplies", "Indoor Insect & Pest Control", "Ultrasonic Repellers"],
 					"icon": "bug-off", "count": 5, "price": [15.99, 32.99],
+					"bought_for": ["a clean pantry"],
 					"nouns": ["Ultrasonic Pest Repeller", "Plug In Mouse Repeller", "Ultrasonic Insect Repeller"],
 					"variants": [["4-Pack", "6-Pack", "2-Pack"], ["Night Light", "Adjustable Modes"], ["Indoor", "Covers 1200 sq ft"]],
 					"features": [
@@ -1728,6 +1759,7 @@
 				{
 					"path": ["Household Supplies", "Paper & Plastic", "Disposable Food Storage", "Food Storage Bags"],
 					"icon": "sandwich", "count": 6, "price": [6.99, 17.99],
+					"bought_for": ["a clean pantry", "cooking"],
 					"nouns": ["Zipper Freezer Bags", "Reusable Food Storage Bags", "Double Zipper Storage Bags"],
 					"variants": [["Gallon Size", "Quart Size", "Sandwich Size"], ["100 Count", "60 Count", "12 Count"], ["Leakproof", "Write-On Label"]],
 					"features": [
@@ -1741,6 +1773,7 @@
 				{
 					"path": ["Oral Care", "Toothpaste"],
 					"icon": "toothbrush", "count": 5, "price": [4.99, 14.99],
+					"bought_for": ["a new bathroom", "the medicine cabinet"],
 					"nouns": ["Whitening Toothpaste", "Purple Color Corrector Toothpaste", "Sensitive Toothpaste"],
 					"variants": [["Mint", "Fresh Spearmint"], ["2-Pack", "Single Tube"], ["Fluoride", "Enamel Safe"]],
 					"features": [
@@ -1754,6 +1787,7 @@
 				{
 					"path": ["Vision", "Reading Glasses"],
 					"icon": "glasses", "count": 6, "price": [12.99, 29.99],
+					"bought_for": ["paperwork"],
 					"nouns": ["Blue Light Blocking Reading Glasses", "Computer Readers", "Lightweight Reading Glasses"],
 					"variants": [["+1.0", "+1.5", "+2.0", "+2.5"], ["3-Pack", "5-Pack"], ["Spring Hinges", "Tortoise Frames"]],
 					"features": [
@@ -1767,6 +1801,7 @@
 				{
 					"path": ["Vitamins, Minerals & Supplements", "Collagen"],
 					"icon": "pill-bottle", "count": 5, "price": [19.99, 39.99],
+					"bought_for": ["morning coffee"],
 					"nouns": ["Collagen Peptides Powder", "Unflavored Collagen Powder", "Collagen Protein Powder"],
 					"variants": [["16 oz", "10 oz", "20 oz"], ["Unflavored", "Vanilla"], ["Types I and III", "Grass-Fed"]],
 					"features": [
@@ -1780,6 +1815,7 @@
 				{
 					"path": ["Wellness & Relaxation", "Massage Tools & Equipment", "Handheld Massagers"],
 					"icon": "vibrate", "count": 7, "price": [39.99, 129.99],
+					"bought_for": ["working out", "an aching back"],
 					"nouns": ["Massage Gun Deep Tissue Massager", "Percussion Muscle Massager", "Neck and Back Massager"],
 					"variants": [["6 Heads", "8 Heads", "4 Heads"], ["30 Speeds", "20 Speeds"], ["Quiet Motor", "Carry Case"]],
 					"features": [
@@ -1793,6 +1829,7 @@
 				{
 					"path": ["Health Care", "Pain Relief", "Hot & Cold Therapies"],
 					"icon": "thermometer-snowflake", "count": 6, "price": [14.99, 39.99],
+					"bought_for": ["an aching back", "the medicine cabinet"],
 					"nouns": ["Electric Heating Pad", "Reusable Ice Pack", "Microwavable Heat Wrap"],
 					"variants": [["Extra Large", "Neck and Shoulder", "Standard"], ["Auto Shut-Off", "Moist Heat Option"], ["Machine Washable Cover", "Gel Beads"]],
 					"features": [
@@ -1806,6 +1843,7 @@
 				{
 					"path": ["Health Care", "Health Monitors", "Blood Pressure Monitors"],
 					"icon": "heart-pulse", "count": 5, "price": [29.99, 59.99],
+					"bought_for": ["the medicine cabinet"],
 					"nouns": ["Upper Arm Blood Pressure Monitor", "Wrist Blood Pressure Monitor"],
 					"variants": [["Large Cuff", "Standard Cuff"], ["2 User Memory", "Large Display"], ["Irregular Heartbeat Alert", "Carry Case"]],
 					"features": [
@@ -1819,6 +1857,7 @@
 				{
 					"path": ["Household Supplies", "Cleaning Tools", "Microfiber Cloths"],
 					"icon": "brush-cleaning", "count": 5, "price": [9.99, 19.99],
+					"bought_for": ["a clean pantry", "a new bathroom", "a fish tank", "washing the car"],
 					"nouns": ["Microfiber Cleaning Cloths", "Lint-Free Glass Cloths", "Microfiber Dusting Cloths"],
 					"variants": [["12-Pack", "24-Pack", "50-Pack"], ["Assorted Colors", "Gray"], ["12 x 12 in", "16 x 16 in"]],
 					"features": [
@@ -1832,6 +1871,7 @@
 				{
 					"path": ["Medical Supplies & Equipment", "First Aid", "First Aid Kits"],
 					"icon": "briefcase-medical", "count": 5, "price": [14.99, 39.99],
+					"bought_for": ["a hike", "the medicine cabinet"],
 					"nouns": ["Home First Aid Kit", "Compact Travel First Aid Kit", "Car Emergency First Aid Kit"],
 					"variants": [["150 Pieces", "250 Pieces", "100 Pieces"], ["Waterproof Case", "Zip Bag"], ["Labeled Compartments", "Emergency Blanket"]],
 					"features": [
@@ -2369,6 +2409,7 @@
 				{
 					"path": ["Kitchen & Dining", "Cookware", "Pots & Pans", "Frying Pans & Skillets"],
 					"icon": "cooking-pot", "count": 7, "price": [24.99, 69.99],
+					"bought_for": ["cooking"],
 					"nouns": ["Nonstick Frying Pan", "Ceramic Nonstick Skillet", "Cast Iron Skillet"],
 					"variants": [["10-inch", "12-inch", "8-inch"], ["Induction Compatible", "Oven Safe to 450F"], ["Stay-Cool Handle", "With Lid"]],
 					"features": [
@@ -2382,6 +2423,7 @@
 				{
 					"path": ["Kitchen & Dining", "Cutlery & Knife Accessories", "Chef's Knives"],
 					"icon": "utensils-crossed", "count": 6, "price": [19.99, 79.99],
+					"bought_for": ["cooking"],
 					"nouns": ["8-inch Chef Knife", "Santoku Knife", "Chef Knife Set"],
 					"variants": [["High Carbon Steel", "Damascus Pattern"], ["Ergonomic Handle", "Full Tang"], ["Gift Box", "Blade Guard"]],
 					"features": [
@@ -2395,6 +2437,7 @@
 				{
 					"path": ["Kitchen & Dining", "Storage & Organization", "Food Storage", "Food Storage Containers"],
 					"icon": "salad", "count": 6, "price": [17.99, 39.99],
+					"bought_for": ["getting organized", "a clean pantry", "cooking"],
 					"nouns": ["Glass Food Storage Containers", "Meal Prep Containers", "Airtight Pantry Containers"],
 					"variants": [["10-Piece Set", "24-Piece Set", "5-Piece Set"], ["Snap Lock Lids", "Bamboo Lids"], ["Microwave Safe", "Stackable"]],
 					"features": [
@@ -2408,6 +2451,7 @@
 				{
 					"path": ["Kitchen & Dining", "Coffee, Tea & Espresso", "Pour-Over Coffee Makers"],
 					"icon": "coffee", "count": 5, "price": [19.99, 44.99],
+					"bought_for": ["morning coffee"],
 					"nouns": ["Glass Pour Over Coffee Maker", "Ceramic Pour Over Dripper", "Pour Over Coffee Set"],
 					"variants": [["20 oz", "34 oz"], ["Stainless Filter", "Paper Filters Included"], ["Heat-Resistant Glass", "Wooden Collar"]],
 					"features": [
@@ -2421,6 +2465,7 @@
 				{
 					"path": ["Kitchen & Dining", "Travel & To-Go Drinkware", "Insulated Tumblers"],
 					"icon": "cup-soda", "count": 6, "price": [14.99, 34.99],
+					"bought_for": ["camping by a lake", "a day at the stadium", "a gift for him", "morning coffee"],
 					"nouns": ["Insulated Tumbler with Straw", "Stainless Steel Travel Mug", "Insulated Coffee Tumbler"],
 					"variants": [["20 oz", "30 oz", "40 oz"], ["Leakproof Lid", "Handle"], ["Sea Glass", "Charcoal", "Sunset Orange"]],
 					"features": [
@@ -2434,6 +2479,7 @@
 				{
 					"path": ["Bedding", "Sheets & Pillowcases", "Sheet & Pillowcase Sets"],
 					"icon": "bed-double", "count": 7, "price": [29.99, 79.99],
+					"bought_for": ["a good night's sleep", "a new bedroom"],
 					"nouns": ["Cotton Sheet Set", "Microfiber Bed Sheet Set", "Bamboo Viscose Sheet Set"],
 					"variants": [["Queen", "King", "Full", "Twin"], ["Deep Pocket", "4-Piece"], ["White", "Sage", "Slate Gray", "Sand"]],
 					"features": [
@@ -2447,6 +2493,7 @@
 				{
 					"path": ["Bedding", "Pillows", "Bed Pillows"],
 					"icon": "bed-single", "count": 5, "price": [24.99, 59.99],
+					"bought_for": ["a good night's sleep", "a new bedroom"],
 					"nouns": ["Cooling Bed Pillows", "Shredded Memory Foam Pillow", "Down Alternative Pillows"],
 					"variants": [["Queen 2-Pack", "King 2-Pack", "Standard Single"], ["Adjustable Fill", "Medium Firm"], ["Washable Cover", "Gusseted"]],
 					"features": [
@@ -2460,6 +2507,7 @@
 				{
 					"path": ["Bath", "Towels", "Bath Towels"],
 					"icon": "towel-rack", "count": 6, "price": [19.99, 49.99],
+					"bought_for": ["a new bathroom"],
 					"nouns": ["Cotton Bath Towel Set", "Quick Dry Bath Towels", "Oversized Bath Sheets"],
 					"variants": [["4-Pack", "6-Piece Set", "2-Pack"], ["White", "Spa Blue", "Charcoal", "Ivory"], ["600 GSM", "Waffle Weave"]],
 					"features": [
@@ -2473,6 +2521,7 @@
 				{
 					"path": ["Home Décor Products", "Decorative Pillows, Inserts & Covers", "Throw Pillow Covers"],
 					"icon": "sofa", "count": 6, "price": [12.99, 29.99],
+					"bought_for": ["a new bedroom"],
 					"nouns": ["Throw Pillow Covers", "Boho Pillow Covers", "Velvet Pillow Covers"],
 					"variants": [["18 x 18 in", "20 x 20 in"], ["Set of 2", "Set of 4"], ["Rust", "Cream", "Teal", "Mustard"]],
 					"features": [
@@ -2486,6 +2535,7 @@
 				{
 					"path": ["Home Décor Products", "Candles & Holders", "Candles", "Jar Candles"],
 					"icon": "flame", "count": 6, "price": [12.99, 32.99],
+					"bought_for": ["a gift for her", "a party", "a new bedroom"],
 					"nouns": ["Scented Jar Candle", "Soy Wax Candle", "Three Wick Candle"],
 					"variants": [["Lavender and Cedar", "Vanilla Bean", "Sea Salt and Sage", "Fresh Linen"], ["8 oz", "14 oz"], ["Cotton Wick", "Wood Wick"]],
 					"features": [
@@ -3191,6 +3241,7 @@
 				{
 					"path": ["Office & School Supplies", "Desk Accessories & Workspace Organizers", "Mouse Pads & Wrist Rests", "Mouse Pads"],
 					"icon": "square-mouse-pointer", "count": 7, "price": [9.99, 29.99],
+					"bought_for": ["a new laptop", "a desk at home"],
 					"nouns": ["Extended Gaming Mouse Pad", "Large Desk Mat", "Mouse Pad with Wrist Rest"],
 					"variants": [["31.5 x 11.8 in", "35 x 15.7 in", "10 x 8 in"], ["Stitched Edges", "Non-Slip Base"], ["Black", "Topographic Map", "Night Sky"]],
 					"features": [
@@ -3204,6 +3255,7 @@
 				{
 					"path": ["Office & School Supplies", "Calendars, Planners & Personal Organizers", "Planners, Refills & Covers", "Planners"],
 					"icon": "calendar-days", "count": 7, "price": [12.99, 29.99],
+					"bought_for": ["school"],
 					"nouns": ["Weekly and Monthly Planner", "Academic Year Planner", "Undated Daily Planner"],
 					"variants": [["2024-2025", "2025", "Undated"], ["A5 Size", "8.5 x 11 in"], ["Hardcover", "Spiral Bound"]],
 					"features": [
@@ -3217,6 +3269,7 @@
 				{
 					"path": ["Office & School Supplies", "Paper", "Cards & Card Stock", "Greeting Cards"],
 					"icon": "mail", "count": 6, "price": [5.99, 16.99],
+					"bought_for": ["a gift for her", "a gift for him", "a new baby", "a party"],
 					"nouns": ["Pop Up Birthday Card", "Assorted Greeting Cards", "Blank Note Cards"],
 					"variants": [["With Envelopes", "Kraft Envelopes"], ["Single Card", "Box of 24", "Box of 48"], ["Musical", "Handmade Look", "Watercolor Designs"]],
 					"features": [
@@ -3230,6 +3283,7 @@
 				{
 					"path": ["Office & School Supplies", "Writing & Correction Supplies", "Pens & Refills", "Gel Ink Pens"],
 					"icon": "pen", "count": 7, "price": [7.99, 19.99],
+					"bought_for": ["school", "paperwork"],
 					"nouns": ["Retractable Gel Pens", "Fine Point Gel Pens", "Colored Gel Pen Set"],
 					"variants": [["0.5mm", "0.7mm"], ["12-Pack", "24-Pack", "36 Colors"], ["Black Ink", "Assorted Ink"]],
 					"features": [
@@ -3243,6 +3297,7 @@
 				{
 					"path": ["Office & School Supplies", "Writing & Correction Supplies", "Highlighters"],
 					"icon": "highlighter", "count": 5, "price": [5.99, 14.99],
+					"bought_for": ["school"],
 					"nouns": ["Pastel Highlighters", "Chisel Tip Highlighters", "Dual Tip Highlighters"],
 					"variants": [["6-Pack", "12-Pack", "24-Pack"], ["Assorted Colors", "Soft Hues"], ["No Bleed", "Quick Dry"]],
 					"features": [
@@ -3256,6 +3311,7 @@
 				{
 					"path": ["Office & School Supplies", "Paper", "Notebooks & Writing Pads", "Notebooks"],
 					"icon": "notebook", "count": 7, "price": [8.99, 22.99],
+					"bought_for": ["school"],
 					"nouns": ["College Ruled Notebooks", "Dotted Grid Journal", "Hardcover Lined Notebook"],
 					"variants": [["5-Pack", "Single", "3-Pack"], ["A5", "8.5 x 11 in"], ["120 Pages", "200 Pages"]],
 					"features": [
@@ -3269,6 +3325,7 @@
 				{
 					"path": ["Office & School Supplies", "Labels, Indexes & Stamps", "Labels & Stickers", "Labels"],
 					"icon": "sticker", "count": 5, "price": [9.99, 24.99],
+					"bought_for": ["paperwork", "getting organized"],
 					"nouns": ["Printable Address Labels", "Round Sticker Labels", "Removable Storage Labels"],
 					"variants": [["750 Labels", "1500 Labels", "300 Labels"], ["White", "Kraft"], ["Laser and Inkjet", "Water Resistant"]],
 					"features": [
@@ -3282,6 +3339,7 @@
 				{
 					"path": ["Office Electronics", "Label Makers"],
 					"icon": "printer", "count": 5, "price": [24.99, 59.99],
+					"bought_for": ["getting organized"],
 					"nouns": ["Portable Label Maker", "Handheld Label Printer", "Label Maker with Tape"],
 					"variants": [["QWERTY Keyboard", "Phone App"], ["3 Tapes Included", "1 Tape Included"], ["Rechargeable", "AAA Batteries"]],
 					"features": [
@@ -3295,6 +3353,7 @@
 				{
 					"path": ["Office Electronics", "Calculators", "Desktop Calculators"],
 					"icon": "calculator", "count": 5, "price": [9.99, 24.99],
+					"bought_for": ["school", "paperwork"],
 					"nouns": ["Desktop Calculator", "Large Display Calculator", "Solar Desk Calculator"],
 					"variants": [["12-Digit", "10-Digit"], ["Solar and Battery", "Battery"], ["Big Buttons", "Tilted Display"]],
 					"features": [
@@ -3308,6 +3367,7 @@
 				{
 					"path": ["Office Furniture & Lighting", "Desk Lamps"],
 					"icon": "lamp-desk", "count": 6, "price": [19.99, 49.99],
+					"bought_for": ["a desk at home", "paperwork"],
 					"nouns": ["LED Desk Lamp", "Architect Desk Lamp", "Clamp Desk Lamp"],
 					"variants": [["Dimmable", "5 Color Modes"], ["USB Charging Port", "Timer"], ["Black", "White", "Silver"]],
 					"features": [
@@ -3761,6 +3821,7 @@
 				{
 					"path": ["Gardening & Lawn Care", "Watering Equipment", "Garden Hoses"],
 					"icon": "droplets", "count": 8, "price": [24.99, 59.99],
+					"bought_for": ["a vegetable garden"],
 					"nouns": ["Expandable Garden Hose", "Kink Free Garden Hose", "Lightweight Hybrid Hose"],
 					"variants": [["50 ft", "75 ft", "100 ft", "25 ft"], ["10 Pattern Spray Nozzle", "Brass Fittings"], ["Leakproof", "Burst Resistant"]],
 					"features": [
@@ -3774,6 +3835,7 @@
 				{
 					"path": ["Gardening & Lawn Care", "Watering Equipment", "Automatic Irrigation Equipment", "Drip Irrigation Kits"],
 					"icon": "droplet", "count": 5, "price": [19.99, 44.99],
+					"bought_for": ["a vegetable garden"],
 					"nouns": ["Drip Irrigation Kit", "Garden Watering System", "Micro Drip Kit"],
 					"variants": [["50 ft Tubing", "100 ft Tubing"], ["Adjustable Emitters", "Timer Ready"], ["Raised Bed Kit", "Container Kit"]],
 					"features": [
@@ -3787,6 +3849,7 @@
 				{
 					"path": ["Patio Furniture & Accessories", "Umbrellas & Shade", "Umbrellas"],
 					"icon": "umbrella", "count": 6, "price": [49.99, 149.99],
+					"bought_for": ["the patio"],
 					"nouns": ["Patio Umbrella", "Offset Cantilever Umbrella", "Market Table Umbrella"],
 					"variants": [["9 ft", "10 ft", "7.5 ft"], ["Push Button Tilt", "Crank Lift"], ["Navy", "Tan", "Terracotta", "Forest Green"]],
 					"features": [
@@ -3800,6 +3863,7 @@
 				{
 					"path": ["Pest Control", "Repellents", "Ultrasonic Repellers"],
 					"icon": "squirrel", "count": 5, "price": [19.99, 39.99],
+					"bought_for": ["a vegetable garden"],
 					"nouns": ["Solar Animal Repeller", "Ultrasonic Deer Repeller", "Outdoor Critter Repeller"],
 					"variants": [["2-Pack", "4-Pack"], ["Motion Activated", "Flashing Light"], ["Solar Powered", "USB Rechargeable"]],
 					"features": [
@@ -3813,6 +3877,7 @@
 				{
 					"path": ["Gardening & Lawn Care", "Pots, Planters & Container Accessories", "Planters"],
 					"icon": "plant-pot", "count": 7, "price": [14.99, 44.99],
+					"bought_for": ["a vegetable garden"],
 					"nouns": ["Ceramic Plant Pots", "Self Watering Planter", "Raised Garden Bed Planter"],
 					"variants": [["Set of 3", "Single", "Set of 2"], ["6 inch", "8 inch", "10 inch"], ["Drainage Hole", "Saucer Included"]],
 					"features": [
@@ -3826,6 +3891,7 @@
 				{
 					"path": ["Outdoor Décor", "Outdoor Lighting", "Pathway Lights"],
 					"icon": "lamp-floor", "count": 7, "price": [19.99, 49.99],
+					"bought_for": ["the patio"],
 					"nouns": ["Solar Pathway Lights", "Solar Garden Lights", "Outdoor Stake Lights"],
 					"variants": [["8-Pack", "12-Pack", "6-Pack"], ["Warm White", "Color Changing"], ["Auto On at Dusk", "Waterproof"]],
 					"features": [
@@ -3839,6 +3905,7 @@
 				{
 					"path": ["Gardening & Lawn Care", "Hand Tools", "Pruning Shears"],
 					"icon": "scissors", "count": 6, "price": [12.99, 34.99],
+					"bought_for": ["a vegetable garden"],
 					"nouns": ["Bypass Pruning Shears", "Garden Pruners", "Heavy Duty Loppers"],
 					"variants": [["SK5 Steel Blade", "Titanium Coated"], ["Safety Lock", "Ergonomic Grip"], ["Single", "2-Pack"]],
 					"features": [
@@ -3852,6 +3919,7 @@
 				{
 					"path": ["Patio Furniture & Accessories", "Patio Seating", "Chair Cushions"],
 					"icon": "armchair", "count": 5, "price": [24.99, 59.99],
+					"bought_for": ["the patio"],
 					"nouns": ["Outdoor Chair Cushions", "Patio Seat Cushions", "Deep Seat Cushion Set"],
 					"variants": [["Set of 2", "Set of 4"], ["Navy", "Stripe", "Sand"], ["Water Resistant", "Ties Included"]],
 					"features": [
@@ -3865,6 +3933,7 @@
 				{
 					"path": ["Grills & Outdoor Cooking", "Grilling Tools & Accessories", "Grill Tool Sets"],
 					"icon": "beef", "count": 6, "price": [19.99, 49.99],
+					"bought_for": ["the patio"],
 					"nouns": ["BBQ Grill Tool Set", "Stainless Grill Utensils", "Grill Brush and Scraper"],
 					"variants": [["20-Piece", "5-Piece", "Single"], ["Carry Case", "Heat-Resistant Handles"], ["Stainless Steel", "Bristle Free"]],
 					"features": [
@@ -3878,6 +3947,7 @@
 				{
 					"path": ["Gardening & Lawn Care", "Plants, Seeds & Bulbs", "Vegetable Seeds"],
 					"icon": "sprout", "count": 5, "price": [8.99, 19.99],
+					"bought_for": ["a vegetable garden"],
 					"nouns": ["Heirloom Vegetable Seed Kit", "Salad Greens Seed Pack", "Herb Seed Variety Pack"],
 					"variants": [["15 Varieties", "30 Varieties", "10 Varieties"], ["Non-GMO", "Open Pollinated"], ["Planting Guide", "Plant Markers"]],
 					"features": [
@@ -4331,6 +4401,7 @@
 				{
 					"path": ["Dogs", "Training & Behavior Aids", "Sonic Bark Deterrents"],
 					"icon": "volume-x", "count": 8, "price": [19.99, 39.99],
+					"bought_for": ["a dog"],
 					"nouns": ["Ultrasonic Bark Control Device", "Anti Barking Device", "Outdoor Bark Deterrent"],
 					"variants": [["3 Levels", "4 Modes"], ["Rechargeable", "Battery Powered"], ["Indoor and Outdoor", "50 ft Range"]],
 					"features": [
@@ -4344,6 +4415,7 @@
 				{
 					"path": ["Dogs", "Health Supplies", "Dental Care", "Toothpaste"],
 					"icon": "toothbrush", "count": 4, "price": [7.99, 15.99],
+					"bought_for": ["a dog"],
 					"nouns": ["Enzymatic Dog Toothpaste", "Dog Dental Kit", "Dog Toothpaste and Brush Set"],
 					"variants": [["Poultry Flavor", "Peanut Butter Flavor"], ["2.5 oz", "Kit"], ["No Rinse", "Finger Brush Included"]],
 					"features": [
@@ -4357,6 +4429,7 @@
 				{
 					"path": ["Dogs", "Beds & Furniture", "Beds"],
 					"icon": "dog", "count": 7, "price": [29.99, 79.99],
+					"bought_for": ["a dog"],
 					"nouns": ["Orthopedic Dog Bed", "Calming Donut Dog Bed", "Bolster Dog Bed"],
 					"variants": [["Medium", "Large", "Extra Large"], ["Removable Cover", "Waterproof Liner"], ["Gray", "Brown", "Cream"]],
 					"features": [
@@ -4370,6 +4443,7 @@
 				{
 					"path": ["Dogs", "Collars, Harnesses & Leashes", "Harnesses"],
 					"icon": "dog", "count": 7, "price": [14.99, 34.99],
+					"bought_for": ["a dog"],
 					"nouns": ["No Pull Dog Harness", "Reflective Dog Harness", "Step In Dog Harness"],
 					"variants": [["Small", "Medium", "Large"], ["Front Clip", "Handle on Top"], ["Red", "Black", "Blue"]],
 					"features": [
@@ -4383,6 +4457,7 @@
 				{
 					"path": ["Dogs", "Toys", "Chew Toys"],
 					"icon": "bone", "count": 6, "price": [9.99, 24.99],
+					"bought_for": ["a dog"],
 					"nouns": ["Tough Dog Chew Toy", "Rubber Chew Bone", "Treat Dispensing Toy"],
 					"variants": [["Medium Dogs", "Large Dogs"], ["Natural Rubber", "Nylon"], ["Bacon Scent", "Peppermint Scent"]],
 					"features": [
@@ -4396,6 +4471,7 @@
 				{
 					"path": ["Cats", "Litter & Housebreaking", "Litter Mats"],
 					"icon": "cat", "count": 5, "price": [14.99, 29.99],
+					"bought_for": ["a cat", "a rabbit"],
 					"nouns": ["Cat Litter Mat", "Honeycomb Litter Trapping Mat", "Waterproof Litter Mat"],
 					"variants": [["24 x 16 in", "35 x 23 in"], ["Double Layer", "Soft Foam"], ["Gray", "Beige"]],
 					"features": [
@@ -4409,6 +4485,7 @@
 				{
 					"path": ["Cats", "Toys", "Teaser Wands"],
 					"icon": "feather", "count": 6, "price": [7.99, 17.99],
+					"bought_for": ["a cat"],
 					"nouns": ["Cat Feather Wand Toy", "Interactive Cat Teaser", "Retractable Cat Wand"],
 					"variants": [["10 Refills", "5 Refills"], ["Bell Attached", "Crinkle Tail"], ["Telescoping", "Fixed Length"]],
 					"features": [
@@ -4422,6 +4499,7 @@
 				{
 					"path": ["Cats", "Beds & Furniture", "Cat Trees"],
 					"icon": "cat", "count": 5, "price": [39.99, 99.99],
+					"bought_for": ["a cat"],
 					"nouns": ["Cat Tree Tower", "Small Cat Condo", "Cat Scratching Tree"],
 					"variants": [["36 in", "54 in", "60 in"], ["Sisal Posts", "Hammock"], ["Gray", "Beige"]],
 					"features": [
@@ -4435,6 +4513,7 @@
 				{
 					"path": ["Cats", "Feeding & Watering Supplies", "Fountains"],
 					"icon": "droplets", "count": 5, "price": [22.99, 44.99],
+					"bought_for": ["a cat", "a rabbit"],
 					"nouns": ["Cat Water Fountain", "Stainless Pet Fountain", "Quiet Pet Water Fountain"],
 					"variants": [["2L", "3L"], ["LED Light", "Low Water Alert"], ["Filters Included", "Stainless Steel"]],
 					"features": [
@@ -4448,6 +4527,7 @@
 				{
 					"path": ["Fish & Aquatic Pets", "Aquarium Lights"],
 					"icon": "fish", "count": 4, "price": [24.99, 59.99],
+					"bought_for": ["a fish tank"],
 					"nouns": ["LED Aquarium Light", "Full Spectrum Fish Tank Light", "Clip On Aquarium Light"],
 					"variants": [["12-18 in Tanks", "24-36 in Tanks"], ["Timer", "Dimmable"], ["Blue and White", "Full Spectrum"]],
 					"features": [
@@ -4461,6 +4541,7 @@
 				{
 					"path": ["Small Animals", "Chews & Toys"],
 					"icon": "rabbit", "count": 3, "price": [6.99, 14.99],
+					"bought_for": ["a rabbit"],
 					"nouns": ["Small Animal Chew Toys", "Rabbit Chew Sticks", "Hamster Chew Set"],
 					"variants": [["10-Pack", "20-Pack"], ["Applewood", "Willow"], ["Natural", "No Dyes"]],
 					"features": [
@@ -4914,6 +4995,7 @@
 				{
 					"path": ["Fan Shop", "Clothing", "T-Shirts"],
 					"icon": "shirt", "count": 6, "price": [19.99, 34.99],
+					"bought_for": ["a day at the stadium"],
 					"nouns": ["Harbor City Gulls Fan T-Shirt", "Pine Valley Rangers Fan Tee", "Ironbridge Foundry Fan Shirt"],
 					"variants": [["Adult Unisex", "Youth"], ["Navy", "Heather Gray", "Red"], ["Distressed Logo", "Vintage Print"]],
 					"features": [
@@ -4927,6 +5009,7 @@
 				{
 					"path": ["Exercise & Fitness", "Yoga", "Yoga Mats"],
 					"icon": "person-standing", "count": 7, "price": [19.99, 49.99],
+					"bought_for": ["working out", "an aching back"],
 					"nouns": ["Non Slip Yoga Mat", "Extra Thick Exercise Mat", "Travel Yoga Mat"],
 					"variants": [["6mm", "10mm", "4mm"], ["Carry Strap", "Alignment Lines"], ["Purple", "Teal", "Black"]],
 					"features": [
@@ -4940,6 +5023,7 @@
 				{
 					"path": ["Exercise & Fitness", "Strength Training Equipment", "Dumbbells"],
 					"icon": "dumbbell", "count": 6, "price": [29.99, 89.99],
+					"bought_for": ["working out"],
 					"nouns": ["Adjustable Dumbbell Set", "Neoprene Dumbbells", "Hex Dumbbell Pair"],
 					"variants": [["5 lb Pair", "10 lb Pair", "25 lb Set", "52 lb Adjustable"], ["Anti Roll", "Rack Included"], ["Black", "Pink", "Teal"]],
 					"features": [
@@ -4953,6 +5037,7 @@
 				{
 					"path": ["Outdoor Recreation", "Camping & Hiking", "Hydration & Filtration", "Water Bottles"],
 					"icon": "milk", "count": 7, "price": [14.99, 34.99],
+					"bought_for": ["running", "working out", "soccer practice", "a hike"],
 					"nouns": ["Stainless Steel Water Bottle", "Insulated Sports Bottle", "Wide Mouth Water Bottle"],
 					"variants": [["24 oz", "32 oz", "40 oz"], ["Straw Lid", "Chug Lid"], ["Glacier Blue", "Black", "Olive"]],
 					"features": [
@@ -4966,6 +5051,7 @@
 				{
 					"path": ["Hunting & Fishing", "Fishing", "Fishing Lures, Baits & Attractants", "Lures"],
 					"icon": "fishing-hook", "count": 7, "price": [9.99, 24.99],
+					"bought_for": ["camping by a lake"],
 					"nouns": ["Fishing Lure Kit", "Soft Plastic Bait Set", "Topwater Lure Set"],
 					"variants": [["60 Pieces", "100 Pieces", "12 Pieces"], ["Tackle Box Included", "Hooks Included"], ["Bass", "Trout", "Freshwater"]],
 					"features": [
@@ -4979,6 +5065,7 @@
 				{
 					"path": ["Outdoor Recreation", "Camping & Hiking", "Backpacks & Bags", "Hiking Daypacks"],
 					"icon": "backpack", "count": 7, "price": [29.99, 79.99],
+					"bought_for": ["a trip", "a hike", "camping by a lake"],
 					"nouns": ["Lightweight Hiking Daypack", "Packable Travel Backpack", "Hydration Backpack"],
 					"variants": [["20L", "30L", "40L"], ["Water Resistant", "Rain Cover"], ["Laptop Sleeve", "Hip Belt"]],
 					"features": [
@@ -4992,6 +5079,7 @@
 				{
 					"path": ["Outdoor Recreation", "Camping & Hiking", "Tents & Shelters", "Camping Tents"],
 					"icon": "tent", "count": 5, "price": [59.99, 179.99],
+					"bought_for": ["camping by a lake"],
 					"nouns": ["Dome Camping Tent", "Instant Cabin Tent", "Backpacking Tent"],
 					"variants": [["2 Person", "4 Person", "6 Person"], ["Rainfly Included", "Instant Setup"], ["Mesh Roof", "Vestibule"]],
 					"features": [
@@ -5005,6 +5093,7 @@
 				{
 					"path": ["Sports", "Team Sports", "Soccer", "Soccer Balls"],
 					"icon": "volleyball", "count": 5, "price": [14.99, 34.99],
+					"bought_for": ["soccer practice", "a day at the stadium"],
 					"nouns": ["Soccer Ball", "Training Soccer Ball", "Match Soccer Ball"],
 					"variants": [["Size 5", "Size 4", "Size 3"], ["Pump Included", "Machine Stitched"], ["White and Blue", "Neon Yellow"]],
 					"features": [
@@ -5018,6 +5107,7 @@
 				{
 					"path": ["Sports & Outdoor Recreation Accessories", "Stadium Seats"],
 					"icon": "armchair", "count": 4, "price": [29.99, 59.99],
+					"bought_for": ["a day at the stadium"],
 					"nouns": ["Stadium Seat with Back Support", "Folding Bleacher Seat", "Wide Stadium Chair"],
 					"variants": [["Extra Wide", "Standard"], ["Armrests", "Cup Holder"], ["Navy", "Black", "Red"]],
 					"features": [
@@ -5031,6 +5121,7 @@
 				{
 					"path": ["Clothing", "Men", "Shorts", "Running Shorts"],
 					"icon": "shirt", "count": 6, "price": [16.99, 32.99],
+					"bought_for": ["running", "soccer practice"],
 					"nouns": ["Men's Running Shorts", "Men's 2-in-1 Running Shorts", "Men's Lightweight Gym Shorts"],
 					"variants": [["5 inch", "7 inch", "9 inch"], ["Zip Pocket", "Liner"], ["Black", "Navy", "Olive"]],
 					"features": [
@@ -5484,6 +5575,7 @@
 				{
 					"path": ["Safety & Security", "Personal Protective Equipment", "Masks & Respirators", "Disposable Cup Dust Safety Masks"],
 					"icon": "hard-hat", "count": 5, "price": [12.99, 29.99],
+					"bought_for": ["renovating"],
 					"nouns": ["Disposable Dust Masks", "Individually Wrapped Face Masks", "Cup Style Dust Masks"],
 					"variants": [["20-Pack", "50-Pack"], ["Individually Wrapped", "Valved"], ["Adjustable Nose Clip", "Soft Ear Loops"]],
 					"features": [
@@ -5497,6 +5589,7 @@
 				{
 					"path": ["Safety & Security", "Personal Protective Equipment", "Work Gloves"],
 					"icon": "hand", "count": 6, "price": [9.99, 24.99],
+					"bought_for": ["renovating"],
 					"nouns": ["Work Gloves", "Cut Resistant Gloves", "Leather Work Gloves"],
 					"variants": [["Medium", "Large", "X-Large"], ["3 Pairs", "1 Pair", "6 Pairs"], ["Touchscreen Tips", "Nitrile Coated"]],
 					"features": [
@@ -5510,6 +5603,7 @@
 				{
 					"path": ["Light Bulbs", "LED Bulbs"],
 					"icon": "lightbulb", "count": 7, "price": [9.99, 29.99],
+					"bought_for": ["new lights"],
 					"nouns": ["LED Light Bulbs", "Dimmable LED Bulbs", "Edison Style LED Bulbs"],
 					"variants": [["60W Equivalent", "100W Equivalent", "40W Equivalent"], ["Soft White 2700K", "Daylight 5000K"], ["6-Pack", "12-Pack", "4-Pack"]],
 					"features": [
@@ -5523,6 +5617,7 @@
 				{
 					"path": ["Lighting & Ceiling Fans", "Ceiling Lights", "Flush Mount Ceiling Lights"],
 					"icon": "lamp-ceiling", "count": 6, "price": [29.99, 79.99],
+					"bought_for": ["new lights"],
 					"nouns": ["LED Flush Mount Ceiling Light", "Modern Ceiling Light Fixture", "Drum Flush Mount Light"],
 					"variants": [["12 inch", "15 inch"], ["3 Color Temperatures", "Dimmable"], ["Brushed Nickel", "Matte Black"]],
 					"features": [
@@ -5536,6 +5631,7 @@
 				{
 					"path": ["Lighting & Ceiling Fans", "Night Lights"],
 					"icon": "moon-star", "count": 5, "price": [9.99, 21.99],
+					"bought_for": ["a new baby", "watching the house", "new lights", "a good night's sleep"],
 					"nouns": ["Plug In Night Light", "Motion Sensor Night Light", "Dusk to Dawn Night Light"],
 					"variants": [["2-Pack", "4-Pack", "6-Pack"], ["Warm White", "Color Changing"], ["Dusk to Dawn Sensor", "Motion Sensor"]],
 					"features": [
@@ -5549,6 +5645,7 @@
 				{
 					"path": ["Power & Hand Tools", "Hand Tools", "Screwdrivers & Nut Drivers", "Screwdriver Sets"],
 					"icon": "wrench", "count": 6, "price": [14.99, 39.99],
+					"bought_for": ["hanging a TV", "new lights", "renovating"],
 					"nouns": ["Precision Screwdriver Set", "Magnetic Screwdriver Set", "Ratcheting Screwdriver"],
 					"variants": [["32-Piece", "115-Piece", "12-Piece"], ["Magnetic Tips", "Storage Case"], ["S2 Steel Bits", "Soft Grip"]],
 					"features": [
@@ -5562,6 +5659,7 @@
 				{
 					"path": ["Power & Hand Tools", "Power Tools", "Drills", "Cordless Drills"],
 					"icon": "drill", "count": 5, "price": [49.99, 129.99],
+					"bought_for": ["hanging a TV", "renovating"],
 					"nouns": ["Cordless Drill Driver", "20V Cordless Drill Kit", "Compact Cordless Drill"],
 					"variants": [["20V", "12V"], ["2 Batteries", "1 Battery"], ["Bit Set Included", "LED Work Light"]],
 					"features": [
@@ -5575,6 +5673,7 @@
 				{
 					"path": ["Measuring & Layout Tools", "Tape Measures"],
 					"icon": "ruler", "count": 5, "price": [9.99, 24.99],
+					"bought_for": ["hanging a TV", "renovating"],
 					"nouns": ["25 ft Tape Measure", "Magnetic Tape Measure", "Digital Tape Measure"],
 					"variants": [["25 ft", "16 ft", "35 ft"], ["Magnetic Hook", "Belt Clip"], ["Fractional Markings", "Metric and Inch"]],
 					"features": [
@@ -5588,6 +5687,7 @@
 				{
 					"path": ["Safety & Security", "Home Security", "Door & Window Alarms"],
 					"icon": "siren", "count": 5, "price": [14.99, 34.99],
+					"bought_for": ["watching the house"],
 					"nouns": ["Door and Window Alarm", "Magnetic Entry Alarm", "Pool Door Alarm"],
 					"variants": [["4-Pack", "8-Pack", "2-Pack"], ["Chime Mode", "Loud Alarm"], ["Batteries Included", "Wireless"]],
 					"features": [
@@ -5601,6 +5701,7 @@
 				{
 					"path": ["Hardware", "Hooks", "Adhesive Hooks"],
 					"icon": "paperclip", "count": 5, "price": [7.99, 16.99],
+					"bought_for": ["getting organized", "a new bathroom"],
 					"nouns": ["Heavy Duty Adhesive Hooks", "Clear Wall Hooks", "Stainless Adhesive Hooks"],
 					"variants": [["10-Pack", "20-Pack", "6-Pack"], ["Holds 13 lb", "Holds 22 lb"], ["Waterproof", "Removable"]],
 					"features": [
@@ -5614,6 +5715,7 @@
 				{
 					"path": ["Electrical", "Power Strips & Surge Protectors"],
 					"icon": "plug", "count": 5, "price": [14.99, 34.99],
+					"bought_for": ["a desk at home", "hanging a TV", "a fish tank"],
 					"nouns": ["Surge Protector Power Strip", "Flat Plug Power Strip", "USB Power Strip"],
 					"variants": [["6 Outlets", "12 Outlets", "8 Outlets"], ["3 USB Ports", "USB-C Port"], ["6 ft Cord", "10 ft Cord"]],
 					"features": [
@@ -5983,6 +6085,7 @@
 				{
 					"path": ["Painting, Drawing & Art Supplies", "Painting", "Paint-By-Number Kits", "Adults' Paint-By-Number Kits"],
 					"icon": "palette", "count": 7, "price": [12.99, 29.99],
+					"bought_for": ["painting"],
 					"nouns": ["Adult Paint by Numbers Kit", "Adult Diamond Painting Kit", "Diamond Art Kit"],
 					"variants": [["16 x 20 in", "12 x 16 in"], ["Mountain Lake", "Sunflower Field", "Coastal Village", "Starry Harbor"], ["Framed Canvas", "Rolled Canvas"]],
 					"features": [
@@ -5996,6 +6099,7 @@
 				{
 					"path": ["Painting, Drawing & Art Supplies", "Painting", "Brushes"],
 					"icon": "paintbrush", "count": 6, "price": [8.99, 19.99],
+					"bought_for": ["painting"],
 					"nouns": ["Paint Brush Set", "Detail Paint Brushes", "Watercolor Brush Set"],
 					"variants": [["15-Piece", "10-Piece", "24-Piece"], ["Synthetic Bristles", "Round and Flat"], ["Carry Case", "Palette Knife"]],
 					"features": [
@@ -6009,6 +6113,7 @@
 				{
 					"path": ["Painting, Drawing & Art Supplies", "Drawing", "Colored Pencils"],
 					"icon": "pencil", "count": 6, "price": [9.99, 29.99],
+					"bought_for": ["painting", "crafts with children"],
 					"nouns": ["Colored Pencils Set", "Artist Colored Pencils", "Watercolor Pencils"],
 					"variants": [["72 Colors", "48 Colors", "120 Colors"], ["Tin Case", "Zip Case"], ["Soft Core", "Sharpener Included"]],
 					"features": [
@@ -6022,6 +6127,7 @@
 				{
 					"path": ["Beading & Jewelry Making", "Beads"],
 					"icon": "gem", "count": 7, "price": [9.99, 24.99],
+					"bought_for": ["crafts with children"],
 					"nouns": ["Glass Seed Beads Kit", "Clay Bead Bracelet Kit", "Letter Beads Kit"],
 					"variants": [["24 Colors", "48 Colors"], ["Elastic Cord Included", "Organizer Box"], ["4mm", "6mm"]],
 					"features": [
@@ -6035,6 +6141,7 @@
 				{
 					"path": ["Crafting", "Paper & Paper Crafts", "Origami Paper"],
 					"icon": "origami", "count": 5, "price": [6.99, 15.99],
+					"bought_for": ["crafts with children"],
 					"nouns": ["Origami Paper Pack", "Double Sided Origami Paper", "Patterned Folding Paper"],
 					"variants": [["200 Sheets", "100 Sheets"], ["6 x 6 in", "3 x 3 in"], ["Vivid Colors", "Patterned"]],
 					"features": [
@@ -6048,6 +6155,7 @@
 				{
 					"path": ["Crafting", "Craft Supplies", "Hot Glue Guns"],
 					"icon": "pipette", "count": 5, "price": [12.99, 29.99],
+					"bought_for": ["crafts with children"],
 					"nouns": ["Mini Hot Glue Gun", "Cordless Glue Gun", "Full Size Glue Gun Kit"],
 					"variants": [["30 Glue Sticks", "50 Glue Sticks"], ["Fast Heating", "Stand Included"], ["20W", "60W"]],
 					"features": [
@@ -6061,6 +6169,7 @@
 				{
 					"path": ["Sewing", "Sewing Notions & Supplies", "Sewing Kits"],
 					"icon": "scissors", "count": 6, "price": [12.99, 29.99],
+					"bought_for": ["sewing and knitting"],
 					"nouns": ["Adult Sewing Kit", "Travel Sewing Kit", "Deluxe Sewing Supplies Kit"],
 					"variants": [["130 Pieces", "90 Pieces", "200 Pieces"], ["Zip Case", "Storage Box"], ["24 Thread Colors", "38 Thread Colors"]],
 					"features": [
@@ -6074,6 +6183,7 @@
 				{
 					"path": ["Sewing", "Fabric", "Quilting Fabric"],
 					"icon": "swatch-book", "count": 6, "price": [9.99, 24.99],
+					"bought_for": ["sewing and knitting"],
 					"nouns": ["Precut Fat Quarters", "Quilting Cotton Fabric Bundle", "Charm Pack Squares"],
 					"variants": [["10 Pieces", "20 Pieces", "40 Pieces"], ["Floral", "Batik", "Solids"], ["18 x 22 in", "5 x 5 in"]],
 					"features": [
@@ -6087,6 +6197,7 @@
 				{
 					"path": ["Knitting & Crochet", "Yarn"],
 					"icon": "spool", "count": 7, "price": [11.99, 29.99],
+					"bought_for": ["sewing and knitting"],
 					"nouns": ["Acrylic Yarn Bundle", "Chunky Knitting Yarn", "Cotton Crochet Yarn"],
 					"variants": [["12 Skeins", "6 Skeins", "3 Skeins"], ["Worsted Weight", "Bulky Weight"], ["Pastels", "Earth Tones", "Rainbow"]],
 					"features": [
@@ -6100,6 +6211,7 @@
 				{
 					"path": ["Organization, Storage & Transport", "Storage Boxes & Organizers"],
 					"icon": "boxes", "count": 5, "price": [14.99, 34.99],
+					"bought_for": ["getting organized", "painting", "crafts with children", "sewing and knitting"],
 					"nouns": ["Craft Storage Organizer", "Portable Craft Caddy", "Stackable Bead Organizer"],
 					"variants": [["Clear", "Sand", "Mint"], ["With Handle", "Adjustable Dividers"], ["Single", "2-Pack"]],
 					"features": [
@@ -6469,6 +6581,7 @@
 				{
 					"path": ["Interior Accessories", "Keychains"],
 					"icon": "key-round", "count": 6, "price": [7.99, 16.99],
+					"bought_for": ["a gift for him", "a new car", "a motorcycle"],
 					"nouns": ["Key Fob Cover with Keychain", "Leather Key Fob Case", "Silicone Key Fob Cover"],
 					"variants": [["2-Pack", "Single"], ["Black", "Tan", "Red"], ["Key Ring Included", "Lanyard"]],
 					"features": [
@@ -6482,6 +6595,7 @@
 				{
 					"path": ["Interior Accessories", "Seat Covers & Accessories", "Seat Covers"],
 					"icon": "armchair", "count": 6, "price": [29.99, 79.99],
+					"bought_for": ["a new car"],
 					"nouns": ["Front Seat Covers", "Full Set Car Seat Covers", "Waterproof Seat Covers"],
 					"variants": [["Black", "Gray", "Beige"], ["Airbag Compatible", "Split Bench"], ["Leatherette", "Neoprene"]],
 					"features": [
@@ -6495,6 +6609,7 @@
 				{
 					"path": ["Interior Accessories", "Floor Mats & Cargo Liners", "Floor Mats"],
 					"icon": "layers", "count": 6, "price": [29.99, 69.99],
+					"bought_for": ["washing the car", "a new car"],
 					"nouns": ["All Weather Floor Mats", "Trim to Fit Car Mats", "Heavy Duty Rubber Floor Mats"],
 					"variants": [["4-Piece", "3-Piece"], ["Black", "Tan"], ["Trim to Fit", "Deep Channels"]],
 					"features": [
@@ -6508,6 +6623,7 @@
 				{
 					"path": ["Car Care", "Exterior Care", "Car Wash Kits"],
 					"icon": "spray-can", "count": 6, "price": [19.99, 44.99],
+					"bought_for": ["washing the car"],
 					"nouns": ["Car Wash Kit", "Car Detailing Kit", "Foam Car Wash Set"],
 					"variants": [["9-Piece", "12-Piece"], ["Microfiber Mitt", "Foam Cannon"], ["pH Balanced Soap", "Wax Included"]],
 					"features": [
@@ -6521,6 +6637,7 @@
 				{
 					"path": ["Replacement Parts", "Wipers & Parts", "Wiper Blades"],
 					"icon": "cloud-rain", "count": 7, "price": [14.99, 34.99],
+					"bought_for": ["a car in winter"],
 					"nouns": ["Beam Wiper Blades", "All Season Wiper Blades", "Rear Wiper Blade"],
 					"variants": [["24 + 18 inch", "26 + 16 inch", "22 + 20 inch"], ["2-Pack", "Single"], ["J-Hook Adapter", "Multi Adapter"]],
 					"features": [
@@ -6534,6 +6651,7 @@
 				{
 					"path": ["Exterior Accessories", "Covers", "Car Covers"],
 					"icon": "car", "count": 5, "price": [39.99, 89.99],
+					"bought_for": ["washing the car"],
 					"nouns": ["Waterproof Car Cover", "All Weather Car Cover", "Sedan Car Cover"],
 					"variants": [["Fits Sedans", "Fits SUVs"], ["Zipper Door", "Windproof Straps"], ["Silver", "Gray"]],
 					"features": [
@@ -6547,6 +6665,7 @@
 				{
 					"path": ["Lights & Lighting Accessories", "Headlight Bulbs"],
 					"icon": "lightbulb", "count": 6, "price": [19.99, 49.99],
+					"bought_for": ["a car in winter"],
 					"nouns": ["LED Headlight Bulbs", "Halogen Headlight Bulbs", "Fog Light Bulbs"],
 					"variants": [["H11", "9005", "H4"], ["6000K White", "3000K Yellow"], ["2-Pack", "Single"]],
 					"features": [
@@ -6560,6 +6679,7 @@
 				{
 					"path": ["Tools & Equipment", "Tire Inflators"],
 					"icon": "gauge", "count": 6, "price": [29.99, 69.99],
+					"bought_for": ["a car in winter", "a motorcycle"],
 					"nouns": ["Portable Tire Inflator", "Cordless Air Compressor", "12V Tire Pump"],
 					"variants": [["Digital Gauge", "Auto Shut-Off"], ["Cordless", "12V Plug"], ["LED Light", "Carry Bag"]],
 					"features": [
@@ -6573,6 +6693,7 @@
 				{
 					"path": ["Motorcycle & Powersports", "Protective Gear", "Riding Gloves"],
 					"icon": "motorbike", "count": 6, "price": [19.99, 49.99],
+					"bought_for": ["a motorcycle"],
 					"nouns": ["Motorcycle Riding Gloves", "Touchscreen Motorcycle Gloves", "Summer Riding Gloves"],
 					"variants": [["Medium", "Large", "X-Large"], ["Knuckle Protection", "Vented Mesh"], ["Black", "Gray"]],
 					"features": [
@@ -6586,6 +6707,7 @@
 				{
 					"path": ["Tools & Equipment", "Jump Starters"],
 					"icon": "car-battery", "count": 6, "price": [59.99, 119.99],
+					"bought_for": ["a car in winter", "a motorcycle"],
 					"nouns": ["Portable Jump Starter", "Car Battery Jump Starter", "Jump Starter Power Pack"],
 					"variants": [["2000A", "1500A", "3000A"], ["USB Charging", "LED Light"], ["Smart Clamps", "Case Included"]],
 					"features": [

@@ -82,9 +82,14 @@ class _Place(_Frozen):
 
 
 class Leaf(_Place):
-    """A shelf of the first 720 products, and the words they are made of."""
+    """A shelf of the first 720 products, and the words they are made of.
+
+    ``bought_for`` names the occasions on which people buy them, such as "a hike". Things
+    bought for the same occasion go into one basket (``scripts/gen_demo_sessions.py``).
+    """
 
     count: int
+    bought_for: tuple[str, ...]
     nouns: tuple[str, ...]
     variants: tuple[tuple[str, ...], ...]
 

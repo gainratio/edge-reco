@@ -1,89 +1,77 @@
-"""Generate the committed synthetic demo session log for seed co-occurrence.
+"""Write the demo store's made-up shopping baskets to ``examples/source/demo_sessions.jsonl``.
 
-LABELED DEMO DATA — NOT real purchases. No shopper data ever leaves the browser, so
-``examples/source/demo_sessions.jsonl`` ships a plausible set of co-purchase baskets
-over the committed 720-product catalog. ``cooccurrence.py`` runs *real* co-occurrence
-math on these, so "Customers also bought" rails are populated on edge-reco.com.
+LABELED DEMO DATA: nobody bought these things. No shopper data ever leaves the browser, so
+what the store shows under "Frequently bought together" is counted from made-up baskets, with
+the same math a shop would use on real ones (``edgereco.reco.cooccurrence``).
 
-Baskets are **shelf-coherent**: each session draws 2-4 products from one shelf
-(category + first subcategory, e.g. Health & Household > Wellness & Relaxation),
-and a few span two shelves of the same category. Reads the source csv, so run it after
-``scripts/generate_catalog.py`` and before the scripts that build the bundles.
-Fully deterministic (fixed RNG seed) so the committed file is byte-stable.
+Every basket is filled for one occasion. The vocabulary says what the things on a shelf are
+bought for, such as "a hike" or "a new phone", and a basket holds one thing from each shelf
+that serves the same occasion. The same vocabulary always gives the same file.
 
 Run from backend/::
 
-    .venv/bin/python3 scripts/gen_demo_sessions.py
+    uv run python scripts/gen_demo_sessions.py
+
+Then run the two scripts that read it, ``scripts/rebuild_example_bundle.py`` and
+``scripts/build_1m_catalog.py``.
 """
 
 from __future__ import annotations
 
-import csv
-import json
-import random
 from collections import defaultdict
+from collections.abc import Iterator, Sequence
+from itertools import chain, islice
 from pathlib import Path
+from typing import Final
 
-from edgereco.catalog.preprocessor import BREADCRUMB_SEP
+from edgereco.catalog.models import EventType
+from edgereco.catalog.synthetic import Vocab, first_rows, load_vocab
+from edgereco.reco.cooccurrence import SessionEvent, SessionLog
 
-BACKEND_ROOT = Path(__file__).resolve().parent.parent
-SOURCE_CSV = BACKEND_ROOT / "examples" / "source" / "catalog.csv"
-OUT = BACKEND_ROOT / "examples" / "source" / "demo_sessions.jsonl"
-RNG_SEED = 1729
-SESSION_COUNT = 120
-MIXED_FRACTION = 0.15  # ~15% of baskets span two shelves of the same category
-# Higher-intent events are rarer than clicks, mirroring a real funnel.
-EVENT_TYPES = ["click", "click", "click", "view", "favorite", "cart"]
-
-
-def _shelf(breadcrumbs: str) -> tuple[str, str]:
-    """(category, first subcategory): the shelf a shopper browses."""
-    parts = [p.strip() for p in breadcrumbs.split(BREADCRUMB_SEP)]
-    return (parts[0], parts[1] if len(parts) > 1 else "")
+OUT: Final = Path(__file__).resolve().parent.parent / "examples" / "source" / "demo_sessions.jsonl"
+#: What happens to each basket, for every time that the dealing goes round the shelves. What is
+#: bought counts for more than what is only clicked. So a product goes best with what it met the
+#: first time, one thing from every other shelf, and the second time adds more of each kind.
+LAPS: Final[tuple[EventType, ...]] = ("cart", "click")
 
 
-def _ids_by_shelf() -> dict[tuple[str, str], list[str]]:
-    """Group the source catalog's Pass-0 product ids by shelf (sorted, deterministic)."""
-    with SOURCE_CSV.open(newline="", encoding="utf-8") as handle:
-        rows = list(csv.DictReader(handle))[:720]
-    grouped: dict[tuple[str, str], list[str]] = defaultdict(list)
-    for row in rows:
-        grouped[_shelf(row["breadcrumbs"])].append(row["asin"])
-    return {shelf: sorted(ids) for shelf, ids in sorted(grouped.items()) if len(ids) >= 2}
+def session_log(vocab: Vocab) -> str:
+    """Every basket as a shopping session, one JSON object to a line."""
+    baskets = chain.from_iterable(_baskets(shelves) for shelves in _occasions(vocab).values())
+    sessions = (
+        SessionLog(session_id=f"demo-s{number:04d}", events=basket)
+        for number, basket in enumerate(baskets)
+    )
+    return "".join(f"{session.model_dump_json()}\n" for session in sessions)
 
 
-def _basket(rng: random.Random, pool: list[str]) -> list[dict[str, str]]:
-    """One basket: 2-4 distinct products from ``pool``, each with a weighted event."""
-    size = rng.randint(2, min(4, len(pool)))
-    chosen = rng.sample(pool, size)
-    return [{"product_id": pid, "event_type": rng.choice(EVENT_TYPES)} for pid in chosen]
+def _occasions(vocab: Vocab) -> dict[str, list[list[str]]]:
+    """For each occasion the shelves that serve it, every one as a list of product ids."""
+    occasions: defaultdict[str, list[list[str]]] = defaultdict(list)
+    rows = first_rows(vocab)
+    for leaf in chain.from_iterable(category.leaves for category in vocab.categories):
+        shelf = [row.asin for row in islice(rows, leaf.count)]
+        for occasion in leaf.bought_for:
+            occasions[occasion].append(shelf)
+    return occasions
 
 
-def _session_pool(rng: random.Random, by_shelf: dict[tuple[str, str], list[str]]) -> list[str]:
-    """A coherent pool: one shelf usually; for a few baskets, two shelves of ONE category.
-
-    Baskets never cross categories. Cross-category pairs drawn at random are what put
-    a massage gun next to incontinence pads in "Customers also bought".
-    """
-    shelves = list(by_shelf)
-    primary = rng.choice(shelves)
-    siblings = [s for s in shelves if s[0] == primary[0] and s != primary]
-    if siblings and rng.random() < MIXED_FRACTION:
-        return by_shelf[primary] + by_shelf[rng.choice(siblings)]
-    return by_shelf[primary]
+def _baskets(shelves: Sequence[Sequence[str]]) -> Iterator[list[SessionEvent]]:
+    """One product from each shelf at a time, going round the shelves like a dealer."""
+    longest = max(len(shelf) for shelf in shelves)
+    for lap, event_type in enumerate(LAPS):
+        for turn in range(longest):
+            yield [
+                SessionEvent(
+                    product_id=shelf[(turn + lap * place) % len(shelf)], event_type=event_type
+                )
+                for place, shelf in enumerate(shelves)
+            ]
 
 
 def main() -> None:
-    by_shelf = _ids_by_shelf()
-    # Deterministic synthetic demo data — not security-sensitive, so stdlib random is fine.
-    rng = random.Random(RNG_SEED)  # noqa: S311
-    lines: list[str] = []
-    for i in range(SESSION_COUNT):
-        events = _basket(rng, _session_pool(rng, by_shelf))
-        lines.append(json.dumps({"session_id": f"demo-s{i:04d}", "events": events}))
-    OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    rel = OUT.relative_to(BACKEND_ROOT)
-    print(f"wrote {rel} ({SESSION_COUNT} sessions, {OUT.stat().st_size} bytes)")
+    OUT.write_text(session_log(load_vocab()), encoding="utf-8")
+    print(f"wrote {OUT}")
 
 
 if __name__ == "__main__":
