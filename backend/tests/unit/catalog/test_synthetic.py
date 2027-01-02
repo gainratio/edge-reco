@@ -34,9 +34,11 @@ from edgereco.catalog.synthetic import (
     Category,
     Shelf,
     Vocab,
+    first_rows,
     generate_rows,
     load_vocab,
     render_csv,
+    shelf_rows,
 )
 
 COMMITTED_CSV: Final = Path(__file__).resolve().parents[3] / "examples/source/catalog.csv"
@@ -207,6 +209,25 @@ def test_a_color_is_never_all_that_tells_two_products_apart() -> None:
 def test_a_clothing_size_is_never_a_product() -> None:
     details = [(s.path, word) for _, s in _shelves() for group in s.details for word in group]
     assert [found for found in details if CLOTHING_SIZES.fullmatch(found[1])] == []
+
+
+def test_a_shelf_generated_on_its_own_has_the_products_it_has_in_the_store(
+    store: list[CatalogRow],
+) -> None:
+    """The store's files are built a few shelves at a time."""
+    vocab = load_vocab()
+    assert list(first_rows(vocab)) == store[:720]
+    for index in (0, 7, 359):
+        dealt = store[720 + index :: 360]
+        assert list(islice(shelf_rows(vocab, index), len(dealt))) == dealt
+
+
+def test_the_shelves_share_out_every_number_once() -> None:
+    vocab = load_vocab()
+    shares = [list(shelf_rows(vocab, index, products=1_085)) for index in range(360)]
+    assert [len(share) for share in shares] == [2] * 5 + [1] * 355
+    numbers = sorted(row.asin for share in shares for row in share)
+    assert numbers == [f"NB-{number:05d}" for number in range(721, 1_086)]
 
 
 def test_every_shelf_is_stocked_evenly(store: list[CatalogRow]) -> None:

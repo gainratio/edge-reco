@@ -24,7 +24,7 @@ import io
 import math
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from importlib import resources
-from itertools import chain, count, islice
+from itertools import count, zip_longest
 from typing import Final, NamedTuple
 
 from pydantic import BaseModel, ConfigDict
@@ -53,6 +53,10 @@ CSV_COLUMNS: Final = (
 )
 #: Shelf features per product; one category-wide feature is appended after them.
 FEATURES_PER_PRODUCT: Final = 4
+#: Ratings cluster around the middle of this range, the way a curated store's do.
+STARS: Final = (3.9, 4.9)
+#: Review counts are long-tailed: as many products in the hundreds as in the thousands.
+REVIEWS: Final = (40, 60_000)
 #: Freshness is a recency rank in days since 2000-01-01 (2020-01-01 .. 2023-09-01).
 FRESH_DAYS: Final = (7305, 8644)
 #: Separates title parts. Not a comma: the keyword index splits on whitespace only, so
@@ -98,7 +102,11 @@ class Shelf(_Place):
 
 
 class Category(_Frozen):
-    """A department. ``brands`` sell on its leaves, ``shelf_brands`` on its shelves."""
+    """A department. ``brands`` sell on its leaves, ``shelf_brands`` on its shelves.
+
+    ``shelves`` are in an order that puts related ones next to each other, because the store
+    ships neighbours in one file (``demo_store.SHELVES_PER_SHARD``).
+    """
 
     name: str
     brands: tuple[str, ...]
@@ -114,6 +122,11 @@ class Vocab(_Frozen):
     about: str
     options: Mapping[str, Mapping[str, float]]
     categories: tuple[Category, ...]
+
+    @property
+    def shelves(self) -> list[tuple[Category, Shelf]]:
+        """Every shelf in order, with its department."""
+        return [(category, shelf) for category in self.categories for shelf in category.shelves]
 
 
 class CatalogRow(_Frozen):
@@ -266,14 +279,6 @@ def _shelf_item(vocab: Vocab, category: Category, shelf: Shelf, ordinal: int, se
     return _Item(key, category, shelf, brand, title, price)
 
 
-def _shelf_items(vocab: Vocab, seed: int) -> Iterator[_Item]:
-    """One product from each shelf in turn, so even a short run covers the whole store."""
-    for ordinal in count():
-        for category in vocab.categories:
-            for shelf in category.shelves:
-                yield _shelf_item(vocab, category, shelf, ordinal, seed)
-
-
 def _about(item: _Item, seed: int) -> str:
     chosen = _ordered(item.shelf.features, seed, *item.key, "features")[:FEATURES_PER_PRODUCT]
     generic = _pick(item.category.generic_features, seed, *item.key, "generic")
@@ -292,14 +297,14 @@ def _price(bounds: tuple[float, float], share: float) -> float:
 
 
 def _stars(seed: int, *key: object) -> str:
-    """Ratings cluster around 4.5, the way a curated store's do (3.9 .. 4.9)."""
+    """A rating in tenths of a star. The mean of two numbers is rarely near either end."""
     mean = (_unit(seed, *key, "s1") + _unit(seed, *key, "s2")) / 2
-    return f"{3.9 + round(mean * 10) / 10:.1f}"
+    return f"{STARS[0] + round(mean * 10) / 10:.1f}"
 
 
 def _ratings(seed: int, *key: object) -> str:
-    """Review counts are long-tailed: log-uniform between ~40 and ~60,000."""
-    return str(int(40 * 1500 ** _unit(seed, *key, "count")))
+    low, high = REVIEWS
+    return str(int(low * (high / low) ** _unit(seed, *key, "count")))
 
 
 def _row(item: _Item, seed: int, number: int) -> CatalogRow:
@@ -319,12 +324,32 @@ def _row(item: _Item, seed: int, number: int) -> CatalogRow:
     )
 
 
-def generate_rows(seed: int = DEFAULT_SEED, vocab: Vocab | None = None) -> Iterator[CatalogRow]:
-    """Every product in the store, made one at a time. Pure: no I/O besides the vocab."""
-    source = vocab or load_vocab()
-    items = chain(_leaf_items(source, seed), _shelf_items(source, seed))
-    for number, item in enumerate(islice(items, STORE_PRODUCTS), start=1):
+def first_rows(vocab: Vocab, seed: int = DEFAULT_SEED) -> Iterator[CatalogRow]:
+    """The products on the vocabulary's ``leaves``: numbers 1 to 720."""
+    for number, item in enumerate(_leaf_items(vocab, seed), start=1):
         yield _row(item, seed, number)
+
+
+def shelf_rows(
+    vocab: Vocab, index: int, seed: int = DEFAULT_SEED, *, products: int = STORE_PRODUCTS
+) -> Iterator[CatalogRow]:
+    """Every product on one of the vocabulary's ``shelves``, in a store of ``products``.
+
+    Numbers are dealt out like cards: one to each shelf in turn, after the first 720.
+    """
+    category, shelf = vocab.shelves[index]
+    first = 1 + sum(leaf.count for category in vocab.categories for leaf in category.leaves)
+    for ordinal, number in enumerate(range(first + index, products + 1, len(vocab.shelves))):
+        yield _row(_shelf_item(vocab, category, shelf, ordinal, seed), seed, number)
+
+
+def generate_rows(seed: int = DEFAULT_SEED, vocab: Vocab | None = None) -> Iterator[CatalogRow]:
+    """Every product in the store by number, made one at a time. Pure: no I/O but the vocab."""
+    source = vocab or load_vocab()
+    yield from first_rows(source, seed)
+    shelves = (shelf_rows(source, index, seed) for index in range(len(source.shelves)))
+    for turn in zip_longest(*shelves):
+        yield from (row for row in turn if row)
 
 
 def render_csv(rows: Iterable[CatalogRow]) -> str:
